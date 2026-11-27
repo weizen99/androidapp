@@ -32,7 +32,14 @@ protected void Page_Load(object sender, EventArgs e)
     int failedCount = 0;
     int totalDuration = 0;
 
+    string targetDateStr = bizDate.ToString();
+
     // 實體檢驗檔案路徑
+    string[] morningFiles = new string[] {
+        @"C:\inetpub\wwwroot\androidapp\ai_chief_briefing.html",
+        @"C:\inetpub\wwwroot\androidapp\overnight_playbook.html",
+        @"C:\inetpub\wwwroot\androidapp\daily_tech_finance.html"
+    };
     string htmlBacktest = @"C:\inetpub\wwwroot\androidapp\quant_backtest_report.html";
     string htmlResonance = @"C:\inetpub\wwwroot\androidapp\quant_resonance_board.html";
     string fileArmy1 = @"C:\...看盤自動\basicinfo基本資訊自選監控.xlsx";
@@ -75,13 +82,37 @@ protected void Page_Load(object sender, EventArgs e)
                         string msg = dr["Message"] != DBNull.Value ? dr["Message"].ToString() : "";
 
                         // 🌟【實體檔案反向驗收】：硬碟有最新檔案，自動確認亮綠燈！
-                        if (jobKey == "1730_aftermarket" && (status == "PENDING" || status == ""))
+                        if (jobKey == "0735_san_jun" && (status == "PENDING" || status == ""))
+                        {
+                            DateTime latestMorning = DateTime.MinValue;
+                            int hitMorningFiles = 0;
+                            foreach (string mf in morningFiles)
+                            {
+                                if (File.Exists(mf))
+                                {
+                                    DateTime ft = File.GetLastWriteTime(mf);
+                                    if (ft.ToString("yyyyMMdd") == targetDateStr)
+                                    {
+                                        hitMorningFiles++;
+                                        if (ft > latestMorning) latestMorning = ft;
+                                    }
+                                }
+                            }
+                            if (hitMorningFiles > 0)
+                            {
+                                status = "SUCCESS";
+                                finishedAt = latestMorning.ToString("yyyy-MM-dd HH:mm:ss");
+                                if (rows == 0) rows = hitMorningFiles;
+                                msg = "晨間三軍與戰情簡報已就緒 (反向驗收)";
+                            }
+                        }
+                        else if (jobKey == "1730_aftermarket" && (status == "PENDING" || status == ""))
                         {
                             if (File.Exists(fileArmy1) && File.Exists(fileArmy2))
                             {
                                 DateTime t1 = File.GetLastWriteTime(fileArmy1);
                                 DateTime t2 = File.GetLastWriteTime(fileArmy2);
-                                if (t1.ToString("yyyyMMdd") == todayStr || t2.ToString("yyyyMMdd") == todayStr)
+                                if (t1.ToString("yyyyMMdd") == targetDateStr || t2.ToString("yyyyMMdd") == targetDateStr)
                                 {
                                     status = "SUCCESS";
                                     finishedAt = (t1 > t2 ? t1 : t2).ToString("yyyy-MM-dd HH:mm:ss");
@@ -94,7 +125,7 @@ protected void Page_Load(object sender, EventArgs e)
                         else if (jobKey == "2005_backtest" && File.Exists(htmlBacktest))
                         {
                             DateTime fTime = File.GetLastWriteTime(htmlBacktest);
-                            if (fTime.ToString("yyyyMMdd") == todayStr)
+                            if (fTime.ToString("yyyyMMdd") == targetDateStr)
                             {
                                 status = "SUCCESS";
                                 finishedAt = fTime.ToString("yyyy-MM-dd HH:mm:ss");
@@ -105,7 +136,7 @@ protected void Page_Load(object sender, EventArgs e)
                         else if (jobKey == "1930_dual_board" && File.Exists(htmlResonance))
                         {
                             DateTime fTime = File.GetLastWriteTime(htmlResonance);
-                            if (fTime.ToString("yyyyMMdd") == todayStr)
+                            if (fTime.ToString("yyyyMMdd") == targetDateStr)
                             {
                                 status = "SUCCESS";
                                 finishedAt = fTime.ToString("yyyy-MM-dd HH:mm:ss");
@@ -113,6 +144,7 @@ protected void Page_Load(object sender, EventArgs e)
                                 rows = 109;
                             }
                         }
+
 
                         node["sortOrder"] = dr["SortOrder"];
                         node["jobKey"] = jobKey;
