@@ -1,80 +1,55 @@
 {
-  "updated_at": "2026-11-29 08:00",
+  "updated_at": "2026-12-02 08:00",
   "items": [
     {
-      "title": "美股收盘：AI交易强势反弹 纳指涨超2% Anthropic涨近11%",
-      "summary": "來源: 財聯社熱點 (評分: 69.6)",
-      "link": "https://www.cls.cn/detail/2547125"
+      "title": "GTC大会重磅布局：英伟达连发15篇公告，加码AI推理、太空算力与美国本土制造......",
+      "summary": "來源: 華爾街見聞熱點 (評分: 68.4)",
+      "link": "https://wallstreetcn.com/articles/3787083"
     },
     {
-      "title": "【早报】国常会：加力发挥“国家队”稳市作用；深夜，美股存储股全线大爆发；黄金、白银，同步反弹",
+      "title": "美股收盘：三大指数集体收涨 英伟达引领AI概念股走高",
+      "summary": "來源: 財聯社熱點 (評分: 67.2)",
+      "link": "https://www.cls.cn/detail/2550170"
+    },
+    {
+      "title": "英伟达链欢腾大涨！算力巨头GTC大会前连发15条公告",
       "summary": "來源: 財聯社熱點 (評分: 36.0)",
-      "link": "https://www.cls.cn/detail/2547143"
+      "link": "https://www.cls.cn/detail/2549965"
     },
     {
-      "title": "特朗普拯救黄仁勋，也救了美股！高盛交易员感叹“全市场命运系于一人，这是好事还是坏事，管他呢！”",
-      "summary": "來源: 華爾街見聞熱點 (評分: 34.8)",
-      "link": "https://wallstreetcn.com/articles/3786888"
+      "title": "【早报】美国政府，或将入股英伟达；美股存储、光通信板块，全线拉升；原油大涨、黄金下行",
+      "summary": "來源: 財聯社熱點 (評分: 33.6)",
+      "link": "https://www.cls.cn/detail/2550187"
     },
     {
-      "title": "马斯克最新爆料：谷歌意向租用SpaceX更多算力 GPU平均租赁价格呈上行趋势",
+      "title": "英伟达携供应链巨头加码制造布局 合力推进5000亿美元算力基建计划",
       "summary": "來源: 財聯社熱點 (評分: 32.4)",
-      "link": "https://www.cls.cn/detail/2547251"
+      "link": "https://www.cls.cn/detail/2549835"
     },
     {
-      "title": "央行新规调整大额存单业务规则、规范存贷款计结息管理 业内：储户“买了难变现”顾虑有望缓解 预计罚息利率总体将有所下行",
+      "title": "【焦点复盘】创业板指缩量跌2.88%，华为算力链分歧加剧，大批高位人气股遭遇跌停",
       "summary": "來源: 財聯社熱點 (評分: 30.0)",
-      "link": "https://www.cls.cn/detail/2546952"
+      "link": "https://www.cls.cn/detail/2549672"
     },
     {
-      "title": "职业生涯最大清仓之一后，高盛对冲基金主管警告：AI最赚钱的时代或已结束！",
+      "title": "网络安全的“疫情时刻”来了！SemiAnalysis：AI导致漏洞激增，企业修复能力面临考验",
       "summary": "來源: 華爾街見聞熱點 (評分: 28.8)",
-      "link": "https://wallstreetcn.com/articles/3786895"
+      "link": "https://wallstreetcn.com/articles/3787064"
     },
     {
-      "title": "200亿美元…史上最贵AI自媒体",
-      "summary": "來源: 華爾街見聞快訊 (評分: 27.0)",
-      "link": "https://wallstreetcn.com/articles/3786915"
+      "title": "美股三大期指小幅走高 黄仁勋被质询前英伟达走强 | 今夜看点",
+      "summary": "來源: 財聯社熱點 (評分: 28.8)",
+      "link": "https://www.cls.cn/detail/2550031"
     },
     {
-      "title": "“智力第一次脱离肉身，从劳动要素变成资本要素”！冯骥8000字长文追问：AI创造的财富究竟该归谁？",
-      "summary": "來源: 華爾街見聞熱點 (評分: 26.4)",
-      "link": "https://wallstreetcn.com/articles/3786902"
+      "title": "华为算力大动作！徐直军：昇腾950DT训练表现“非常不错”，算力先满足国内需求，明年初规模供货",
+      "summary": "來源: 華爾街見聞熱點 (評分: 27.6)",
+      "link": "https://wallstreetcn.com/articles/3787053"
     },
     {
-      "title": "马斯克：算力租赁价格走向分化",
+      "title": "创业板跌近3%，稀土午后爆发，MLCC、地产逆势走强，算力硬件回落，恒科指跌超2%，康方生物暴涨30%",
       "summary": "來源: 華爾街見聞熱點 (評分: 25.2)",
-      "link": "https://wallstreetcn.com/articles/3786911"
-    },
-    {
-      "title": "央行发布存贷款利率新规，罚息不再默认“顶格上浮50%”，机构计息系统面临改造压力",
-      "summary": "來源: 財聯社熱點 (評分: 25.2)",
-      "link": "https://www.cls.cn/detail/2546945"
-    },
-    {
-      "title": "反弹的风吹到美股科技板块 巴西ETF盘前涨超14% | 今夜看点",
-      "summary": "來源: 財聯社熱點 (評分: 24.0)",
-      "link": "https://www.cls.cn/detail/2547015"
-    },
-    {
-      "title": "AI时代赢家通吃，普通人的出路在哪里？",
-      "summary": "來源: 華爾街見聞快訊 (評分: 23.0)",
-      "link": "https://wallstreetcn.com/charts/41960262"
-    },
-    {
-      "title": "40%！美国家庭股票敞口创历史新高，AI暴跌之际仍在疯狂买入",
-      "summary": "來源: 華爾街見聞快訊 (評分: 21.0)",
-      "link": "https://wallstreetcn.com/articles/3786910"
-    },
-    {
-      "title": "付费让Claude训练AI，结果研究越做越差？Anthropic被曝秘密限制模型能力，开发者怒了",
-      "summary": "來源: 華爾街見聞快訊 (評分: 19.0)",
-      "link": "https://wallstreetcn.com/articles/3786909"
-    },
-    {
-      "title": "“AI股神”高喊抄底：AI实验室2027年底年化收入或突破万亿美元，Anthropic被严重低估，机器人ChatGPT时刻明年到来！",
-      "summary": "來源: 華爾街見聞快訊 (評分: 15.0)",
-      "link": "https://wallstreetcn.com/articles/3786904"
+      "link": "https://wallstreetcn.com/articles/3787043"
     }
   ]
 }
