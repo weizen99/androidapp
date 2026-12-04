@@ -8,25 +8,71 @@
     <h2 style="color: #38bdf8;">📌 myword2 打包內容 - ID 30</h2>
     <hr style="border: 1px solid #334155;">
     <pre style="font-family: Consolas, monospace; white-space: pre-wrap; word-break: break-all; line-height: 1.5;"># -*- coding: utf-8 -*-
-"""
-Zen AI 戰情室 - 神鑰智慧調度與配額防禦中樞 V16.8 (雙星旗艦防誤殺版)
-核心升級：
-1. 超時放寬至 60 秒，確保長篇量化戰報完整輸出不被掐斷
-2. Gemini 內部雙星自動降檔：3.8 Flash (旗艦) ➔ 3.6 Flash (極速 23秒)
-3. 5 組神鑰皆無法獲取時，才轉進 OpenRouter；NVIDIA H100 永遠鎖定留給 Harness
+r"""
+==============================================================================
+Zen AI 戰情室 - 神鑰智慧調度與配額防禦中樞 V17.0
+檔案路徑：C:\test_c\smart_llm_router.py
+
+【調度階梯】（嚴格照此順序，不跳級）
+  第一梯隊  Gemini 3.6 Flash（最穩）  × 5 組神鑰，每把 60 秒
+        ↓ 連續 2 把 503 即跳過該模型（省時間）
+  第一梯隊B Gemini 3.5 Flash（次主力）  × 5 組神鑰
+        ↓
+  第一梯隊C Gemini 3.8 Flash（末位備援，常 503）  × 5 組神鑰
+        ↓ 5 把全數失敗
+  第二梯隊  OpenRouter 免費模型集群（Nemotron-550B ➔ Particle-1 ➔ 自動路由 ➔ Gemma-4 ➔ ERNIE）
+        ↓ 全數失敗
+  第三梯隊  本地 Ollama（qwen2.5:7b ➔ deepseek-r1:8b ➔ gemma4:e4b）
+        ↓ 全數失敗
+  第四梯隊  確定性本地模板（絕不拋錯，保證上層永不崩）
+
+【NVIDIA H100 永久鎖定】
+  ask_nvidia_h100() 保留但不進入任何自動鏈路。
+  只有 Harness 明確傳 allow_nvidia=True 才會啟用，避免日常戰報吃掉 H100 額度。
+
+【超時政策】
+  呼叫端不管傳 25/30/35 秒，一律提升到 60 秒下限（長篇量化戰報不被掐斷）。
+  另設 TOTAL_BUDGET 總預算，避免整條鏈無限拖長。
+==============================================================================
 """
 
-import os
-import time
+import datetime
 import json
 import logging
-import datetime
+import os
+import time
+
 import requests
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("SmartRouter")
 
 LEDGER_PATH = r"C:\test_c\quota_ledger.json"
+OLLAMA_BASE = "http://127.0.0.1:11434"
+
+# ---- 全域策略常數 ----
+MIN_TIMEOUT = 60          # 單次請求超時下限（秒）
+DAILY_LIMIT = 18          # 每把 Gemini 神鑰每日成功上限
+GEMINI_BUDGET = 180       # Gemini 整層 3 分鐘（解盤品質優先，值得等）
+GEMINI_ROUNDS = 2         # Gemini 重試輪數（第一輪全滅後，等尖峰過去再試一輪）
+GEMINI_PAUSE = 8          # 兩輪之間的冷卻秒數
+TOTAL_BUDGET = 420        # 整條鏈硬上限（秒）：到這裡一定收手，不讓呼叫端無限等
+SLOW_503_SECONDS = 45     # 單次 503 超過此秒數才算「真的掛住」
+OPENROUTER_TIMEOUT = 30   # OpenRouter 免費模型單顆上限（實測會卡到 68 秒，必須壓）
+LOCAL_TIMEOUT = 90        # 本地 Ollama 單顆上限（首次載入模型較慢）
+
+
+def _remaining(deadline, floor=10):
+    """距離截止還剩幾秒；沒有 deadline 就回 None（代表不設限）。"""
+    if deadline is None:
+        return None
+    return max(floor, deadline - time.time())
+
+
+def _eff_timeout(timeout, deadline):
+    """實際送給 requests 的 timeout：不超過剩餘時間。"""
+    rem = _remaining(deadline)
+    return timeout if rem is None else max(5, min(timeout, rem))
 
 try:
     from zen_secrets import GEMINI_API_KEYS, NVIDIA_API_KEY, OPENROUTER_API_KEY
@@ -35,8 +81,48 @@ except ImportError:
     NVIDIA_API_KEY = ""
     OPENROUTER_API_KEY = ""
 
+# Gemini 雙星（依 2026-12-03 實測：3.6 / 3.5 最可靠；3.8 常 503 且失敗要等 17 秒，降為最後備援）
+GEMINI_MODELS = [
+    ("gemini-3.6-flash", "Gemini 3.6 Flash (主力·最穩)"),
+    ("gemini-3.5-flash", "Gemini 3.5 Flash (次主力·實測可通)"),
+    ("gemini-3.8-flash", "Gemini 3.8 Flash (末位備援·常 503)"),
+]
+
+# OpenRouter 免費模型（2026-12-03 實測可通，依「中文長文 + 速度」排序）
+# 舊的 deepseek-r1:free / llama-3.3:free / qwen-2.5:free 已全數下架（回 404），不可再用。
+OPENROUTER_MODELS = [
+    ("nvidia/nemotron-3-ultra-550b-a55b:free", "OpenRouter Nemotron-3 Ultra 550B (免費·旗艦)"),
+    ("particle-ai/particle-1:free", "OpenRouter Particle-1 (免費·1M 長文)"),
+    ("openrouter/free", "OpenRouter 自動路由 (免費·永遠有活模型)"),
+    ("google/gemma-4-31b-it:free", "OpenRouter Gemma-4 31B (免費·備援)"),
+    ("baidu/ernie-5.5-flash-preview:free", "OpenRouter ERNIE-5.5 Flash (免費·中文原生)"),
+]
+
+LOCAL_MODELS = [
+    ("qwen2.5:7b", "本地 Ollama Qwen2.5-7B"),
+    ("deepseek-r1:8b", "本地 Ollama DeepSeek-R1-8B"),
+    ("gemma4:e4b", "本地 Ollama Gemma4-E4B"),
+]
+
+NVIDIA_MODELS = [
+    ("minimaxai/minimax-m3.1-flash", "NVIDIA MiniMax M3.1 Flash"),
+    ("z-ai/glm-5.3-flash", "NVIDIA GLM-5.3 Flash"),
+    ("google/gemma-3-12b-it", "NVIDIA Gemma-3 12B"),
+    ("moonshotai/kimi-k3.1-pro", "NVIDIA Kimi K3.1 Pro"),
+]
+
+
+def _norm_timeout(timeout):
+    """呼叫端傳多小的值都拉到 60 秒下限。"""
+    try:
+        t = int(timeout)
+    except (TypeError, ValueError):
+        t = MIN_TIMEOUT
+    return max(t, MIN_TIMEOUT)
+
+
 # -----------------------------------------------------------------------------
-# 1. 每日配額動態記帳本 (防誤殺 ✕ 智能自癒)
+# 1. 每日配額動態記帳本（防誤殺 ✕ 智能自癒）
 # -----------------------------------------------------------------------------
 class QuotaLedger:
     @staticmethod
@@ -48,9 +134,11 @@ class QuotaLedger:
         today = cls._get_today_str()
         default_ledger = {
             "date": today,
-            "gemini_usage": {str(idx): {"count": 0, "status": "OK", "last_used": None} for idx in range(len(GEMINI_API_KEYS))},
+            "gemini_usage": {str(i): {"count": 0, "status": "OK", "last_used": None}
+                             for i in range(len(GEMINI_API_KEYS))},
             "openrouter_count": 0,
-            "nvidia_count": 0
+            "nvidia_count": 0,
+            "local_count": 0,
         }
         if not os.path.exists(LEDGER_PATH):
             return default_ledger
@@ -58,20 +146,32 @@ class QuotaLedger:
             with open(LEDGER_PATH, "r", encoding="utf-8") as f:
                 data = json.load(f)
             if data.get("date") != today:
-                logger.info(f"📅 檢測到新交易日 ({today})，神鑰記帳本自動重置歸零！")
+                logger.info(f"📅 新交易日 ({today})，神鑰記帳本自動歸零")
                 return default_ledger
 
-            # 自癒：若次數 < 18，自動將歷史誤判恢復為 OK
-            for idx in range(len(GEMINI_API_KEYS)):
-                k = str(idx)
-                if k in data.get("gemini_usage", {}):
-                    item = data["gemini_usage"][k]
-                    if item.get("count", 0) < 18 and item.get("status") != "OK":
-                        item["status"] = "OK"
+            for k in ("openrouter_count", "nvidia_count", "local_count"):
+                data.setdefault(k, 0)
+            data.setdefault("gemini_usage", {})
+            for i in range(len(GEMINI_API_KEYS)):
+                data["gemini_usage"].setdefault(
+                    str(i), {"count": 0, "status": "OK", "last_used": None})
 
+            # 自癒：次數未達上限卻被標記為耗盡 → 還原為 OK
+            for i in range(len(GEMINI_API_KEYS)):
+                item = data["gemini_usage"][str(i)]
+                if item.get("count", 0) < DAILY_LIMIT and item.get("status") != "OK":
+                    item["status"] = "OK"
             return data
         except Exception:
             return default_ledger
+
+    @classmethod
+    def _save(cls, data):
+        try:
+            with open(LEDGER_PATH, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, indent=2)
+        except Exception:
+            pass
 
     @classmethod
     def record_success(cls, provider, key_idx=None):
@@ -80,24 +180,20 @@ class QuotaLedger:
 
         if provider == "gemini" and key_idx is not None:
             k = str(key_idx)
-            if k not in data["gemini_usage"]:
-                data["gemini_usage"][k] = {"count": 0, "status": "OK", "last_used": None}
-            data["gemini_usage"][k]["count"] += 1
-            data["gemini_usage"][k]["last_used"] = now_ts
-            if data["gemini_usage"][k]["count"] >= 18:
-                data["gemini_usage"][k]["status"] = "EXHAUSTED"
-            else:
-                data["gemini_usage"][k]["status"] = "OK"
+            data["gemini_usage"].setdefault(
+                k, {"count": 0, "status": "OK", "last_used": None})
+            item = data["gemini_usage"][k]
+            item["count"] += 1
+            item["last_used"] = now_ts
+            item["status"] = "EXHAUSTED" if item["count"] >= DAILY_LIMIT else "OK"
         elif provider == "openrouter":
             data["openrouter_count"] += 1
         elif provider == "nvidia":
             data["nvidia_count"] += 1
+        elif provider == "local":
+            data["local_count"] += 1
 
-        try:
-            with open(LEDGER_PATH, "w", encoding="utf-8") as f:
-                json.dump(data, f, ensure_ascii=False, indent=2)
-        except Exception:
-            pass
+        cls._save(data)
 
     @classmethod
     def record_actual_429(cls, key_idx):
@@ -105,125 +201,174 @@ class QuotaLedger:
         k = str(key_idx)
         if k in data["gemini_usage"]:
             data["gemini_usage"][k]["status"] = "EXHAUSTED"
-            try:
-                with open(LEDGER_PATH, "w", encoding="utf-8") as f:
-                    json.dump(data, f, ensure_ascii=False, indent=2)
-            except Exception:
-                pass
+            cls._save(data)
 
     @classmethod
     def get_status_summary(cls):
         data = cls.load_ledger()
-        summary = f"📊 【大腦神鑰配額現況 | {data.get('date')}】\n"
+        lines = [f"📊 【大腦神鑰配額現況 | {data.get('date')}】"]
         for idx, key in enumerate(GEMINI_API_KEYS):
-            u = data["gemini_usage"].get(str(idx), {"count": 0, "status": "OK", "last_used": None})
-            masked_key = f"{key[:6]}...{key[-4:]}" if len(key) > 10 else "N/A"
-            time_str = f"({u.get('last_used')})" if u.get('last_used') else "(未使用)"
-            summary += f"  • Gemini Key #{idx+1} ({masked_key}): 成功已用 {u['count']:>2}/20 次 [{u['status']}] {time_str}\n"
-        summary += f"  • 第二梯隊 OpenRouter 調用: {data.get('openrouter_count', 0)} 次\n"
-        summary += f"  • 第三梯隊 NVIDIA H100 (保留給Harness): {data.get('nvidia_count', 0)} 次"
-        return summary
+            u = data["gemini_usage"].get(
+                str(idx), {"count": 0, "status": "OK", "last_used": None})
+            masked = f"{key[:6]}...{key[-4:]}" if len(key) > 10 else "N/A"
+            ts = f"({u.get('last_used')})" if u.get("last_used") else "(未使用)"
+            lines.append(f"  • Gemini Key #{idx + 1} ({masked}): "
+                         f"{u['count']:>2}/{DAILY_LIMIT} 次 [{u['status']}] {ts}")
+        lines.append(f"  • 第二梯隊 OpenRouter: {data.get('openrouter_count', 0)} 次")
+        lines.append(f"  • 第三梯隊 本地 Ollama: {data.get('local_count', 0)} 次")
+        lines.append(f"  • NVIDIA H100（鎖定給 Harness）: {data.get('nvidia_count', 0)} 次")
+        return "\n".join(lines)
+
 
 # -----------------------------------------------------------------------------
-# 2. 第一梯隊：Google Gemini 雙星階梯調度 (3.8 Flash ➔ 3.6 Flash)
+# 2. 第一梯隊：Gemini 雙星（3.8 旗艦 ➔ 3.6 極速），5 把神鑰輪替
 # -----------------------------------------------------------------------------
-def ask_gemini_smart(prompt, system_instruction=None, timeout=60):
+def _gemini_call(model_id, api_key, prompt, system_instruction, timeout):
+    url = (f"https://generativelanguage.googleapis.com/v1beta/models/"
+           f"{model_id}:generateContent?key={api_key}")
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.3, "maxOutputTokens": 8192},
+    }
+    if system_instruction:
+        payload["systemInstruction"] = {"parts": [{"text": system_instruction}]}
+
+    return requests.post(url, headers={"Content-Type": "application/json"},
+                         json=payload, timeout=timeout)
+
+
+def ask_gemini_smart(prompt, system_instruction=None, timeout=MIN_TIMEOUT, deadline=None):
+    timeout = _norm_timeout(timeout)
     ledger = QuotaLedger.load_ledger()
-    
-    # 建立可用 Key 候選隊列（已用次數越少排越前）
-    key_candidates = []
+
+    candidates = []
     for idx in range(len(GEMINI_API_KEYS)):
         u = ledger["gemini_usage"].get(str(idx), {"count": 0, "status": "OK"})
-        is_available = 1 if (u["status"] == "OK" and u["count"] < 18) else 0
-        key_candidates.append({
-            "idx": idx, "is_available": is_available, "count": u["count"]
-        })
+        available = 1 if (u["status"] == "OK" and u["count"] < DAILY_LIMIT) else 0
+        candidates.append({"idx": idx, "available": available, "count": u["count"]})
+    candidates.sort(key=lambda x: (-x["available"], x["count"]))
 
-    key_candidates.sort(key=lambda x: (-x["is_available"], x["count"]))
-
-    if all(c["is_available"] == 0 for c in key_candidates):
-        logger.warning("🚨 [Gemini 全員真滿額] 5 組 Key 成功次數皆達 18 次 ➔ 移交第二梯隊！")
+    if not candidates or all(c["available"] == 0 for c in candidates):
+        logger.warning(f"🚨 [Gemini 全員滿額] {len(GEMINI_API_KEYS)} 把神鑰皆達 "
+                       f"{DAILY_LIMIT} 次 ➔ 移交下一梯隊")
         return None, None
 
-    # 🌟 實戰王牌序列：3.6 Flash 極速主攻 (24秒) ➔ 3.8 Flash 深度備援
-    GEMINI_MODELS = [
-        ("gemini-3.6-flash", "Google 原廠 3.6 Flash (極速次世代主力)", 45),
-        ("gemini-3.8-flash", "Google 原廠 3.8 Flash (深度推理備援)", 50)
-    ]
+    if deadline is None:
+        deadline = time.time() + TOTAL_BUDGET
+    gemini_deadline = min(time.time() + GEMINI_BUDGET, deadline)
 
-    for model_id, model_name, model_timeout in GEMINI_MODELS:
-        logger.info(f"📡 嘗試調用大腦節點: 【{model_name}】...")
-        
-        for candidate in key_candidates:
-            if candidate["is_available"] == 0:
-                continue
+    for rnd in range(1, GEMINI_ROUNDS + 1):
+        if rnd > 1:
+            if time.time() + GEMINI_PAUSE >= gemini_deadline:
+                logger.warning("⏱️ 剩餘時間不足以再等一輪 ➔ 停止 Gemini，交給下一梯隊")
+                break
+            logger.warning(f"🔁 第 {rnd} 輪：先等 {GEMINI_PAUSE} 秒讓 503 尖峰過去（品質優先）")
+            time.sleep(GEMINI_PAUSE)
 
-            idx = candidate["idx"]
-            api_key = GEMINI_API_KEYS[idx]
-            masked = f"{api_key[:6]}...{api_key[-4:]}"
-            t_start = time.time()
-            
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent?key={api_key}"
-            headers = {"Content-Type": "application/json"}
-            payload = {
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"temperature": 0.3}
-            }
-            if system_instruction:
-                payload["systemInstruction"] = {"parts": [{"text": system_instruction}]}
+        for model_id, model_name in GEMINI_MODELS:
+            if time.time() > gemini_deadline:
+                logger.warning(f"⏱️ Gemini 整層已用超過 {GEMINI_BUDGET}s ➔ 交給 OpenRouter")
+                return None, None
 
-            try:
-                # 使用放寬後的超時時間（45~50秒）
-                resp = requests.post(url, headers=headers, json=payload, timeout=model_timeout)
-                elapsed = time.time() - t_start
-                
-                if resp.status_code == 200:
-                    QuotaLedger.record_success("gemini", key_idx=idx)
-                    res_json = resp.json()
-                    text = res_json['candidates'][0]['content']['parts'][0]['text']
-                    logger.info(f"⚡ [{model_name} ✕ 金鑰 #{idx+1} ({masked})] 成功應答！(耗時 {elapsed:.2f}s | 累計 {candidate['count']+1} 次)")
-                    return text, f"{model_name} (Key#{idx+1})"
+            logger.info(f"📡 第 {rnd} 輪｜調用大腦節點: 【{model_name}】")
+            consecutive_503 = 0
 
-                elif resp.status_code == 429:
-                    logger.warning(f"⚠️ [Gemini Key #{idx+1}] 確實驗證 429 額度耗盡 ➔ 該 Key 進入隔離，換下一把！")
-                    QuotaLedger.record_actual_429(key_idx=idx)
-                    candidate["is_available"] = 0
+            for c in candidates:
+                if c["available"] == 0:
+                    continue
+                if time.time() > deadline:
+                    logger.warning("⏱️ 已達總時間預算，停止再試新金鑰")
+                    return None, None
+                if time.time() > gemini_deadline:
+                    logger.warning(f"⏱️ Gemini 整層超過 {GEMINI_BUDGET}s ➔ 停止，交給 OpenRouter")
+                    return None, None
+
+                idx = c["idx"]
+                key = GEMINI_API_KEYS[idx]
+                masked = f"{key[:6]}...{key[-4:]}"
+                t0 = time.time()
+
+                try:
+                    resp = _gemini_call(model_id, key, prompt, system_instruction,
+                                        _eff_timeout(timeout, gemini_deadline))
+                    elapsed = time.time() - t0
+
+                    if resp.status_code == 200:
+                        try:
+                            text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+                        except (KeyError, IndexError, ValueError):
+                            logger.warning(f"⚠️ [{model_name} ✕ Key#{idx+1}] 回應結構異常 ➔ 換下一把")
+                            continue
+                        if not text or not text.strip():
+                            logger.warning(f"⚠️ [{model_name} ✕ Key#{idx+1}] 空回應 ➔ 換下一把")
+                            continue
+
+                        QuotaLedger.record_success("gemini", key_idx=idx)
+                        logger.info(f"⚡ [{model_name} ✕ Key#{idx+1} ({masked})] 成功 "
+                                    f"({elapsed:.2f}s | 累計 {c['count'] + 1} 次)")
+                        return text, f"{model_name} (Key#{idx+1})"
+
+                    if resp.status_code == 429:
+                        logger.warning(f"⚠️ [Key#{idx+1}] 429 額度耗盡 ➔ 隔離該鑰")
+                        QuotaLedger.record_actual_429(idx)
+                        c["available"] = 0
+                        continue
+
+                    if resp.status_code == 503:
+                        consecutive_503 += 1
+                        logger.warning(f"⏳ [{model_name} ✕ Key#{idx+1}] 503 尖峰 "
+                                       f"({consecutive_503}/2, {elapsed:.1f}s) ➔ 換下一把")
+                        if elapsed > SLOW_503_SECONDS:
+                            logger.warning(f"⏭️ 【{model_name}】單次 503 已耗 {elapsed:.1f}s "
+                                           f"> {SLOW_503_SECONDS}s ➔ 判定掛住，跳過剩餘金鑰")
+                            break
+                        if consecutive_503 >= 2:
+                            logger.warning(f"⏭️ 【{model_name}】連續 2 把 503 ➔ 本輪跳過，下一輪再試")
+                            break
+                        time.sleep(0.1)
+                        continue
+
+                    logger.warning(f"⚠️ [{model_name} ✕ Key#{idx+1}] HTTP {resp.status_code} ➔ 換下一把")
                     continue
 
-                elif resp.status_code == 503:
-                    logger.warning(f"⏳ [{model_name} ✕ Key #{idx+1}] 遭遇 503 伺服器尖峰 ➔ 0.1秒切換下一把最閒 Key！")
+                except requests.exceptions.Timeout:
+                    logger.warning(f"⏳ [{model_name} ✕ Key#{idx+1}] 超過 {timeout}s 逾時 ➔ 保留額度換下一把")
+                    continue
+                except Exception as ex:
+                    logger.warning(f"⚠️ [{model_name} ✕ Key#{idx+1}] 連線異常: {ex} ➔ 換下一把")
                     continue
 
-                else:
-                    logger.warning(f"⚠️ [{model_name} ✕ Key #{idx+1}] HTTP {resp.status_code} ➔ 輪轉下一把 Key")
-                    continue
-
-            except requests.exceptions.Timeout:
-                logger.warning(f"⏳ [{model_name} ✕ Key #{idx+1}] 超過 {model_timeout} 秒逾時 ➔ 保留額度，切換下一把！")
-                continue
-            except Exception as ex:
-                logger.warning(f"⚠️ [{model_name} ✕ Key #{idx+1}] 連線擾動: {ex} ➔ 跳下一把")
-                continue
-
-        logger.warning(f"⚠️ 【{model_name}】所有金鑰皆逾時或排隊中 ➔ 自動降檔啟動下一個 Gemini 大腦！")
+            logger.warning(f"⚠️ 【{model_name}】第 {rnd} 輪全數失敗 ➔ 降檔下一顆 Gemini 大腦")
 
     return None, None
 
- -----------------------------------------------------------------------------
-# 3. 第二梯隊：OpenRouter 雲端免費模型集群 (:free 零費用版)
+
 # -----------------------------------------------------------------------------
-def ask_openrouter(prompt, system_instruction=None, timeout=60):
+# 3. 第二梯隊：OpenRouter 免費模型集群
+# -----------------------------------------------------------------------------
+def _extract_text(msg):
+    """相容各家回應格式：content / reasoning_content / reasoning。
+    推理型模型（ERNIE、Nemotron-Lightning）常把正文放在 reasoning 欄位，
+    content 為 null，直接取 content 會拿到 None 而被誤判為失敗。"""
+    if not isinstance(msg, dict):
+        return ""
+    for k in ("content", "reasoning_content", "reasoning"):
+        v = msg.get(k)
+        if isinstance(v, str) and v.strip():
+            return v
+        if isinstance(v, list):
+            joined = "".join(p.get("text", "") for p in v if isinstance(p, dict))
+            if joined.strip():
+                return joined
+    return ""
+
+
+def ask_openrouter(prompt, system_instruction=None, timeout=MIN_TIMEOUT, deadline=None):
     if not OPENROUTER_API_KEY or OPENROUTER_API_KEY.startswith("sk-or-v1-xxx"):
+        logger.warning("⚠️ OpenRouter 未設定金鑰 ➔ 跳過第二梯隊")
         return None, None
 
-    # 🌟 鎖定 OpenRouter 官方免費模型池 (:free)
-    FREE_MODELS = [
-        ("deepseek/deepseek-r1:free", "OpenRouter DeepSeek-R1 (免費)"),
-        ("meta-llama/llama-3.3-70b-instruct:free", "OpenRouter Llama-3.3-70B (免費)"),
-        ("qwen/qwen-2.5-72b-instruct:free", "OpenRouter Qwen-2.5-72B (免費)"),
-        ("deepseek/deepseek-chat:free", "OpenRouter DeepSeek-V3 (免費)"),
-    ]
-
+    timeout = _norm_timeout(timeout)
     url = "https://openrouter.ai/api/v1/chat/completions"
     headers = {
         "Authorization": f"Bearer {OPENROUTER_API_KEY}",
@@ -236,22 +381,23 @@ def ask_openrouter(prompt, system_instruction=None, timeout=60):
         messages.append({"role": "system", "content": system_instruction})
     messages.append({"role": "user", "content": prompt})
 
-    for model_id, model_name in FREE_MODELS:
-        payload = {
-            "model": model_id,
-            "messages": messages,
-            "temperature": 0.35,
-            "max_tokens": 3000,
-        }
+    for model_id, model_name in OPENROUTER_MODELS:
+        payload = {"model": model_id, "messages": messages,
+                   "temperature": 0.35, "max_tokens": 3000}
         try:
-            logger.info(f"🌐 [OpenRouter] 嘗試呼叫免費模型: 【{model_name}】...")
+            logger.info(f"🌐 [OpenRouter] 嘗試: 【{model_name}】")
             t0 = time.time()
-            resp = requests.post(url, headers=headers, json=payload, timeout=timeout)
+            resp = requests.post(url, headers=headers, json=payload,
+                                 timeout=_eff_timeout(min(timeout, OPENROUTER_TIMEOUT), deadline))
             if resp.status_code == 200:
-                QuotaLedger.record_success("openrouter")
-                text = resp.json()["choices"][0]["message"]["content"]
-                logger.info(f"⚡ [{model_name}] 成功應答！(耗時 {time.time() - t0:.2f}s)")
-                return text, model_name
+                text = _extract_text((resp.json().get("choices") or [{}])[0].get("message"))
+                if text.strip():
+                    QuotaLedger.record_success("openrouter")
+                    logger.info(f"⚡ [{model_name}] 成功 ({time.time() - t0:.2f}s)")
+                    return text, model_name
+                logger.warning(f"⚠️ [{model_name}] 200 但正文為空 ➔ 換下一個")
+            elif resp.status_code == 429:
+                logger.warning(f"⏳ [{model_name}] 429 免費額度排隊 ➔ 換下一個")
             else:
                 logger.warning(f"⚠️ [{model_name}] HTTP {resp.status_code}: {resp.text[:120]}")
         except Exception as ex:
@@ -261,19 +407,51 @@ def ask_openrouter(prompt, system_instruction=None, timeout=60):
 
 
 # -----------------------------------------------------------------------------
-# 4. 第三梯隊：NVIDIA Build (黃爸爸 · 支援 MiniMax-M3.1-Flash ✕ DeepSeek)
+# 4. 第三梯隊：本地 Ollama（保底，不燒任何雲端額度）
 # -----------------------------------------------------------------------------
-def ask_nvidia_h100(prompt, system_instruction=None, timeout=50):
+def ask_local_ollama(prompt, system_instruction=None, timeout=MIN_TIMEOUT, deadline=None):
+    timeout = _norm_timeout(timeout)
+    messages = []
+    if system_instruction:
+        messages.append({"role": "system", "content": system_instruction})
+    messages.append({"role": "user", "content": prompt})
+
+    for model_id, model_name in LOCAL_MODELS:
+        payload = {
+            "model": model_id,
+            "messages": messages,
+            "stream": False,
+            "options": {"temperature": 0.35, "num_predict": 2048},
+        }
+        try:
+            logger.info(f"🖥️ [本地] 嘗試: 【{model_name}】")
+            t0 = time.time()
+            resp = requests.post(f"{OLLAMA_BASE}/api/chat", json=payload,
+                                 timeout=_eff_timeout(min(timeout, LOCAL_TIMEOUT), deadline))
+            if resp.status_code == 200:
+                text = _extract_text(resp.json().get("message"))
+                if text.strip():
+                    QuotaLedger.record_success("local")
+                    logger.info(f"⚡ [{model_name}] 成功 ({time.time() - t0:.2f}s)")
+                    return text, model_name
+            else:
+                logger.warning(f"⚠️ [{model_name}] HTTP {resp.status_code}")
+        except Exception as ex:
+            logger.warning(f"⚠️ [{model_name}] 連線異常: {ex}")
+
+    return None, None
+
+
+# -----------------------------------------------------------------------------
+# 5. NVIDIA H100 —— 永久鎖定，僅 Harness 可顯式解鎖
+# -----------------------------------------------------------------------------
+def ask_nvidia_h100(prompt, system_instruction=None, timeout=MIN_TIMEOUT):
+    """⚠️ 此函式不進入 ask_llm_smart 的自動鏈路。
+    H100 額度保留給 Harness，需由呼叫端明確呼叫本函式才會使用。"""
     if not NVIDIA_API_KEY or not NVIDIA_API_KEY.startswith("nvapi-"):
         return None, None
 
-    # 🌟 首選您截圖驗證通過的 MiniMax M3.1 Flash，備援 DeepSeek
-    NVIDIA_MODELS = [
-        ("minimaxai/minimax-m3.1-flash", "NVIDIA MiniMax M3.1 Flash (極速)"),
-        ("deepseek-ai/deepseek-v3", "NVIDIA DeepSeek-V3"),
-        ("deepseek-ai/deepseek-r1", "NVIDIA DeepSeek-R1"),
-    ]
-
+    timeout = _norm_timeout(timeout)
     url = "https://integrate.api.nvidia.com/v1/chat/completions"
     headers = {
         "Authorization": f"Bearer {NVIDIA_API_KEY}",
@@ -285,21 +463,18 @@ def ask_nvidia_h100(prompt, system_instruction=None, timeout=50):
     messages.append({"role": "user", "content": prompt})
 
     for model_id, model_name in NVIDIA_MODELS:
-        payload = {
-            "model": model_id,
-            "messages": messages,
-            "temperature": 0.35,
-            "max_tokens": 3000,
-        }
+        payload = {"model": model_id, "messages": messages,
+                   "temperature": 0.35, "max_tokens": 3000}
         try:
-            logger.info(f"💚 [NVIDIA] 嘗試呼叫黃爸爸節點: 【{model_name}】...")
+            logger.info(f"💚 [NVIDIA/Harness] 嘗試: 【{model_name}】")
             t0 = time.time()
             resp = requests.post(url, headers=headers, json=payload, timeout=timeout)
             if resp.status_code == 200:
-                QuotaLedger.record_success("nvidia")
                 text = resp.json()["choices"][0]["message"]["content"]
-                logger.info(f"⚡ [{model_name}] 成功應答！(耗時 {time.time() - t0:.2f}s)")
-                return text, model_name
+                if text and text.strip():
+                    QuotaLedger.record_success("nvidia")
+                    logger.info(f"⚡ [{model_name}] 成功 ({time.time() - t0:.2f}s)")
+                    return text, model_name
             else:
                 logger.warning(f"⚠️ [{model_name}] HTTP {resp.status_code}: {resp.text[:120]}")
         except Exception as ex:
@@ -307,46 +482,89 @@ def ask_nvidia_h100(prompt, system_instruction=None, timeout=50):
 
     return None, None
 
+
 # -----------------------------------------------------------------------------
-# 5. 戰情室對外統一接口：萬能相容版 (自動階梯降檔 3.8 ➔ 3.6 ➔ OpenRouter ➔ H100)
+# 6. 第四梯隊：確定性本地模板（最後防線，永不拋錯）
 # -----------------------------------------------------------------------------
-def ask_llm_smart(prompt, system_instruction=None, model=None, timeout=60, **kwargs):
+def local_template_fallback(prompt, system_instruction=None):
+    digest = (prompt or "").strip().replace("\n", " ")
+    if len(digest) > 160:
+        digest = digest[:160] + "…"
+    text = (
+        "【本地保底輸出｜非 AI 生成】\n"
+        "雲端大腦（Gemini 3.8 / 3.6 × 5 鑰）、OpenRouter、本地 Ollama 目前皆不可達。\n"
+        "本段為系統級兜底，僅確認流程未中斷，內容未經模型推理，請勿當作分析結論。\n"
+        f"原始請求摘要：{digest}\n"
+        "處置建議：確認網路與 Ollama 服務（127.0.0.1:11434）後重新執行。"
+    )
+    return text, "本地模板兜底 (無 AI)"
+
+
+# -----------------------------------------------------------------------------
+# 7. 對外統一接口
+# -----------------------------------------------------------------------------
+def ask_llm_smart(prompt, system_instruction=None, model=None, timeout=MIN_TIMEOUT,
+                  allow_nvidia=False, allow_local=True, **kwargs):
     """
-    全相容中樞接口：
-    無論是否傳入 model 參數皆可完美兼容，自動啟動 3.8 ➔ 3.6 雙星降檔
+    統一調度入口，回傳 (text, brain_name)，永不因「全梯隊掛掉」而拋錯。
+
+    參數：
+      timeout       呼叫端可傳任意值，內部一律拉到 60 秒下限
+      model         保留相容用；實際模型由內部雙星階梯決定
+      allow_nvidia  True 時才在最後追加 H100（Harness 專用，預設 False）
+      allow_local   False 時不做 Ollama 保底（仍會走第四梯隊模板，避免上層崩）
     """
-    # 1. 優先在 Gemini 內部調用 (3.8 Flash ➔ 3.6 Flash 極速 23秒)
-    text, brain = ask_gemini_smart(prompt, system_instruction, timeout=timeout)
+    timeout = _norm_timeout(timeout)
+    deadline = time.time() + TOTAL_BUDGET
+
+    # 1️⃣ Gemini 雙星：3.8 旗艦 ➔ 3.6 極速
+    text, brain = ask_gemini_smart(prompt, system_instruction, timeout=timeout, deadline=deadline)
     if text:
         return text, brain
 
-    # 2. Gemini 雙星皆塞車時，才轉進第二梯隊 OpenRouter
-    text, brain = ask_openrouter(prompt, system_instruction, timeout=50)
+    # 2️⃣ 5 把神鑰皆失敗 → OpenRouter
+    text, brain = ask_openrouter(prompt, system_instruction, timeout=timeout, deadline=deadline)
     if text:
         return text, brain
 
-    # 3. 終極不死鳥底牌（平時完全鎖定保留給 Harness）
-    text, brain = ask_nvidia_h100(prompt, system_instruction, timeout=35)
-    if text:
-        return text, brain
+    # 3️⃣ 本地 Ollama 保底
+    if allow_local:
+        text, brain = ask_local_ollama(prompt, system_instruction, timeout=timeout, deadline=deadline)
+        if text:
+            return text, brain
 
-    raise RuntimeError("🚨 致命警報：全梯隊大腦皆已告罄或不可達！")
+    # 4️⃣ Harness 專屬：顯式解鎖才會動用 H100
+    if allow_nvidia:
+        logger.warning("🔓 allow_nvidia=True → 解鎖 NVIDIA H100（Harness 專用）")
+        text, brain = ask_nvidia_h100(prompt, system_instruction, timeout=timeout)
+        if text:
+            return text, brain
+
+    # 5️⃣ 最後防線：確定性模板，保證上層不中斷
+    logger.error("🚨 全梯隊皆不可達 ➔ 啟用本地模板兜底（不拋錯）")
+    return local_template_fallback(prompt, system_instruction)
+
 
 if __name__ == "__main__":
     import sys
-    print("=" * 65)
-    print("👑 【Zen AI 戰情室】神鑰智慧調度與配額防禦中樞 V16.8 (雙星旗艦版)")
-    print("=" * 65)
-    
+
+    print("=" * 72)
+    print("👑 【Zen AI 戰情室】神鑰智慧調度與配額防禦中樞 V17.0")
+    print("   " + " → ".join(m[1] for m in GEMINI_MODELS))
+    print("   → OpenRouter 免費 → 本地 Ollama → 模板兜底")
+    print("   NVIDIA H100：永久鎖定（僅 Harness 可解鎖）")
+    print("=" * 72)
+    print(QuotaLedger.get_status_summary())
+
     if len(sys.argv) > 1 and sys.argv[1] == "--status":
-        print(QuotaLedger.get_status_summary())
-    else:
-        print(QuotaLedger.get_status_summary())
-        print("\n⏳ 正在發起雙星階梯測試 (3.8 ➔ 3.6 ➔ OpenRouter)...")
-        reply, used_brain = ask_llm_smart("請簡短回覆六個字：雙星中樞就緒。", timeout=50)
-        print(f"\n✅ 測試成功！本次執掌大腦: 【{used_brain}】")
-        print(f"💬 大腦回應: {reply.strip()}\n")
-        print(QuotaLedger.get_status_summary())
-    print("=" * 65)</pre>
+        sys.exit(0)
+
+    print("\n⏳ 發起階梯實測（timeout 傳 25，驗證是否被拉到 60 秒）...")
+    reply, used = ask_llm_smart("請簡短回覆六個字：雙星中樞就緒。", timeout=25)
+    print(f"\n✅ 本次執掌大腦: 【{used}】")
+    print(f"💬 回應: {(reply or '').strip()[:200]}\n")
+    print(QuotaLedger.get_status_summary())
+    print("=" * 72)
+</pre>
 </body>
 </html>
