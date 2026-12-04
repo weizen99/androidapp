@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zen AI W底型態突破戰情畫廊</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --bg:#070d17; --card:#0f172a; --inner:#1e293b; --border:#334155; --text:#e2e8f0; --cyan:#38bdf8; --gold:#facc15; --red:#ef4444; --green:#22c55e; }
+        body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; margin:0; padding:16px; user-select:none; }
+        .topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:12px; }
+        .title { font-size:20px; font-weight:800; color:#fff; display:flex; align-items:center; gap:8px; }
+        .controls { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+        select, button { background:var(--card); border:1px solid var(--border); color:#fff; padding:6px 10px; border-radius:6px; font-size:13px; outline:none; cursor:pointer; }
+        button:hover { border-color:var(--cyan); color:var(--cyan); }
+        .layout { display:grid; grid-template-columns: 310px 1fr; gap:16px; height:calc(100vh - 80px); }
+        .list-box { background:var(--card); border:1px solid var(--border); border-radius:10px; overflow-y:auto; padding:8px; display:flex; flex-direction:column; gap:6px; }
+        .item-card { background:#0b1220; border:1px solid var(--inner); padding:10px 12px; border-radius:8px; cursor:pointer; transition:0.15s; }
+        .item-card:hover { border-color:var(--cyan); }
+        .item-card.active { border-color:var(--cyan); background:#1e293b; border-left:4px solid var(--cyan); }
+        .item-head { display:flex; justify-content:space-between; font-weight:700; font-size:14px; margin-bottom:4px; }
+        .item-sub { display:flex; justify-content:space-between; font-size:12px; color:#94a3b8; }
+        .main-stage { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; overflow:hidden; }
+        .info-strip { width:100%; display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:6px; }
+        .stock-title { font-size:22px; font-weight:800; color:#fff; }
+        .badge { background:var(--inner); border:1px solid var(--border); padding:3px 8px; border-radius:4px; font-size:12px; }
+        .chart-wrap { flex:1; width:100%; display:flex; align-items:center; justify-content:center; }
+        .chart-img { max-width:100%; max-height:100%; object-fit:contain; border-radius:8px; box-shadow:0 4px 20px rgba(0,0,0,0.5); }
+        .nav-actions { width:100%; display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding-top:8px; border-top:1px solid var(--border); }
+        .key-hint { color:#64748b; font-size:12px; }
+        .brain-tag { font-size:11px; padding:2px 6px; border-radius:10px; background:#1e293b; border:1px solid #334155; color:#38bdf8; }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="title"><i class="fa-solid fa-chart-line text-info"></i> 👑 Zen AI W底突破戰情畫廊</div>
+    <div class="controls">
+        <select id="dateSelect" onchange="loadData()"><option value="">最新日期</option></select>
+        <select id="levelSelect" onchange="renderList()">
+            <option value="ALL">全部級別</option>
+            <option value="短波段底">短波段底 (38D)</option>
+            <option value="季線大底">季線大底 (65D)</option>
+        </select>
+        <select id="statusSelect" onchange="renderList()">
+            <option value="ALL">全部狀態</option>
+            <option value="剛突破頸線">剛突破頸線</option>
+            <option value="蓄勢待破">蓄勢待破</option>
+            <option value="突破站穩">突破站穩</option>
+        </select>
+        <button onclick="prevStock()"><i class="fa-solid fa-arrow-left"></i> 上一檔 (←)</button>
+        <button onclick="nextStock()">下一檔 (→) <i class="fa-solid fa-arrow-right"></i></button>
+        <button onclick="loadData()"><i class="fa-solid fa-rotate"></i> 重載 (R)</button>
+        <a href="pipeline_health.html" style="color:#94a3b8; font-size:13px; text-decoration:none; margin-left:6px;">回儀表板</a>
+    </div>
+</div>
+
+<div class="layout">
+    <div class="list-box" id="stockList">
+        <div style="text-align:center; padding:30px; color:#64748b;">載入型態數據中...</div>
+    </div>
+
+    <div class="main-stage">
+        <div class="info-strip">
+            <div>
+                <span class="stock-title" id="dCodeName">請選擇股票</span>
+                <span class="badge" id="dIndustry" style="margin-left:8px;">--</span>
+                <span class="badge" id="dLevel" style="color:var(--cyan); margin-left:4px;">--</span>
+                <span class="brain-tag" id="dBrain" style="margin-left:6px;">--</span>
+            </div>
+            <div style="display:flex; gap:12px; align-items:center;">
+                <span class="badge" id="dStatus" style="color:var(--gold);">--</span>
+                <span style="font-size:18px; font-weight:800;" id="dPrice">-- 元</span>
+                <span style="font-weight:700;" id="dChange">--%</span>
+                <span class="badge" id="dScore" style="background:#1e1b4b; color:#a5b4fc; font-weight:bold;">AI: --分</span>
+            </div>
+        </div>
+
+        <div class="chart-wrap">
+            <img id="mainChartImg" class="chart-img" src="" alt="K線圖載入中...">
+        </div>
+
+        <div class="nav-actions">
+            <div class="key-hint">💡 快捷鍵：<b>← / →</b> 換檔 ｜ <b>Home / End</b> 首尾 ｜ <b>R</b> 重新載入</div>
+            <div id="dComment" style="font-size:13px; color:#cbd5e1; max-width:650px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">--</div>
+            <div style="font-size:13px; color:#94a3b8;" id="pageCounter">0 / 0</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let allData = [];
+    let currentFiltered = [];
+    let currentIdx = 0;
+
+    async function loadDates() {
+        try {
+            const res = await fetch("api_get_w_bottom.aspx?mode=dates");
+            const dates = await res.json();
+            const sel = document.getElementById("dateSelect");
+            sel.innerHTML = dates.map(d => `<option value="${d}">${d}</option>`).join("");
+        } catch(e) {}
+    }
+
+    async function loadData() {
+        const dt = document.getElementById("dateSelect").value;
+        const container = document.getElementById("stockList");
+        try {
+            const res = await fetch(`api_get_w_bottom.aspx?date=${dt}&t=${new Date().getTime()}`);
+            const json = await res.json();
+            if (Array.isArray(json) && json.length > 0 && json[0].error) {
+                container.innerHTML = `<div style="padding:20px; color:#ef4444;">⚠️ 錯誤：${json[0].error}</div>`;
+                return;
+            }
+            allData = Array.isArray(json) ? json : [];
+        } catch(e) {
+            allData = [];
+        }
+        renderList();
+    }
+
+    function renderList() {
+        const lvl = document.getElementById("levelSelect").value;
+        const st = document.getElementById("statusSelect").value;
+
+        currentFiltered = allData.filter(d => {
+            const okLvl = (lvl === "ALL" || d.底部級別 === lvl);
+            const okSt = (st === "ALL" || d.型態狀態 === st);
+            return okLvl && okSt;
+        });
+
+        const container = document.getElementById("stockList");
+        if (currentFiltered.length === 0) {
+            container.innerHTML = '<div style="text-align:center; padding:30px; color:#64748b;">無符合篩選條件之標的</div>';
+            document.getElementById("pageCounter").innerText = "0 / 0";
+            return;
+        }
+
+        container.innerHTML = currentFiltered.map((d, idx) => {
+            const chgVal = parseFloat(d.今日漲幅) || 0;
+            const chgColor = chgVal >= 0 ? "var(--red)" : "var(--green)";
+            const chgSign = chgVal >= 0 ? "+" : "";
+            return `
+            <div class="item-card ${idx === currentIdx ? 'active' : ''}" onclick="showStock(${idx})">
+                <div class="item-head">
+                    <span>${d.代號} ${d.名稱}</span>
+                    <span style="color:${chgColor}">${chgSign}${chgVal.toFixed(2)}%</span>
+                </div>
+                <div class="item-sub">
+                    <span>${d.底部級別} · ${d.型態狀態}</span>
+                    <span style="color:var(--gold);">AI:${d.AI審查評分}分</span>
+                </div>
+            </div>`;
+        }).join("");
+
+        showStock(Math.min(currentIdx, currentFiltered.length - 1));
+    }
+
+    function showStock(idx) {
+        if (!currentFiltered[idx]) return;
+        currentIdx = idx;
+        const d = currentFiltered[idx];
+
+        document.getElementById("dCodeName").innerText = `${d.代號} ${d.名稱}`;
+        document.getElementById("dIndustry").innerText = d.產業分類 || "電子";
+        document.getElementById("dLevel").innerText = `${d.底部級別}(${d.視窗日數}D)`;
+        document.getElementById("dBrain").innerText = `審查:${d.審查大腦 || 'Local'}`;
+        document.getElementById("dStatus").innerText = d.型態狀態;
+        document.getElementById("dPrice").innerText = `${d.現價} 元`;
+        document.getElementById("dScore").innerText = `AI: ${d.AI審查評分}分`;
+        document.getElementById("dComment").innerText = `💬 ${d.特徵說明 || '型態結構完整'}`;
+
+        const chgVal = parseFloat(d.今日漲幅) || 0;
+        const chgEl = document.getElementById("dChange");
+        chgEl.innerText = `${chgVal >= 0 ? '+' : ''}${chgVal.toFixed(2)}%`;
+        chgEl.style.color = chgVal >= 0 ? "var(--red)" : "var(--green)";
+
+        document.getElementById("mainChartImg").src = d.圖檔路徑;
+        document.getElementById("pageCounter").innerText = `${currentIdx + 1} / ${currentFiltered.length}`;
+
+        // 更新左側卡片高亮
+        const cards = document.querySelectorAll(".item-card");
+        cards.forEach((c, i) => c.classList.toggle("active", i === currentIdx));
+    }
+
+    function nextStock() {
+        if (currentIdx < currentFiltered.length - 1) showStock(currentIdx + 1);
+    }
+
+    function prevStock() {
+        if (currentIdx > 0) showStock(currentIdx - 1);
+    }
+
+    window.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") nextStock();
+        else if (e.key === "ArrowLeft") prevStock();
+        else if (e.key === "Home") showStock(0);
+        else if (e.key === "End") showStock(currentFiltered.length - 1);
+        else if (e.key === "r" || e.key === "R") loadData();
+    });
+
+    (async () => {
+        await loadDates();
+        await loadData();
+    })();
+</script>
+</body>
+</html>
