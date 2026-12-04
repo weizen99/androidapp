@@ -425,81 +425,339 @@
             //  { cat: "", title: "", sql: `  ` },
 
             //{ cat: "", title: "", sql: `  ` },
-
             {
-                cat: "底部反轉-週K低檔雙重底",
-                title: "💎 週K低檔60M率先翻紅 ✕ 負債比逐季去槓桿改善 ✕ 一年成本區築底承接",
-                sql: `/*資料庫:stockchangedate*/ TOP 100 T.* FROM (
-    SELECT
-        RTRIM(CAST(B.代號 AS NVARCHAR(20))) AS 代號,
-        RTRIM(B.名稱) AS 名稱,
-        TRY_CAST(B.成交價 AS DECIMAL(10,2)) AS 現價,
-        TRY_CAST(B.漲幅 AS DECIMAL(10,2)) AS [今日漲幅%],
-        TRY_CAST(B.總量 AS INT) AS [成交量(張)],
-        TRY_CAST(M.週k9 AS DECIMAL(10,1)) AS 週K9,
-        TRY_CAST(S.K AS DECIMAL(10,1)) AS [60M_K值],
-        TRY_CAST(FS.負債比率 AS DECIMAL(10,1)) AS [本季負債%],
-        TRY_CAST(FS.負債比率上季 AS DECIMAL(10,1)) AS [上季負債%],
-        TRY_CAST(O.長線一年期主力成本 AS DECIMAL(10,2)) AS 年主力成本,
-        TRY_CAST(C.籌碼集中度20日 AS DECIMAL(10,2)) AS [20日集中度%]
-    FROM stockchange.dbo.basicinfo B
-    INNER JOIN MasterStockAnalysis M
-        ON LTRIM(RTRIM(CAST(B.代號 AS NVARCHAR(20)))) = LTRIM(RTRIM(CAST(M.代號 AS NVARCHAR(20))))
-        AND M.日期 = (SELECT MAX(日期) FROM MasterStockAnalysis)
-    INNER JOIN (
-        SELECT
-            CAST(代號 AS NVARCHAR(20)) AS 代號字串,
-            收盤價, K, D, OSC, SMA20,
-            ROW_NUMBER() OVER(PARTITION BY 代號 ORDER BY 日期 DESC, 時間 DESC) AS rn
-        FROM stockchange.dbo.Stock60M
-    ) S
-        ON LTRIM(RTRIM(CAST(B.代號 AS NVARCHAR(20)))) = LTRIM(RTRIM(S.代號字串))
-        AND S.rn = 1
-    INNER JOIN (
-        SELECT
-            代號, ROE, 負債比率, 負債比率上季, EPS累計,
-            ROW_NUMBER() OVER(PARTITION BY 代號 ORDER BY 日期 DESC) AS rn
-        FROM financesum
-    ) FS
-        ON LTRIM(RTRIM(CAST(B.代號 AS NVARCHAR(20)))) = LTRIM(RTRIM(CAST(FS.代號 AS NVARCHAR(20))))
-        AND FS.rn = 1
-    INNER JOIN Chips C
-        ON LTRIM(RTRIM(CAST(B.代號 AS NVARCHAR(20)))) = LTRIM(RTRIM(CAST(C.代號 AS NVARCHAR(20))))
-        AND C.日期 = (SELECT MAX(日期) FROM Chips)
-    INNER JOIN threemasternumber T3
-        ON LTRIM(RTRIM(CAST(B.代號 AS NVARCHAR(20)))) = LTRIM(RTRIM(CAST(T3.代號 AS NVARCHAR(20))))
-        AND T3.日期 = (SELECT MAX(日期) FROM threemasternumber)
-    INNER JOIN (
-        SELECT
-            代號, 長線一年期主力成本,
-            ROW_NUMBER() OVER(PARTITION BY 代號 ORDER BY 資料日期 DESC) AS rn
-        FROM View_AI_Omni_Context
-    ) O
-        ON LTRIM(RTRIM(CAST(B.代號 AS NVARCHAR(20)))) = LTRIM(RTRIM(CAST(O.代號 AS NVARCHAR(20))))
-        AND O.rn = 1
-    WHERE LEN(LTRIM(RTRIM(CAST(B.代號 AS NVARCHAR(20))))) = 4
-        AND LTRIM(RTRIM(CAST(B.代號 AS NVARCHAR(20)))) NOT LIKE '%[^0-9]%'
-        AND TRY_CAST(B.股本億 AS FLOAT) > 0
-        AND TRY_CAST(B.總量 AS FLOAT) >= 500
-        AND TRY_CAST(B.成交價 AS FLOAT) >= 12
-        AND TRY_CAST(M.週k9 AS FLOAT) BETWEEN 18 AND 48
-        AND TRY_CAST(S.K AS FLOAT) > TRY_CAST(S.D AS FLOAT)
-        AND TRY_CAST(S.OSC AS FLOAT) > 0
-        AND TRY_CAST(S.收盤價 AS FLOAT) > TRY_CAST(S.SMA20 AS FLOAT)
-        AND TRY_CAST(FS.EPS累計 AS FLOAT) > 0
-        AND TRY_CAST(FS.ROE AS FLOAT) >= 6.0
-        AND TRY_CAST(FS.負債比率 AS FLOAT) < TRY_CAST(FS.負債比率上季 AS FLOAT)
-        AND TRY_CAST(FS.負債比率 AS FLOAT) < 60.0
-        AND TRY_CAST(C.籌碼集中度20日 AS FLOAT) > 0
-        AND (TRY_CAST(T3.法人3日合計 AS FLOAT) > 0 OR TRY_CAST(T3.法人10日合計 AS FLOAT) > 0)
-        AND TRY_CAST(O.長線一年期主力成本 AS FLOAT) > 0
-        AND TRY_CAST(B.成交價 AS FLOAT) BETWEEN TRY_CAST(O.長線一年期主力成本 AS FLOAT) * 0.72 AND TRY_CAST(O.長線一年期主力成本 AS FLOAT) * 1.03
-) T ORDER BY T.[20日集中度%] DESC, T.週K9 ASC
+                cat: "波動率-布林帶寬壓縮",
+                title: "🧊 布林帶寬壓縮待變 (50日帶寬≤20% ✕ 站上均價 ✕ 貼著上軌蓄勢)",
+                sql: `/*資料庫:stockchangedate*/ TOP 100
+    RTRIM(S.代號) AS 代號,
+    RTRIM(S.名稱) AS 名稱,
+    TRY_CAST(B.成交價 AS DECIMAL(10,2)) AS 現價,
+    TRY_CAST(B.漲幅 AS DECIMAL(6,2)) AS [今日漲幅%],
+    TRY_CAST(B.總量 AS INT) AS [成交量(張)],
+    TRY_CAST(B.股本億 AS DECIMAL(10,2)) AS [股本(億)],
+    RTRIM(B.產業分類) AS 產業,
+    CAST(S.五十日均價 AS DECIMAL(10,2)) AS [50日均價],
+    CAST(S.均價上限 AS DECIMAL(10,2)) AS [布林上軌],
+    CAST(S.均價下限 AS DECIMAL(10,2)) AS [布林下軌],
+    CAST((S.均價上限-S.均價下限)/NULLIF(S.五十日均價,0)*100 AS DECIMAL(6,2)) AS [布林帶寬%],
+    CAST((TRY_CAST(B.成交價 AS FLOAT)-S.五十日均價)/NULLIF(S.五十日均價,0)*100 AS DECIMAL(6,2)) AS [距均價%],
+    CAST((S.均價上限-TRY_CAST(B.成交價 AS FLOAT))/NULLIF(S.五十日均價,0)*100 AS DECIMAL(6,2)) AS [距上軌%],
+    CAST(TRY_CAST(B.總量 AS FLOAT)/NULLIF(S.五十日均量,0) AS DECIMAL(5,2)) AS [量能倍數],
+    CAST(S.五十日均量 AS INT) AS [50日均量(張)],
+    ROUND(M.專家實戰總分,2) AS 專家分
+FROM 標準差資訊2 S
+JOIN stockchange.dbo.basicinfo B
+    ON LTRIM(RTRIM(B.代號)) = LTRIM(RTRIM(S.代號))
+LEFT JOIN MasterStockAnalysis M
+    ON LTRIM(RTRIM(M.代號)) = LTRIM(RTRIM(S.代號))
+   AND M.日期 = (SELECT MAX(日期) FROM MasterStockAnalysis)
+WHERE S.日期 = (SELECT MAX(日期) FROM 標準差資訊2)
+  AND (S.均價上限 - S.均價下限) / NULLIF(S.五十日均價, 0) * 100 BETWEEN 3 AND 20
+  AND TRY_CAST(B.成交價 AS FLOAT) BETWEEN S.五十日均價 AND S.均價上限
+  AND TRY_CAST(B.總量 AS INT) >= 800
+  AND TRY_CAST(B.成交價 AS DECIMAL(10,2)) >= 15
+ORDER BY [布林帶寬%] ASC
+
 /*
-戰略意義:
-專為抄底反轉與絕美潛力榜設計的結構性策略：鎖定週K仍在18~48低檔區且尚未遠離一年主力成本線的個股，確認財務負債比率較上季明顯改善（去槓桿體質好轉），同時60分鐘線已率先KD金叉且站上SMA20止跌發動、搭配20日籌碼集中度翻正與法人進駐承接。
+戰略意義：
+這一支打的是「**波動率壓縮 → 能量釋放**」這條物理定律，而不是任何一種技術指標的交叉訊號。
+市場上絕大多數選股條件都在找「已經動的股票」，這支反過來找「**快要動、但還沒動**」的股票。
+
+為什麼要用布林帶寬（Band Width）而不是價格？
+  ● 帶寬 = (上軌 − 下軌) ÷ 均價，衡量的是「**過去 50 天股價的相對波動幅度**」。
+    它是**無量綱**的：40 元的聯華與 800 元的鈊象可以直接比較，誰比較「緊」一目了然。
+  ● 帶寬縮到極小，代表多空雙方在極窄的區間內反覆換手、誰也推不動誰，
+    這在盤面上就是「量縮、價格黏在均價附近」。而波動率是**均值回歸**的，
+    壓得越扁、撐得越久，之後的單邊行情就越大（這就是 VCP 收縮的核心原理）。
+  ● 本範本採用 ±1.5σ 的通道（標準差資訊2 的均價上限／下限），
+    並要求 **現價站在 50 日均價之上、且仍在上軌之內**——
+    也就是「**方向已經選好了（多方），但還沒噴出**」，這是最理想的左側進場位置。
+
+輸出欄位的用法：
+  ● 【布林帶寬%】：越小越緊。排序由小到大，最上面就是全市場最壓縮的標的。
+  ● 【距均價%】：離 50 日均價多遠。0~3% 代表「貼著均價」，是即將發動的彈簧位置；
+    若已距均價 10% 以上，代表其實已經先漲一段，帶寬小只是因為它是高價股。
+  ● 【距上軌%】：還剩多少空間才碰到上軌。這個值越小，代表「一突破就是帶量長紅」。
+  ● 【量能倍數】：今日量 ÷ 50 日均量。壓縮期間通常 < 1，**一旦看到這個數字跳上 1.5 以上，
+    就是帶寬壓縮結束、方向發動的確認訊號**——這是本範本最重要的追蹤欄位。
+
+操作邏輯：
+  1. 今天用本表挑出帶寬最緊的 10~20 檔，放進自選股。
+  2. 每天盯著【量能倍數】與【距上軌%】：量能倍數突破 1.5 且收盤站上上軌 → 進場。
+  3. 若跌破 50 日均價且帶寬開始放大 → 這是向下發動，直接剔除，不要硬拗。
 */`
             },
+            {
+                cat: "動能-MACD棒狀體轉折",
+                title: "🟩 MACD綠棒轉紅 (柱狀體由負翻正 ✕ MACD值貼近零軸 ✕ 帶量收紅)",
+                sql: `/*資料庫:stockchangedate*/ TOP 100
+    RTRIM(T.代號) AS 代號,
+    RTRIM(T.名稱) AS 名稱,
+    T.盤中現價 AS 現價,
+    T.盤中漲幅 AS [今日漲幅%],
+    T.盤中總量 AS [成交量(張)],
+    RTRIM(T.產業分類) AS 產業,
+    CAST(T.紅綠棒值 AS DECIMAL(8,2)) AS [今紅綠棒],
+    CAST(Y.紅綠棒值 AS DECIMAL(8,2)) AS [昨紅綠棒],
+    CAST(T.紅綠棒值 - Y.紅綠棒值 AS DECIMAL(8,2)) AS [棒值躍升],
+    CAST(T.macd AS DECIMAL(8,2)) AS [MACD值],
+    CAST(T.k9 AS DECIMAL(6,2)) AS K9,
+    CAST(T.d9 AS DECIMAL(6,2)) AS D9,
+    CAST(T.價五日乖離 AS DECIMAL(6,2)) AS [五日乖離%],
+    ROUND(T.專家實戰總分,2) AS 專家分
+FROM MasterStockAnalysis T
+JOIN MasterStockAnalysis Y
+    ON LTRIM(RTRIM(Y.代號)) = LTRIM(RTRIM(T.代號))
+   AND Y.日期 = (SELECT MAX(日期) FROM MasterStockAnalysis
+                 WHERE 日期 < (SELECT MAX(日期) FROM MasterStockAnalysis))
+WHERE T.日期 = (SELECT MAX(日期) FROM MasterStockAnalysis)
+  AND T.紅綠棒值 > 0
+  AND Y.紅綠棒值 <= 0
+  AND T.macd > -3
+  AND T.盤中總量 >= 800
+  AND T.盤中漲幅 > 0
+  AND T.盤中現價 >= 15
+ORDER BY [棒值躍升] DESC
+
+/*
+戰略意義：
+MACD 的柱狀體（本表欄位名「紅綠棒值」）是整個 MACD 家族裡**最靈敏、也最容易被誤用**的一條線。
+它的數學定義是 DIF − DEA（快線減慢線），本質上就是「**動能變化的加速度**」：
+  ● 棒值為負 = 動能還在衰退（綠棒），此時就算股價在漲，也是「漲得越來越沒力」。
+  ● 棒值由負翻正 = 加速度由負轉正，代表**賣壓的力道已經耗盡，買方的力道開始蓋過賣方**。
+    這一刻通常比 KD 黃金交叉更早、比 MACD 的 DIF 上穿 DEA 更早，是「**動能轉折的第一現場**」。
+
+這一支刻意加入三個過濾條件，避免選到「跌深反彈一下就死」的雜訊股：
+  1. **【MACD值 > −3】——要求 MACD 貼近零軸或已在零軸上方。**
+     如果 MACD 值還在 −20 的深水區，綠棒轉紅只是「跌勢中的喘息」，
+     反彈一兩天就會再破底。要求貼近零軸，等於要求「**多空已經回到平衡點才轉強**」，
+     這種轉折的成功率遠高於深水區的假轉折。
+  2. **【今日漲幅 > 0 且 盤中總量 ≥ 800 張】**——轉折必須「有量有價」才算數。
+     無量轉紅往往是隔日沖或當沖客製造的假象。
+  3. **【現價 ≥ 15 元】**——剔除雞蛋水餃股，這類股票一根跳動就吃掉停損空間。
+
+排序用【棒值躍升】（今日棒值 − 昨日棒值）由大到小：
+這個數字代表「**一天之內動能反轉的力道**」，數字越大，代表空方投降得越乾脆。
+實務上我會把棒值躍升 > 2 的列為「主攻」，1~2 的列為「觀察」。
+
+搭配欄位：
+  ● 【K9 / D9】：若同時 KD 也在低檔（K < 40）翻揚，是「MACD 加速度 + KD 位置」雙確認，勝率最高。
+  ● 【五日乖離%】：若乖離已 > 8%，代表這是「追高型轉折」，寧可等回檔。
+*/`
+            },
+            {
+                cat: "技術指標-J值低檔翻揚",
+                title: "🪝 J值深蹲後翹頭 (前日J<30 ✕ 今日回升≥4點 ✕ K上穿D ✕ 帶量收紅)",
+                sql: `/*資料庫:stockchangedate*/ TOP 100
+    T.代號, T.名稱, T.現價, T.[今日漲幅%], T.[成交量(張)], T.產業,
+    T.昨J, T.今J, T.[J值回升], T.K9, T.D9, T.[K-D值], T.專家分
+FROM (
+    SELECT RTRIM(R.代號) AS 代號,
+           RTRIM(R.名稱) AS 名稱,
+           CAST(R.成交價 AS DECIMAL(10,2)) AS 現價,
+           CAST(R.漲幅 AS DECIMAL(6,2)) AS [今日漲幅%],
+           CAST(R.總量 AS INT) AS [成交量(張)],
+           RTRIM(R.產業分類) AS 產業,
+           CAST(3 * R.前日k9 - 2 * R.前日d9 AS DECIMAL(6,2)) AS 昨J,
+           CAST(R.當日J值 AS DECIMAL(6,2)) AS 今J,
+           CAST(R.當日J值 - (3 * R.前日k9 - 2 * R.前日d9) AS DECIMAL(6,2)) AS [J值回升],
+           CAST(R.當日K值 AS DECIMAL(6,2)) AS K9,
+           CAST(R.當日D值 AS DECIMAL(6,2)) AS D9,
+           CAST(R.當日K值 - R.當日D值 AS DECIMAL(6,2)) AS [K-D值],
+           ROUND(M.專家實戰總分, 2) AS 專家分,
+           ROW_NUMBER() OVER (PARTITION BY LTRIM(RTRIM(R.代號)) ORDER BY LEN(R.名稱)) AS rn
+    FROM RSVdate R
+    LEFT JOIN MasterStockAnalysis M
+        ON LTRIM(RTRIM(M.代號)) = LTRIM(RTRIM(R.代號))
+       AND M.日期 = (SELECT MAX(日期) FROM MasterStockAnalysis)
+    WHERE R.日期 = (SELECT MAX(日期) FROM RSVdate)
+      AND R.前日k9 IS NOT NULL
+      AND R.前日d9 IS NOT NULL
+      AND R.當日J值 IS NOT NULL
+      AND (3 * R.前日k9 - 2 * R.前日d9) < 30
+      AND R.當日J值 >= (3 * R.前日k9 - 2 * R.前日d9) + 4
+      AND R.當日K值 > R.當日D值
+      AND R.漲幅 > 0
+      AND R.總量 >= 500
+      AND R.成交價 >= 10
+) T
+WHERE T.rn = 1
+ORDER BY T.[J值回升] DESC
+
+/*
+戰略意義：
+KD 指標大家只看 K 與 D 的交叉，卻幾乎沒人在用 **J 值**——而 J 值才是 KD 裡「**最誠實的那條線**」。
+J 的定義是 **J = 3K − 2D**，它是 K 與 D 的線性外插，作用是把 K、D 的鈍化現象放大。
+這帶來兩個關鍵特性：
+  ● **J 會跑到 0 以下，也會跑到 100 以上**（本表最新日的 J 值範圍是 −91 到 +217）。
+    當 J 跌破 0，代表 K 已經被 D 壓到極致，是「**恐慌的最後一段**」；
+    當 J 從負值或極低檔快速拉回，代表賣壓瞬間消失，這往往是**最低點出現的當天**。
+  ● **J 的轉折比 K、D 的黃金交叉早 1~2 天**。等到 K 上穿 D 才進場，
+    通常已經離低點 3~5%，而 J 值翹頭可以在「**K 還沒交叉、但已經開始轉**」的當天就卡位。
+
+本範本的雙重確認設計：
+  1. **【前日 J < 30】**：昨天還在低檔區（弱勢），確保我們抓的是「**從低檔翻上來**」，
+     而不是「已經在高檔還繼續漲」的追高單。
+  2. **【今日 J ≥ 昨日 J + 4】**：一天之內 J 值至少回升 4 點，這是「**力道**」的門檻。
+     回升 1~2 點可能只是雜訊震盪，回升 4 點以上才算真的轉向。
+  3. **【當日 K > 當日 D】**：J 翹頭若同時 K 已上穿 D，就是「**三重確認**」，
+     這種組合的隔日續航力明顯優於只有 J 翹頭的個股。
+  4. **【漲幅 > 0、總量 ≥ 500 張、成交價 ≥ 10 元】**：技術訊號必須有實質買盤背書。
+
+輸出欄位的實戰用法：
+  ● 【昨J → 今J】：一眼看出「從哪裡翻到哪裡」。昨J 為負、今J 轉正，是最強的型態。
+  ● 【J值回升】：本表排序依據，數字越大代表當天轉折力道越猛。
+  ● 【K-D值】：若 K 已高於 D（正值）且差距擴大，代表多頭排列正在成形。
+  ● 【專家分】：資料庫既有的多因子總分，可作為「技術轉折 × 綜合體質」的第二層過濾，
+    實務上建議只留專家分 ≥ 40 的標的，避免選到體質爛的技術反彈。
+
+⚠️ 已知資料特性：RSVdate 同一代號同日可能有 2~3 筆（名稱不同，如「沛爾*-創」與「沛爾生醫*-創」），
+本範本已用 ROW_NUMBER 依名稱長度去重，只保留一筆，避免同一檔重複上榜。
+*/`
+            },
+            {
+                cat: "盤中-實戰總分躍升",
+                title: "📈 盤中實戰總分躍升 (今日預估總分較昨日跳升≥8分 ✕ 總分≥15 ✕ 帶量收紅)",
+                sql: `/*資料庫:stockchangedate*/ TOP 100
+    RTRIM(I.代號) AS 代號,
+    RTRIM(I.股票) AS 名稱,
+    I.盤中成交價 AS 現價,
+    CAST(I.漲幅_百分比 AS DECIMAL(6,2)) AS [今日漲幅%],
+    CAST(I.盤中總量 AS INT) AS [成交量(張)],
+    CAST(I.股本億 AS DECIMAL(10,2)) AS [股本(億)],
+    CAST(I.舊專家實戰總分 AS DECIMAL(6,2)) AS [昨日總分],
+    CAST(I.預估今日總分 AS DECIMAL(6,2)) AS [今日預估總分],
+    CAST(I.實戰總分變化 AS DECIMAL(6,2)) AS [今日躍升],
+    I.新搬運_60分K AS [60M標籤],
+    RTRIM(I.細產業名稱) AS 細產業,
+    RTRIM(I.產業地位) AS 產業地位,
+    I.更新時間
+FROM IntradayScoreCache I
+WHERE I.實戰總分變化 >= 8
+  AND I.預估今日總分 >= 15
+  AND I.漲幅_百分比 > 0
+  AND I.盤中總量 >= 500
+  AND I.盤中成交價 >= 10
+ORDER BY I.實戰總分變化 DESC
+
+/*
+戰略意義：
+這是一支**純盤中即時**的範本，資料來源是 IntradayScoreCache（每 15 秒由背景程式重算一次，
+本表「更新時間」欄位會即時跳動），它回答的是一個很少被系統化處理的問題：
+「**今天這檔股票，在我們自己的多因子模型裡，分數是不是突然跳上來了？**」
+
+為什麼「分數的變化量」比「分數的絕對值」更有價值？
+  ● 絕對分數高，通常代表「**已經強了一段時間**」——這種股票你多半已經看到、甚至已經追高了。
+  ● 分數**突然跳升**，代表今天盤中有某個因子劇烈惡化或劇烈改善，
+    而模型是即時重算的，所以它比任何技術指標都早一步反映「**今天發生了什麼事**」。
+  ● 這個欄位的數學意義是：今日躍升 = 今日預估總分 − 昨日專家實戰總分。
+    它同時包含「因子改善」與「今日漲幅貢獻」兩部分，等於把「**今天盤面的新鮮事**」量化成一個數字。
+
+三個條件的互補關係：
+  1. **【今日躍升 ≥ 8 分】**：門檻設在 8 分，是因為總分滿分區間約在 0~60，
+     一天跳 8 分已經是「**顯著事件**」等級；低於 5 分的多半是雜訊。
+  2. **【今日預估總分 ≥ 15】**：避免「昨天 −40 分、今天 −20 分」這種「**爛股票從地獄爬到地窖**」
+     的假躍升。要求絕對分數同時站在 15 以上，確保它是「**真的在好球帶裡變強**」。
+  3. **【漲幅 > 0、量 ≥ 500 張、價 ≥ 10 元】**：分數躍升必須有實質成交背書，
+     否則可能只是因為均量分母變小而造成的分數虛胖。
+
+輸出欄位的實戰用法：
+  ● 【昨日總分 → 今日預估總分 → 今日躍升】：三欄並排，一眼看出「起點、終點、跳幅」。
+  ● 【60M標籤】：這是系統對 60 分鐘級別的即時判讀，例如「🟢 KD多頭 | OSC: 0.16」。
+    實務上**只留「🟢 KD多頭」的列**（代表分時級別也在多方），
+    「🔴 KD修正」代表日線分數雖跳升、但分時正在修正，容易開高走低。
+  ● 【細產業 / 產業地位】：同一個細產業當天若同時出現 2~3 檔躍升，就是「**族群性點火**」，
+    這種族群的續航力遠優於單兵作戰，值得優先盯。
+
+操作紀律：
+  盤中 9:30 之後每隔 15 分鐘重跑一次本表，只做「新進榜」的個股（昨天不在名單、今天跳進來），
+  這種「**新面孔**」才是真正的資訊；連續三天都在榜上的，通常已經反映完畢。
+*/`
+},
+        {
+            cat: "基本面-營收與股價背離",
+                title: "🧲 營收猛但股價還在季線下 (單月年增≥40% ✕ 累計年增≥25% ✕ 乖離季線-12~0% ✕ 今日未崩跌)",
+            sql: `/*資料庫:stockchangedate*/ TOP 100
+    CAST(S.代號 AS NVARCHAR(10)) AS 代號,
+    RTRIM(S.名稱) AS 名稱,
+    RTRIM(B.產業分類) AS 產業,
+    TRY_CAST(B.成交價 AS DECIMAL(10,2)) AS 現價,
+    TRY_CAST(B.漲幅 AS DECIMAL(6,2)) AS [今日漲幅%],
+    TRY_CAST(B.總量 AS INT) AS [成交量(張)],
+    TRY_CAST(B.股本億 AS DECIMAL(10,2)) AS [股本(億)],
+    CAST(S.年成長 AS DECIMAL(10,2)) AS [單月營收年增%],
+    CAST(S.累計營收年成長 AS DECIMAL(10,2)) AS [累計營收年增%],
+    CAST(S.月變動 AS DECIMAL(10,2)) AS [單月月增%],
+    CAST(S.近12月營收成長 AS DECIMAL(10,2)) AS [近12月成長%],
+    CAST(S.單月營收億 AS DECIMAL(12,2)) AS [單月營收(億)],
+    CAST(S.累計營收億 AS DECIMAL(12,2)) AS [累計營收(億)],
+    CAST(G.乖離季線 AS DECIMAL(6,2)) AS [乖離季線%],
+    CAST(G.漲幅20日 AS DECIMAL(6,2)) AS [20日漲幅%],
+    ROUND(M.專家實戰總分, 2) AS 專家分
+FROM incomesum1 S
+JOIN goodrate G
+    ON LTRIM(RTRIM(G.代號)) = LTRIM(RTRIM(CAST(S.代號 AS NVARCHAR(10))))
+   AND G.日期 = (SELECT MAX(日期) FROM goodrate)
+JOIN stockchange.dbo.basicinfo B
+    ON LTRIM(RTRIM(B.代號)) = LTRIM(RTRIM(CAST(S.代號 AS NVARCHAR(10))))
+LEFT JOIN MasterStockAnalysis M
+    ON LTRIM(RTRIM(M.代號)) = LTRIM(RTRIM(CAST(S.代號 AS NVARCHAR(10))))
+   AND M.日期 = (SELECT MAX(日期) FROM MasterStockAnalysis)
+WHERE S.日期 = (SELECT MAX(日期) FROM incomesum1)
+  AND S.年成長 >= 40
+  AND S.累計營收年成長 >= 25
+  AND S.月變動 > 0
+  AND S.單月營收億 >= 2
+  AND G.乖離季線 BETWEEN -12 AND 0
+  AND TRY_CAST(B.漲幅 AS DECIMAL(6,2)) >= -5
+  AND TRY_CAST(B.總量 AS INT) >= 800
+  AND TRY_CAST(B.成交價 AS DECIMAL(10,2)) >= 15
+ORDER BY S.年成長 DESC
+
+/*
+戰略意義：
+這是一支「**基本面已經轉強、但股價還沒反應**」的左側埋伏範本，也是整個基本面家族裡
+唯一刻意把「股價條件設成落後」的一支。它的核心假設只有一句話：
+「**營收是股價的領先指標，但市場對營收的解讀會延遲 2~8 週。**」
+
+為什麼要用「單月年增 + 累計年增」雙指標，而不是只看單月？
+  ● **單月年增**容易失真：去年同月基期太低（例如去年停產、去年缺料），
+    今年一恢復就是 +300%，但這不代表公司真的變強，只代表「回到正常」。
+  ● **累計年增**是「今年迄今 vs 去年迄今」的比較，它把單月的基期雜訊平均掉了，
+    是法人圈真正在看的數字。
+  ● 本範本要求 **單月年增 ≥ 40% 且 累計年增 ≥ 25%**，
+    意思是「**最近這一個月很猛，而且今年整體也確實在成長**」——
+    兩者同時成立，才排除掉「單月基期幻覺」與「全年衰退中偶爾反彈」這兩種假貨。
+  ● 再加上 **月變動 > 0**（比上個月還在成長），確保動能沒有中斷。
+  ● 另外加了一道 **今日漲幅 ≥ −5%** 的保險：左側埋伏最怕接到「正在崩的那一刀」，
+    單日跌超過 5% 通常代表有尚未公告的壞消息，寧可等它止穩再進來。
+
+為什麼要把股價壓在季線下（乖離季線 −12% ~ 0%）？
+  ● 乖離季線 < 0 代表**股價還在 60 日均線之下**，也就是「**市場還沒認同**」。
+    這正是我們要的：營收已經開出來，但股價還沒走出去。
+  ● 為什麼不設更低（例如 −30%）？因為乖離季線 −20% 以下的股票，
+    通常是「**營收好但產業有結構性問題**」（例如傳產景氣循環股、或財報有疑慮），
+    這種「便宜」是陷阱。−12% ~ 0% 這個區間，是「**強勢股回檔到季線附近**」的健康位置。
+  ● 這個區間還有一個好處：**停損點非常明確**（季線下方 3~5%），
+    風報比自然好算，不需要靠感覺。
+
+輸出欄位的實戰用法：
+  ● 【單月營收年增% / 累計營收年增%】：兩欄並排，一眼看出是「單月暴衝」還是「全年穩健」。
+    理想型態是「累計年增 20~40%、單月年增 40~80%」，代表**成長正在加速**。
+  ● 【單月營收(億)】：**絕對規模**比成長率更重要。年增 300% 但單月只做 0.3 億的公司，
+    對股價的推力幾乎為零；單月營收 10 億以上的公司，年增 30% 就是實打實的 EPS 貢獻。
+    本範本已設 2 億門檻，實務上建議優先看 5 億以上的。
+  ● 【乖離季線%】：越接近 0（貼著季線）越好，代表「一回神就能站上季線」。
+  ● 【20日漲幅%】：若已 > 15%，代表市場其實已經開始反應，左側的優勢就消失了。
+  ● 【專家分】：多因子總分，用來確認「技術面沒有崩壞」，建議只留 ≥ 30。
+
+操作邏輯：
+  這是「**等」的範本，不是「衝」的範本**。選出來後放進觀察池，等兩個訊號之一：
+  ① 帶量站回季線（乖離季線由負轉正）→ 右側確認進場；
+  ② 營收公布後連續 3 日量增價穩 → 提前卡位。
+  若下一期營收公布時「累計年增」開始下滑，無論股價在哪，一律剔除。
+*/`
+        },
             {
                 cat: "分時大級別-60M年線翻多",
                 title: "⚡ 60M突破240小時大均線 ✕ 三星以上多維共振 ✕ 特大戶加碼護航",
@@ -1304,7 +1562,7 @@
 戰略意義:
 結合ResonanceMultiFactor_Snapshot與allcross_live實體表，要求動能、OBV、價格與彩虹四大維度至少命中3星且彩虹分數>=10分，同時外資與投信籌碼均線同步黃金交叉，鎖定土洋法人共同認養的強勢主流領頭羊。
 */`
-            },  
+            },
 
             {
                 cat: "動能防追高-強勢主升空間",
@@ -1383,7 +1641,7 @@
 */`
             },
 
-            
+
             {
                 cat: "籌碼類-融資成本線", title: "💰 融資成本線翻多 (站上融資成本0~6% ✕ 資券三日雙退 ✕ 浮額空方同時撤出)", sql: `/*資料庫:stockchangedate*/ TOP 100 RTRIM(FI.代號) AS 代號,
 RTRIM(B.名稱) AS 名稱,
@@ -1444,7 +1702,7 @@ ORDER BY
   
   */` },
 
-           
+
             {
                 cat: "籌碼類-空方退場", title: "🕊 空方全面退場 (借券20日大減>300張 ✕ 集中度雙升 ✕ 主力20日吸籌)", sql: `/*資料庫:stockchangedate*/ TOP 100 RTRIM(C.代號) AS 代號,
 RTRIM(B.名稱) AS 名稱,
@@ -1498,7 +1756,7 @@ ORDER BY
   //   輔助欄位「賣壓天數20日」（近 20 日買賣家數差為負的天數）可看出賣壓是否已經遞減，「大戶持股週增減」則確認大戶是否正在加碼。這是典型的「空頭回補行情」前置訊號。
   */` },
 
-            
+
             {
                 cat: "趨勢類-多週期金叉", title: "🚀 五線同步翻多 (5/10/20/60/120MA 同日金叉 ✕ OBV與法人共振)", sql: `/*資料庫:stockchangedate*/ TOP 100 RTRIM(CAST(A.代號 AS NVARCHAR(20))) AS 代號,
 RTRIM(B.名稱) AS 名稱,
@@ -1556,7 +1814,7 @@ ORDER BY
   //   使用盤中表意味著訊號會隨盤中更新，適合當沖與隔日沖的即時決策。
   */` },
 
-            
+
             {
                 cat: "外資籌碼-買超加速", title: "🌊 外資買超加速 (10日買超 > 60日平均速度 ✕ 連買未斷 ✕ 持股比率≥10%)", sql: `/*資料庫:stockchangedate*/ TOP 100 RTRIM(FR.代號) AS 代號,
 RTRIM(B.名稱) AS 名稱,
@@ -1617,7 +1875,7 @@ ORDER BY
   //   輸出「買超加速值億 = 10日買超 − 60日平均速度」，數值越大代表加速越猛，並依此排序。搭配「距外資成本%」可確認外資目前是獲利還是套牢狀態，用來判斷加碼的可信度。
   */` },
 
-            
+
             {
                 cat: "趨勢類-三週期KD共振", title: "🌗 日週月KD三線共振 (三週期同步多方 ✕ 週K站上50 ✕ 大週期護航)", sql: `/*資料庫:stockchangedate*/ TOP 100 RTRIM(B.代號) AS 代號,
 RTRIM(B.名稱) AS 名稱,
@@ -1680,7 +1938,7 @@ ORDER BY
   //   輸出以「月K」與「週K」遞減排序——因為月KD越高，代表長期趨勢的位階越高、續航力越強。
   */` },
 
-           
+
             {
                 cat: "產業類-相對強弱", title: "⚔️ 產業內相對強弱 (個股20日漲幅超越同業10%以上 ✕ 產業平均同步揭露)", sql: `/*資料庫:stockchangedate*/ TOP 100 T.*
 FROM
@@ -1749,7 +2007,7 @@ ORDER BY
   //   輸出同時保留「產業平均20日%」與「相對強度%」兩欄，讓你能一眼分辨「產業齊漲的水漲船高」與「個股獨強的實質超額報酬」。
   //   注意：窗函數是在已通過流動性門檻（量 >= 800 張、價 >= 15 元）的同業樣本上計算的，因此「產業平均」代表的是可交易同業的平均，比全體平均更貼近實戰比較基準。這是一支「選對產業、更要選對個股」的雙層過濾策略。
   */` },
-            
+
             {
                 cat: "外資籌碼-持股攀升", title: "🗼 外資持股率悄然攀升 (20日內持股比率+0.5%以上 ✕ 已達10%重倉 ✕ 買超未歇)", sql: `/*資料庫:stockchangedate*/TOP 100 RTRIM(B.代號) AS 代號, RTRIM(B.名稱) AS 名稱, TRY_CAST(B.成交價 AS DECIMAL(10,2)) AS 現價, TRY_CAST(B.漲幅 AS DECIMAL(6,2)) AS [今日漲幅%], TRY_CAST(B.總量 AS FLOAT) AS [成交量(張)], TRY_CAST(B.股本億 AS DECIMAL(10,2)) AS [股本(億)], RTRIM(B.產業分類) AS 產業, ROUND(FR1.持股比率, 3) AS [今日外資持股%], ROUND(FR0.持股比率, 3) AS [20日前外資持股%], ROUND(FR1.持股比率 - FR0.持股比率, 3) AS [持股攀升%], ROUND(FR1.買賣超億元10日, 2) AS [外資買超10日億], ROUND(FR1.買賣超億元60日, 2) AS [外資買超60日億], TRY_CAST(FR1.連買天 AS INT) AS [連買天數], ROUND(FR1.持股成本, 2) AS [外資持股成本], ROUND((TRY_CAST(B.成交價 AS DECIMAL(10,2)) / NULLIF(FR1.持股成本, 0) - 1) * 100.0, 2) AS [距外資成本%], ROUND(M.專家實戰總分, 2) AS 專家分 FROM Foreigner FR1 JOIN Foreigner FR0 ON LTRIM(RTRIM(FR0.代號)) = LTRIM(RTRIM(FR1.代號)) AND FR0.日期 = (SELECT MIN(日期) FROM (SELECT DISTINCT TOP 20 日期 FROM Foreigner ORDER BY 日期 DESC) D) JOIN stockchange.dbo.basicinfo B ON LTRIM(RTRIM(B.代號)) = LTRIM(RTRIM(FR1.代號)) LEFT JOIN MasterStockAnalysis M ON LTRIM(RTRIM(B.代號)) = LTRIM(RTRIM(M.代號)) AND M.日期 = (SELECT MAX(日期) FROM MasterStockAnalysis) WHERE FR1.日期 = (SELECT MAX(日期) FROM Foreigner) AND FR1.持股比率 - FR0.持股比率 >= 0.5 AND FR1.持股比率 >= 10 AND FR1.買賣超億元10日 > 0 AND TRY_CAST(B.總量 AS FLOAT) >= 800 AND TRY_CAST(B.成交價 AS DECIMAL(10,2)) >= 15.0 ORDER BY [持股攀升%] DESC, FR1.買賣超億元10日 DESC
 
@@ -1830,7 +2088,7 @@ ORDER BY
   
   */` },
 
-            
+
             {
                 cat: "籌碼類-集中度斜率", title: "📐 籌碼集中度斜率 (20日內集中度5日躍升≥5% ✕ 趨勢大於位階)", sql: `/*資料庫:stockchangedate*/ TOP 100 RTRIM(B.代號) AS 代號,
 RTRIM(B.名稱) AS 名稱,
@@ -1894,9 +2152,9 @@ ORDER BY
   //   ● 要求今日集中度5日 >= 3%，排除仍處在渙散區（負值）的個股。
   //   ● 同時輸出 20日 / 60日 / 240日 集中度，可交叉檢視這次躍升是「短期曇花」還是「長期結構性轉變的一環」（若 20日與 60日也同步走高，可信度大幅提升）。
   //   這是把「籌碼集中」從一個靜態快照指標，升級為動量指標的做法。
-  */` },          
+  */` },
 
-            
+
             {
                 cat: "實戰總分系統-分數多頭排列", title: "📊 專家總分多頭排列 (總分>MA5>MA20>MA60 ✕ 分數動能四週期同步向上)", sql: `/*資料庫:stockchangedate*/ TOP 100 RTRIM(S.代號) AS 代號,
 RTRIM(S.名稱) AS 名稱,
@@ -1945,7 +2203,7 @@ ORDER BY
   //   3. 金叉次數與週期欄位可看出分數在哪個週期剛完成黃金交叉，反轉可信度極高。
   */` },
 
-            
+
             {
                 cat: "籌碼類-集中度加速", title: "🧲 多週期集中度加速 (5日>20日>60日>240日 ✕ 籌碼持續收斂 ✕ 加速值排序)", sql: `/*資料庫:stockchangedate*/ TOP 100 RTRIM(B.代號) AS 代號,
 RTRIM(B.名稱) AS 名稱,
@@ -1996,7 +2254,7 @@ ORDER BY
   //   3. 輸出「集中度加速值 = 5日 - 60日」並依此排序，專抓量價未動、籌碼已先加速狂吸的潛伏股。
   */` },
 
-           
+
             {
                 cat: "位階類-歷史高價挑戰", title: "🏔 歷史高價挑戰 (距ATH<7% ✕ 季線年線乖離未失控 ✕ 創新高紀錄)", sql: `/*資料庫:stockchangedate*/ TOP 100 RTRIM(G.代號) AS 代號,
 RTRIM(G.名稱) AS 名稱,
@@ -2050,7 +2308,7 @@ ORDER BY
   
   */` },
 
-            
+
             {
                 cat: "位階類-深跌反轉", title: "📉 年線超跌反轉 (年線乖離-60~-25% ✕ 月線乖離已收斂>-10% ✕ 已排除權值斷層)", sql: `/*資料庫:stockchangedate*/ TOP 100 RTRIM(G.代號) AS 代號,
 RTRIM(G.名稱) AS 名稱,
@@ -2177,7 +2435,7 @@ ORDER BY
   //   【重要防護機制】：加入「成交量 >= 1000 張」門檻，徹底過濾成交量僅個位數的殭屍股，保證進出流動性無虞。
   */
                 ` },
-                            
+
             {
                 cat: "籌碼類-券商分點", title: "🏦 單一分點鎖碼 (Top1比重超25% ✕ 買家集中 ✕ 連買3日未歇)", sql: `/*資料庫:stockchangedate*/ TOP 100 RTRIM(B.代號) AS 代號,
 RTRIM(B.名稱) AS 名稱,
@@ -11619,7 +11877,9 @@ FOR JSON PATH` },
             //{ cat: "搜尋類", title: "關鍵字搜尋我的最愛", sql: `top 100 * FROM favor1 WHERE word1 LIKE '%deepseek%' ORDER BY 時間戳記 DESC` },
             //{ cat: "搜尋類", title: "關鍵字搜尋我的最愛", sql: `top 100 * FROM favor1 WHERE word1 LIKE '%deepseek%' ORDER BY 時間戳記 DESC` },
 
+
         ];
+
         /*資料庫:stockchange*/
 
         /**
