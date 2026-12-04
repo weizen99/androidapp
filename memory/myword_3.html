@@ -1,4 +1,241 @@
-<!DOCTYPE html><html><head><meta charset='utf-8'></head><body><pre style='font-family: Consolas, monospace; white-space: pre-wrap;'>20261108
+<!DOCTYPE html><html><head><meta charset='utf-8'></head><body><pre style='font-family: Consolas, monospace; white-space: pre-wrap;'>20261125
+👑【Zen AI 股票戰情室 Pro V18.5】跨週期戰略增量補遺與進度接軌
+系統時空基線更新：2026 年 11 月 26 日（延續 V18.0 基線，彙整 myword_24 ✕ myword_31 ✕ 記憶瘦身改版）
+
+【第九章：V18.0 ➔ V18.5 架構決議與外部大腦擴編】
+1. Agent2API (DeepSeek V4.1 Flash) 部署定案：
+   • 否決 NAS 部署：Synology weizen_ds215 為 32 位元 ARMv7 架構、記憶體受限且不支援 Docker，嚴禁部署以防拖垮 23:50 SQL 在線熱備份。
+   • 定案方案：改於本地 Windows 11 工作站原生運行（監聽 127.0.0.1:3065/v1），作為 smart_llm_router.py 雲端滿載/異常時的第二梯隊溢流備援通道。
+2. Google 搜尋端規範 skill.md 升級（V18.0 純淨實戰版）：
+   • 內聯 V18.0 精確欄位字典與 Grounding Lock 防幻覺鎖定。
+   • 明確標註【NO-SELECT / NO-CTE】契約（配合後端 ASPX 自動前置 SELECT 拼裝機制，嚴禁產出開頭帶 SELECT 或 WITH CTE）。
+   • 全域數量基線同步對齊為：178 條量化策略、第二軍團 16 檔實體特徵表。
+
+【第十章：程式編制同步、策略 SQL 除錯與記憶歸檔工具】
+1. C:\test_c 核心腳本編制盤點（2026-11-16 校驗）：
+   • 已完成全系統自動化腳本目錄盤點，涵蓋晨間解盤、盤中狙擊、雙軍灌庫、看門狗、雙榜共振、回測、NAS 熱備份、五重天 LLM 路由與策略驗證相關腳本。
+2. quant_master_resonance_radar.py 實戰 SQL 除錯紀錄（2026-11-18）：
+   • [TemplateID 100] 觸發 SQL 42S22（無效的資料行名稱 '近20日買賣家數差為負天數'）：
+     ➔ 確認為 Chips 表欄位誤植，正確欄位名稱為 [買賣家數差為負的天數近20天]。
+   • [TemplateID 145、146、149] 觸發 SQL 42000（')' 附近的語法不正確）：
+     ➔ 已從 [stockchangedate].[dbo].[QuantSqlTemplates] 撈出上述 4 筆（100, 145, 146, 149）完整 CorrectSQL 進行語法結構對齊與修復。
+3. 記憶傳承減肥歸檔工具升級（2026-11-26）：
+   • Google Colab JSON 轉 HTML 腳本已加入 INCLUDE_THOUGHTS = False 與 INCLUDE_IMAGES = False 總開關，濾除 isThought 思考路徑、driveImage / inlineImage（Base64）與 Markdown 圖片語法，避免記憶檔案過大無法跨對話載入。
+
+【第十一章：待辦任務接力佇列 (Active Backlog)】
+1. [高優先] 開發「量化策略審核驗收 ✕ QuantSqlTemplates 自動入庫 Python 工具」：
+   • 接續 TemplateID 302（【戰術 No. 35】）之後續擴編（目標 303+ / 【戰術 No. 36+】）。
+   • 核心規格：解析 { cat, title, sql } JS 物件 ➔ 依 INFORMATION_SCHEMA.COLUMNS 動態對齊表結構 ➔ 拆離 /* 戰略意義: ... */ 與 CorrectSQL ➔ 以 READ UNCOMMITTED 補上 SELECT 執行唯讀試跑驗收 ➔ 自動格式化標題 【戰術 No. {id}】... 寫入 [stockchangedate].[dbo].[QuantSqlTemplates]，並保留後續彈性的編號調整機制。
+2. [檢核項] 確認 TemplateID 100、145、146、149 修復後於 19:30 quant_master_resonance_radar.py 全員投票中 100% 綠燈通關。
+3. [知識庫補充] 新增歷史記憶節點：
+   • [ID 24] Agent2API 架構決議與入庫腳本起點: https://weizen99.github.io/androidapp/memory/myword_24.html
+   • [ID 31] C:\test_c 盤點與 100/145/146/149 除錯紀錄: https://weizen99.github.io/androidapp/memory/myword_31.html
+
+20261114
+👑【Zen AI 股票戰情室 Pro V18.0】跨週期微核心記憶傳承與戰略交接憲章
+系統時空基線：2026 年 11 月 14 日（週末戰略整編與全系統封裝日）
+角色定位：資深台股量化操盤總監 ✕ 全領域系統架構專家
+核心陣地：
+代碼中樞：C:\test_c
+前端大屏：C:\inetpub\wwwroot\androidapp\ ✕ C:\inetpub\wwwroot\excelimport
+數據庫存：C:\...看盤自動\（第一軍團唯一標準目錄） ✕ C:\股票stock編輯\（第二軍團專屬目錄） ✕ C:\StockExport
+外網母艦：Port 8550/8551 (ngrok) ✕ IIS Port 8888 (DuckDNS 全域加密: https://zen2965.duckdns.org:8888)
+異地備援：\\weizen_ds215\資料區一\SQL_Backups (Synology NAS) ✕ K: (10Gbps NVMe)
+系統映像：AOMEI Backupper 全機 Win11 系統映像備份（熱備份機制健全）
+【第一章：全時段瑞士鐘錶級自動化作戰鏈現況 (DAG 心跳保護版)】
+Text
+07:30 BIOS 定時開機
+│
+▼ 07:35 🚀 [0735_san_jun] silent_run.vbs 全靜默啟動三軍 (母艦 8550/8551 ✕ LINE 5000 ✕ TG 機器人)
+│        • 晨間雙榜雷達與回測巡航預刷，確保大屏日期光鮮亮麗
+│
+▼ 08:00 📰 [sync_daily_tech_finance_news.py] 科技財經日報 (NewsNow 提純 ➔ JSON 快取 ➔ daily_tech_finance.html)
+│
+▼ 08:30 🌟 [overnight_adr_playbook.py] 美股隔夜對映 ✕ ADR 溢價 ✕ 跳空三劇本推演 (overnight_playbook.html)
+│
+▼ 08:40 👑 [ai_chief_of_staff.py] 總參謀長雙因子解盤 (滿編 4 檔黑馬點位 ➔ ai_chief_briefing.html)
+│
+▼ 09:00~13:30 ⚡ [intraday_sniper_daemon.py] 盤中伏兵狙擊雷達 (每 30 秒輪詢，爆量穿透成本線擊發處置令)
+│
+▼ 13:45 🏆 [chief_portfolio_tracker.py] 盤後戰功審計 ✕ 停損停利對帳 ✕ 基金 NAV 淨值大屏更新
+│
+▼ 17:30 🤖 [1730_aftermarket] 盤後兩軍全自動倒檔 ✕ 雙庫無痛灌庫 (單日 52,866 筆量化數據滿載入庫)
+│        ├─ 第一軍團: 15file_save.ahk ➔ C:\...看盤自動 ➔ cmoney_import_safe.py (15 檔大寬表 29,865 筆)
+│        └─ 第二軍團: 15file_save_group2.ahk ➔ C:\股票stock編輯 ➔ cmoney_import_group2_safe.py (16 檔 23,001 筆)
+│
+▼ 19:30 🌌 [1930_dual_board] quant_master_resonance_radar.py 全宇宙雙榜共振雷達
+│        • 178 條量化策略 200 秒全員投票 ➔ 【動能共振榜】✕【絕美反轉落地潛力榜】(quant_resonance_board.html)
+│
+▼ 20:05 🧬 [2005_backtest] run_backtest_silent.bat ➔ backtest_quant_engine.py
+│        • 30 大核武量化 20D/40D/60D 歷史回測巡航 (quant_backtest_report.html)
+│
+▼ 23:50 💾 [2350_nas_backup] sql_backup_to_nas.py 14 大核心庫本地/NAS 雙重零停機在線熱備份
+【第二章：五重天大腦調度矩陣 (smart_llm_router.py)】
+全系統三大解盤端（總參謀長、美股夜映、盤中狙擊）全線接入 ask_llm_smart：
+第一梯隊（次世代主力）：Google Gemini 5 組神鑰動態輪詢。生產主力鎖定 gemini-3.6-flash（24s 極速秒回），gemini-3.8-flash 為深度備援。防誤殺鐵律：503 與逾時（>45s）維持 [OK] 不扣次數，真 429 且次數 
+≥
+18
+≥18
+ 才隔離。
+第二梯隊（雲端無縫接管）：OpenRouter (deepseek/deepseek-chat)，Gemini 全滿或大塞車時無縫秒切。
+第三梯隊（終極核保底）：NVIDIA Build H100 (deepseek-ai/deepseek-v4.1-flash)，保留深度推理。
+第四梯隊（本地離線大腦）：本地 RTX 4060 滿血顯存 (locmodel / Qwen 3.5 9B，吞吐 31 tok/s，零網路依賴）。
+本地 AI 總機 OmniRoute (localhost:20128)：負責過濾清洗 Harness 400 store 參數衝突。
+【第三章：178 條量化核武庫大一統體系 (十大戰略 ✕ 三十五大戰術)】
+所有範本統一入庫 [stockchangedate].[dbo].[QuantSqlTemplates]，位階分明、軍容嚴整：
+1. 🌌【十大母艦級核心戰略】(TemplateID 258 ~ 267 ➔ 【戰略 No. 01 ~ 10】)
+[258]【戰略 No. 01】 🚀 雙破共振：放量穿透20日主力成本 ✕ 萬里無雲主升段 (專家分 
+≥
+7
+≥7
+)
+[259]【戰略 No. 02】 🔥 投信鎖碼飆馬：小股本<80億 ✕ 投信3日>200/10日>500 ✕ 集中度20日>8% (回測60D +26.2%)
+[260]【戰略 No. 03】 🛡️ 3-Way 離場勝率王：5MA/10MA/20MA 全局勝率 PK ✕ 正期望報酬最高排序
+[261]【戰略 No. 04】 🧱 外資認錯回補：股價突破一年主力成本 ✕ 外資5日買超>1億
+[262]【戰略 No. 05】 💎 大戶狂吸散戶退：籌碼健康分 
+≥
+80
+≥80
+ ✕ 特大戶週增>1% ✕ 散戶退場
+[263]【戰略 No. 06】 ⚡ 60M 伏兵轉強：60分K金叉 ✕ OSC柱翻紅 ✕ 站上60M月線
+[264]【戰略 No. 07】 🌟 四維共振黑馬：HitCount 
+≥
+3
+≥3
+ 星 ✕ 動能/OBV/價格/彩虹四星大滿貫
+[265]【戰略 No. 08】 🛡 啞鈴防禦神盾：殖利率 
+≥
+5
+%
+≥5%
+ ✕ ROE 
+≥
+15
+%
+≥15%
+ ✕ 負債<45% ✕ PE<16
+[266]【戰略 No. 09】 📈 財報三率三升：毛利率與營益率雙季增 ✕ 本業獲利擴張
+[267]【戰略 No. 10】 🌌 AMT 價值區突破：穿透60日主力成本 ✕ 拍賣空間萬里無雲 (回測60D +26.1%)
+2. ⚔️【三十五大前鋒精確戰術】(TemplateID 268 ~ 302 ➔ 【戰術 No. 01 ~ 35】)
+[268~287] 【戰術 No. 01 ~ 20】：分點鎖碼、DMI啟動、融資清洗軋空、內部人大戶加碼、最新公告營收雙增 (60D +28.5%)、專家總分多頭、多週期集中度加速、歷史高價挑戰、年線超跌反轉、金牌基因回檔、法人主力佔比、融資成本線翻多、借券大減、五線同步翻多、外資買超加速、日週月KD共振、產業內相對強弱、外資持股率攀升、土洋分歧、籌碼集中度斜率。
+[288~292] 【戰術 No. 21 ~ 25】：外資成本線防禦突圍、融資逆勢抗跌軋空、籌碼集中度突圍金叉、外資重倉主力點火 (實體表極速版)、實體長紅光頭突圍 (上影線 
+≤
+0.8
+%
+≤0.8%
+)。
+[293~297] 【戰術 No. 26 ~ 30】：強勢主升防反轉 (20日成本乖離2~12% ✕ 收盤強勢度 
+≥
+70
+%
+≥70%
+)、績優低估成本護城河、特大戶逆勢狂吸籌 (健康分 
+≥
+75
+≥75
+ ✕ 特大戶週增 
+≥
+1.5
+%
+≥1.5%
+)、金牌20MA高勝率基因 (勝率 
+≥
+55
+%
+≥55%
+ ✕ 正期望)、四維彩虹大滿貫 ✕ 土洋雙金叉。
+[298~302] 【戰術 No. 31 ~ 35】：投信鎖碼初升飆馬、借券賣出清洗軋空、內部人與大戶同向加碼、啞鈴高息防禦轉強、營收爆炸翻倍主升 (年增 
+≥
+50
+%
+≥50%
+ ✕ 突破60日成本)。
+[其餘 133 條]：歷史經典實戰範本庫全員待命，全宇宙雷達掃描時共同參與投票！
+【第四章：兩大軍團 31 檔 RPA ✕ 雙庫無痛灌庫完全閉環】
+徹底解放雙手，終結手動點擊與慢速 VBA：
+1. 第一軍團（15 檔全市場大寬表）
+前鋒無人機：15file_save.ahk (V4.4)
+鎖定進程 ahk_exe CMoney_Utility.exe ➔ 右上角下拉選單 (1819, 81) ➔ {F4}{Home} 依序 {Down N} ➔ 等待 7.5 秒 ➔ 表格中央右鍵 {Down 7}{Enter} ➔ 存入 C:\...看盤自動\。
+後衛特工：cmoney_import_safe.py (V2.2 財報滿血對齊版)
+目標資料庫：stockchangedate（正式生產庫）。
+實裝 align_finance_columns：語意正規化 ✕ 13 大財報欄位順序智能兜底（解決 EPS累計最新201801 ~ 負債比率上季201704 之歷史年份命名脫靶），13 指標 100% 滿載！
+支援 --date YYYYMMDD 參數；原生 Tuple 批次寫入徹底消滅 22003 溢位；單日 15 表 29,865 筆 ~37 秒安全落庫！
+2. 第二軍團（16 檔籌碼選股 ✕ 多空特徵表）
+前鋒無人機：15file_save_group2.ahk (V9.3 完美對齊版)
+自選看盤第 16 項「綜合評分」匯出至 C:\股票stock編輯\綜合評分\自選監控.xlsx。
+點擊 (173, 42) 跳轉籌碼選股 ➔ 左側欄 X 軸鎖死 242 絕對座標點擊 ➔ 表格右鍵 {Down 4}{Enter} 匯出。
+三大法人自動生成 篩選結果1~3.xls 副本；成交量目錄精準對齊無空格 成交量大於5日均量。
+實裝 *F10/*Esc 0.001 秒強制終結進程，徹底杜絕死鎖。
+後衛特工：cmoney_import_group2_safe.py (V5.1 生產庫回歸版)
+7 大 Poem 系列跨庫回歸：採用 SQL Server 三段式命名 [資料庫].[dbo].[poem] 直連分流：
+poem1_stock.dbo.poem (綜合評分)
+poem1_stock1.dbo.poem (主力5日)
+poem1_stock3.dbo.poem (三大法人 Unpivot 展開長表)
+poem1_stock6.dbo.poem (成交量放量倍數自算)
+poem1_stock7.dbo.poem (布林成交值)
+poem1_stock9.dbo.poem (投信持股率 3.96% 強制鎖定)
+poem1_stock10.dbo.poem (外資持股率強制鎖定)
+9 大多空指標系列：寫入 stockchangedate（ditable, kdtable, macdtable, macdpic, macdchartable）。
+DMI 擴散乖離率三大百分比（正趨、負趨、正負DI）向量自算，單日 16 表 23,001 筆全部綠燈落庫！
+3. 守護看門狗：post_market_watchdog.py (V1.3 自動心跳打卡版)
+盤後自動查核第一軍團 (15 檔) 與第二軍團 (16 檔) 實體檔案時效與大小。
+雙門檻防禦：相容 200K+ 大寬表（門檻 35KB）與 22KB 極小特徵檔（門檻 10KB，如成交量、MACD 紅棒）。
+異常自癒：自動斬殺卡死 Excel 並呼叫 AHK 重跑；全數通關後自動呼叫 Python 灌庫並登記 1730_aftermarket 心跳！
+【第五章：DAG 作戰鏈心跳與自我防禦中樞】
+底層資料庫：stockchange.dbo.JobHeartbeat ✕ stockchange.dbo.JobNode。
+五大戰備節點：
+0735_san_jun (07:35 晨間作戰三軍啟動)
+1730_aftermarket (17:30 盤後兩軍全自動倒檔，52,866 筆)
+1930_dual_board (19:30 全宇宙雙榜共振雷達)
+2005_backtest (20:05 30 大核武歷史回測)
+2350_nas_backup (23:50 SQL 全庫在線熱備份)
+實體檔案反向驗收機制：
+後端 API api_pipeline_health.aspx 主動檢查 quant_backtest_report.html、quant_resonance_board.html 與兩軍實體檔案最後寫入時間，只要當日檔案落地，大屏自動判定 SUCCESS 亮起綠燈！
+可視化監控大屏：
+👉 https://zen2965.duckdns.org:8888/androidapp/pipeline_health.html
+純淨暗黑金融風（#070d17），全域 HTTPS 加密，每 10 秒自動輪詢。
+【第六章：量化雙榜與知識庫檢索雙大腦】
+1. 全宇宙雙榜戰情大屏 (quant_resonance_board.html)
+核心特工：quant_master_resonance_radar.py (V2.9 防空滿血版)
+178 條策略 200 秒全員投票，黃金 Top 30 強制收斂 ✕ 梯隊加權（前5名 1.5分，615名 1.2分，1630名 1.0分）。
+實裝 safe_float / safe_int，徹底杜絕停牌股 float NaN to integer 崩潰。
+雙刃分頁切換：
+🚀 【全宇宙動能共振榜】：短線強攻龍頭（如欣陸 +6.68%、大綜漲停、天擎漲停）。
+💎 【絕美反轉 ✕ 落地潛力榜】：高點腰斬（跌幅 
+≥
+40
+%
+≥40%
+） ✕ 整理超過一季（60天） ✕ 剛站上成本線初升（0~8%） ✕ 營收 EPS 暴增 ✕ 高息防禦神盾（如優群、美時、華固）。
+2. AI Studio 戰情知識庫大腦 (chat_search.html)
+底層資料庫：stockchange.dbo.AI_Studio_ChatLogs（收納 36 大歷史檔案、10,287 則高價值決策對話）。
+後端 API：api_chat_search.aspx（V2.0 雙模全量輸出版），支援主題名稱 2,000 筆無截斷回放，Google Drive 截圖直連。
+隨時透過 DuckDNS 0.05 秒調閱歷史代碼履歷與 SQL 避坑解法。
+【第七章：底層避坑鐵律全譜系 (資深架構師血淚防禦)】
+SQL 207 欄位無效：
+basicinfo 欄位為 [最高]、[最低]，嚴禁出現「價」字！
+stockchange.dbo.basicinfo 是純淨即時快照庫，徹底排除 [日期] 欄位；查詢歷史交易日必須指向 stockchangedate！
+kdtable 歷史欄位名稱為 [kdmeno]（字母 n，非 m）！
+SQL 245 隱式轉型衝突 (Data Type Precedence)：
+比對時間戳記時，嚴格使用 CAST([{time_col}] AS NVARCHAR(50)) = ?，傳參一律轉字串，防止舊資料中字串註解觸發 INT 強制轉型崩潰！
+SQL 102 語法衝突：
+欄位名稱含括號與百分比（如 [單月合併營收年成長(%)]、[單月合併營收月變動(%)]），T-SQL 必須嚴格使用中括號 [...] 包覆！
+DENY 語法中無 DROP 關鍵字，刪表權限包含在 ALTER 內。
+SQL 22003 數值溢位：
+pyodbc 批量寫入關閉 fast_executemany = False，採用純淨原生 Tuple 寫入。
+數值欄位比對必加 TRY_CAST，除法必加 NULLIF(..., 0)。
+AutoHotkey (AHK) 編碼與死鎖防線：
+AHK v1 代碼嚴禁在雙引號內使用中文字（避免 Big5 尾字節 0xB6 吞噬引號 0x22 導致 Missing close-quote）。
+提示字串結尾嚴禁使用連續三個點 ...（防止被誤判為 Dot 物件運算子）。
+腳本一律以 UTF-8 with BOM 或 ANSI (CP950) 儲存；設置 *F10/*Esc 0.001 秒強制終結進程。
+Python 語法與型態防禦：
+Python < 3.12 的 f-string {...} 內部嚴禁包含反斜線 \。
+數值轉換嚴禁用 val or 0（因為 bool(np.nan) == True），一律經由 safe_float() / safe_int() 轉換。
+資安與權限沙盒：
+外網 IIS 連線身分 NT AUTHORITY\IUSR 拔除 sysadmin，在 stockchange 與 stockchangedate 僅賦予 db_datareader 唯讀權限，嚴格阻斷任何外網寫入破壞。
+
+
+20261108
 ================================================================================
 👑【Zen AI 股票戰情室 Pro V17.0】跨週期微核心記憶傳承與戰略交接憲章
 系統時空基線：2026 年 11 月 08 日

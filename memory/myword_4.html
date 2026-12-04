@@ -1,4 +1,34 @@
-<!DOCTYPE html><html><head><meta charset='utf-8'></head><body><pre style='font-family: Consolas, monospace; white-space: pre-wrap;'>
+<!DOCTYPE html><html><head><meta charset='utf-8'></head><body><pre style='font-family: Consolas, monospace; white-space: pre-wrap;'>20261122
+python C:\test_c\rebuild_mainforce_winnewdate.py --backfill (沒有參數是指當天)
+
+
+20261114 範本加入資料庫
+python c:\test_c\add_quant_template.py
+python c:\test_c\add_quant_template.py -c   (自動抓 Windows 剪貼簿內容進行試跑審核！)
+python c:\test_c\add_quant_template.py --file C:\test_c\new_sql.txt (全部貼進文字檔內)
+python c:\test_c\add_quant_template.py --fix-no 304 37    (id=304 戰術改為 37)
+python c:\test_c\add_quant_template.py --update 320 -c  
+
+🚀 完整 CRUD 軍火庫指令速查表
+動作	指令範例	說明
+C 新增	python c:\test_c\add_quant_template.py -c	剪貼簿直抓 ➔ 試跑驗收 ➔ 寫入（亦支援 --file 與貼上 end）
+R 清單	python c:\test_c\add_quant_template.py --list 20	列出最新 20 筆 TemplateID、啟用狀態、分類與標題
+R 單筆實測	python c:\test_c\add_quant_template.py --show 320	印出 ID 320 完整 SQL 並直接跑一次實盤測試
+U 完整編輯	python c:\test_c\add_quant_template.py --update 320 -c	抓剪貼簿新版策略 ➔ 安檢試跑 ➔ 自動保留 【戰術 No. 49】 原地覆寫
+U 僅改編號	python c:\test_c\add_quant_template.py --fix-no 320 49	只改標題裡的戰術編號，不動 SQL 內容
+D 刪除/停用	python c:\test_c\add_quant_template.py --delete 320	顯示資訊後，需手動輸入 320 才永久刪除；或輸入 soft 僅停用 (IsActive=0)
+
+20261110
+quant_master_resonance_radar.py  Zen AI 量化全宇宙雙榜戰情大屏
+import_ai_studio_knowledge.py  Google傳承庫更新
+
+15file_save_group2.ahk + cmoney_import_group2_safe.py
+15file_save.ahk + 👑【Zen AI 股票戰情室】理財寶 15 檔 Excel ➔ 歷史庫安全增量灌庫特工 V2.1 (零 TRUNCATE 安全版),檔案路徑：C:\\test_c\\cmoney_import_safe.py  sql_backup_to_nas.py
+
+C:\test_c>python C:\test_c\sql_auto_backup.py
+🚀 【Zen AI 戰情室】SQL Server 原生在線熱備份啟動
+📁 備份目的地: D:\SQL_Backups
+
 zen_broadcaster.py --code 3443
 ai_omni_explainer.py --code 2317
 python backfill_price_volume_range.py 20260901 20260904 (區間下載)
@@ -9,6 +39,11 @@ CONSTRAINT PK_StockPriceVolume PRIMARY KEY CLUSTERED ([代號], [日期], [成�
 若已存在該價位 ➔ 覆蓋更新（UPDATE SET 成交張數=...）
 若不存在 ➔ 新增插入（INSERT）
 因此，不論您對同一天執行 1 次還是 10 次，資料庫永遠只有最乾淨的一份最新數據！
+
+營收:1. c:\test_c\incomesum_202610.xlsx (_202610那一期) 2. import_incomesum.py(或 營收更新.bat)     3. 營收由incomesum1更新至incomesum主資料表.sql(改日期WHERE 日期 = 202610 要改月份 有兩個地方 很重要所以說三次)
+財報:1. c:\test_c\financesum.xlsx  2. import_financesum.py   3. financesum1 to  financesum.sql
+
+
 
 # 📁 Zen AI 系統：`C:\test_c\` Python 腳本全景清冊備忘錄
 
