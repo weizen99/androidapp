@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>myword2 ID 33</title>
+</head>
+<body style="background-color: #0f172a; color: #f8fafc; padding: 20px;">
+    <h2 style="color: #38bdf8;">📌 myword2 打包內容 - ID 33</h2>
+    <hr style="border: 1px solid #334155;">
+    <pre style="font-family: Consolas, monospace; white-space: pre-wrap; word-break: break-all; line-height: 1.5;">現在版本
+Imports System.Web.Services
+Imports System.Data
+Imports System.Data.SqlClient
+Imports System.IO
+Imports Newtonsoft.Json
+Imports Microsoft.Ajax.Utilities
+
+Public Class DataService
+    Inherits System.Web.UI.Page
+
+
+
+    ' 接收一般 GET/POST 請求 (處理下載與上傳)
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
+        Dim action As String = Request.QueryString("action")
+
+        'If action = "download" Then
+        '    DownloadExcel(Request.QueryString("sql"), Request.QueryString("db"))
+        'ElseIf action = "upload" Then
+        '    UploadExcel()
+        'End If
+    End Sub
+
+
+    ' =========================================================================
+    ' 🏆【ExecuteSQL WebMethod 安全升級版】
+    ' 1. 解除 EXEC 封鎖，支援預存程序執行
+    ' 2. 智慧補齊 SELECT，避免 select EXEC 語法衝突
+    ' 3. 全市場重算高風險 SP 強制要求 2157_ADMIN 特權密碼防護！
+    ' =========================================================================
+    ' AJAX 呼叫：執行 SQL 查詢
+    <WebMethod()>
+    Public Shared Function ExecuteSQL(ByVal sql As String, ByVal db As String, ByVal pwd As String) As String
+
+        ' 1. 基礎密碼檢查
+        If pwd <> "2157" AndAlso pwd <> "*****" Then
+            Return "錯誤：[密碼錯誤] 權限不足，無法執行查詢！"
+        End If
+
+        Dim rawSql As String = sql.Trim()
+        Dim upperSQL As String = rawSql.ToUpper()
+
+        ' 2. 👑【高風險預存程序特權防線】：全市場大重算指令僅限 2157_ADMIN 特權密碼執行！
+        Dim heavySPs As String() = {
+            "SP_RUNWARROOMDAILYREFRESH",
+            "SP_CALCINTRADAYSTOCKLIVE_ALL",
+            "SP_REFRESHMULTIARSONANCESNAPSHOT",
+            "SP_REFRESH_STOCKPERSONALITY_3EXITS"
+        }
+
+        For Each sp In heavySPs
+            If upperSQL.Contains(sp) Then
+                ' 若非 2157_ADMIN 特權密碼 ➔ 直接封鎖拒絕！
+                If pwd <> "*****" Then
+                    Return "錯誤：[權限不足] 預存程序 '" & sp & "' 屬【全市場重算高風險指令】，僅限系統管理員輸入特權金鑰  後執行！"
+                End If
+            End If
+        Next
+
+        ' 3. 破壞性 SQL 指令禁詞檢查 (已剔除 EXEC，允許合法執行預存程序)
+        Dim forbiddenWords As String() = {"UPDATE", "DELETE", "DROP", "ALTER", "INSERT", "TRUNCATE", "CREATE", "GRANT"}
+
+        For Each word In forbiddenWords
+            If upperSQL.Contains(word) Then
+                Return "錯誤：指令包含禁止字詞 " & word
+            End If
+        Next
+
+        ' 4. 智慧補齊 SELECT (若以 EXEC, SELECT, WITH, /* 開頭，絕不重複補齊，防止語法錯誤)
+        Dim finalSql As String = rawSql
+        If Not upperSQL.StartsWith("SELECT") AndAlso
+           Not upperSQL.StartsWith("EXEC") AndAlso
+           Not upperSQL.StartsWith("WITH") AndAlso
+           Not upperSQL.StartsWith("/*") Then
+            finalSql = "SELECT " & rawSql
+        End If
+
+        ' 5. 資料庫連線字串動態匹配
+        Dim connStr As String = ""
+        Select Case db
+            Case "stockchangedate"
+                connStr = $"Data Source=pc048000110;Initial Catalog=stockchangedate;User ID=excelsql;Password=*****"
+            Case "favor2"
+                connStr = $"Data Source=pc048000110;Initial Catalog=favor2;User ID=excelsql;Password=*****"
+            Case "stockchange"
+                connStr = $"Data Source=pc048000110;Initial Catalog=stockchange;User ID=excelsql;Password=*****"
+            Case "stockprice"
+                connStr = $"Data Source=pc048000110;Initial Catalog=stockprice;User ID=excelsql;Password=*****"
+            Case "stockinfo"
+                connStr = $"Data Source=pc048000110;Initial Catalog=stockinfo;User ID=excelsql;Password=*****"
+            Case "work"
+                connStr = $"Data Source=pc048000110;Initial Catalog=work;User ID=excelsql;Password=*****"
+
+            Case "stockchangefour"
+                connStr = $"Data Source=pc048000110;Initial Catalog=stockchangefour;User ID=excelsql;Password=*****"
+            Case "fromaccessdatabase"
+                connStr = $"Data Source=pc048000110;Initial Catalog=fromaccessdatabase;User ID=excelsql;Password=*****"
+            Case "pokopoko"
+                connStr = $"Data Source=pc048000110;Initial Catalog=pokopoko;User ID=excelsql;Password=*****"
+            Case "wordvoice"
+                connStr = $"Data Source=pc048000110;Initial Catalog=wordvoice;User ID=excelsql;Password=*****"
+            Case "poemleg"
+                connStr = $"Data Source=pc048000110;Initial Catalog=poemleg;User ID=excelsql;Password=*****"
+            Case "favor1"
+                connStr = $"Data Source=pc048000110;Initial Catalog=favor1;User ID=excelsql;Password=*****"
+
+            Case Else
+
+        End Select
+
+        ' 6. 執行 SQL 查詢與 JSON 序列化
+        Dim dt As New DataTable()
+
+        Try
+            Using conn As New SqlConnection(connStr)
+                Dim cmd As New SqlCommand(finalSql, conn)
+                Dim adapter As New SqlDataAdapter(cmd)
+                conn.Open()
+                adapter.Fill(dt)
+            End Using
+
+            ' 將 DataTable 轉為相容 JSON 的清單結構 (處理 Byte() 圖片與 DBNull)
+            Dim rows As New List(Of Dictionary(Of String, Object))()
+
+            For Each dr As DataRow In dt.Rows
+                Dim row As New Dictionary(Of String, Object)()
+                For Each col As DataColumn In dt.Columns
+                    Dim cellValue As Object = dr(col)
+
+                    If Not Convert.IsDBNull(cellValue) AndAlso cellValue.GetType() Is GetType(Byte()) Then
+                        row.Add(col.ColumnName, "data:image/png;base64," & Convert.ToBase64String(CType(cellValue, Byte())))
+                    Else
+                        row.Add(col.ColumnName, If(Convert.IsDBNull(cellValue), Nothing, cellValue))
+                    End If
+                Next
+                rows.Add(row)
+            Next
+
+            Return JsonConvert.SerializeObject(rows)
+
+        Catch ex As Exception
+            Return "錯誤：" & ex.Message.Replace("""", "'")
+        End Try
+
+    End Function
+
+
+
+
+
+    ' 處理 Excel 下載 (此處建議沿用你原本的 Excel 產生邏輯)
+    Private Sub DownloadExcel(sql As String, db As String)
+        ' ... 這裡放你原本 Button42 的 NPOI 或 EPPlus 程式碼 ...
+        ' 最後用 Response.BinaryWrite 輸出檔案
+    End Sub
+
+    ' 處理 Excel 上傳
+    Private Sub UploadExcel()
+        Dim file As HttpPostedFile = Request.Files(0)
+        Dim sheetIdx As String = Request.Form("sheetIdx")
+        If file IsNot Nothing Then
+            Dim savePath As String = Server.MapPath("~/Uploads/") & file.FileName
+            file.SaveAs(savePath)
+            ' ... 這裡執行將 Excel 寫入 SQL 的邏輯 ...
+            Response.Write("Success")
+            Response.End()
+        End If
+    End Sub
+
+End Class
+
+
+DataService.aspx.vb ── 加強版 v2（可用性導向）
+' ============================================================================
+'  DataService.aspx.vb ── 加強版 v2（可用性導向）
+'
+'  設計目標（依實際需求調整）：
+'    1. 所有預存程序都能正常執行，包含寫入功能 ── 不設白名單
+'    2. 阻擋「動態組合 SQL」── 這是唯一會危害系統的寫法
+'    3. 防止重複執行重型 SP 造成癱瘓 ── 併發鎖 + 冷卻時間
+'    4. 資料機密性與完整性不在防護範圍（有每日備份）
+'
+'  介面：ExecuteSQL(sql, db, pwd) → JSON 字串（與舊版相容）
+' ============================================================================
+Option Strict On
+Option Explicit On
+
+Imports System.Web.Services
+Imports System.Data
+Imports System.Data.SqlClient
+Imports System.Text.RegularExpressions
+Imports System.Collections.Generic
+Imports System.Collections.Concurrent
+Imports System.IO
+Imports Newtonsoft.Json
+
+Public Class DataService
+    Inherits System.Web.UI.Page
+
+    ' =========================================================================
+    ' ① 基本設定
+    ' =========================================================================
+    Private Const DbServer As String = "pc048000110"
+    Private Const DbUser As String = "excelsql"
+    Private Const DbPassword As String = "*****"            ' ← 填入實際密碼
+
+    Private Const UserPwd As String = "2157"                ' 一般：受冷卻與併發限制
+    Private Const AdminPwd As String = "*****"     ' 管理員：可略過冷卻，手動重跑用
+
+    Private Const DefaultTimeoutSec As Integer = 60         ' 一般語句逾時
+    Private Const MaxRows As Integer = 3000                 ' 單次回傳筆數上限（台股約 1800 檔，留餘裕）
+    Private Const MaxCellChars As Integer = 4000            ' 單一文字欄位字元上限（防長文撐爆記憶體）
+    Private Const MaxJsonBytes As Integer = 3 * 1024 * 1024 ' 回應上限 3MB
+    Private Const MaxBinaryBytes As Integer = 32 * 1024     ' 單一 binary 欄位上限（base64 會膨脹 1.37 倍）
+
+    ' =========================================================================
+    ' ② 重型 SP 政策 ── 這才是防癱瘓的核心
+    '
+    '    只有列在這裡的 SP 會受到：
+    '      ‧ 併發鎖：同一時間只允許 1 個在跑（跨 IIS 行程有效）
+    '      ‧ 冷卻時間：跑完後 N 秒內不能再跑
+    '      ‧ 專屬逾時：允許比一般查詢更長的執行時間
+    '
+    '    沒列在這裡的 SP → 照常執行，不受任何限制。
+    '    判斷標準：跑一次要幾十秒以上、會掃全表的，就放進來。
+    ' =========================================================================
+    Private Class SpPolicy
+        Public ReadOnly TimeoutSec As Integer
+        Public ReadOnly CooldownSec As Integer
+        Public Sub New(timeoutSec As Integer, cooldownSec As Integer)
+            Me.TimeoutSec = timeoutSec
+            Me.CooldownSec = cooldownSec
+        End Sub
+    End Class
+
+    Private Shared ReadOnly HeavySPs As New Dictionary(Of String, SpPolicy)(StringComparer.OrdinalIgnoreCase) From {
+        ' ── 全市場重算主流程 ──
+        {"sp_RunDailyAfterMarket_Master", New SpPolicy(900, 600)},
+        {"sp_RunWarRoomDailyRefresh", New SpPolicy(600, 300)},
+        {"sp_CalcIntradayStockLive_all", New SpPolicy(900, 300)},
+
+        ' ── 全市場個性／評分重算 ──
+        {"sp_Refresh_StockPersonality_3Exits", New SpPolicy(600, 300)},
+        {"sp_UpdateStockPersonality_S15", New SpPolicy(600, 300)},
+        {"usp_AutoUpdateStockScore", New SpPolicy(600, 300)},
+
+        ' ── 全市場統計重建 ──
+        {"sp_RebuildMainforceWinnewdate", New SpPolicy(600, 300)},
+        {"sp_RunWeeklyChipAudit", New SpPolicy(600, 300)},
+        {"sp_RefreshMultiResonanceSnapshot", New SpPolicy(300, 120)},
+
+        ' ── CPU 密集：批次網格搜尋 ──
+        {"sp_BatchRunOptimalStrategyGridSearch", New SpPolicy(600, 300)}
+    }
+
+    ' 記錄各 SP 上次執行時間（App Pool 回收後會重置，屬正常）
+    Private Shared ReadOnly LastRun As New ConcurrentDictionary(Of String, DateTime)(StringComparer.OrdinalIgnoreCase)
+
+    ' =========================================================================
+    ' ③ 永久封鎖的系統程序 ── 與業務無關，且本身就是攻擊工具
+    ' =========================================================================
+    Private Shared ReadOnly BlockedSPs As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase) From {
+        "sp_executesql",
+        "sp_execute",
+        "sp_oacreate",
+        "sp_oamethod",
+        "sp_configure",
+        "sp_addrolemember",
+        "xp_cmdshell",
+        "xp_regread",
+        "xp_regwrite",
+        "xp_dirtree",
+        "xp_fileexist"
+    }
+
+    ' =========================================================================
+    ' ④ 禁詞：只針對「會危害系統可用性」的語句，不管資料異動
+    '    （SP 內部的 INSERT/UPDATE 不經過這裡，不受影響）
+    ' =========================================================================
+    Private Shared ReadOnly ForbiddenPattern As String =
+        "\b(DROP|ALTER|TRUNCATE|SHUTDOWN|DBCC|KILL|RECONFIGURE|BACKUP|RESTORE|" &
+        "WAITFOR|OPENROWSET|OPENQUERY|OPENDATASOURCE|BULK|GRANT|REVOKE|DENY|MERGE)\b"
+
+    ' =========================================================================
+    ' ⑤ 允許連線的資料庫
+    ' =========================================================================
+    Private Shared ReadOnly AllowedDbs As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase) From {
+        "stockchangedate", "stockchange", "stockprice", "stockinfo", "stockchangefour",
+        "work", "favor1", "favor2", "fromaccessdatabase", "pokopoko", "wordvoice", "poemleg"
+    }
+
+    ' =========================================================================
+    ' ⑥ 頁面載入（UploadExcel 已移除：無副檔名檢查的任意上傳風險太高）
+    ' =========================================================================
+    Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load
+    End Sub
+
+    ' =========================================================================
+    ' ⑦ 主入口
+    ' =========================================================================
+    <WebMethod()>
+    Public Shared Function ExecuteSQL(ByVal sql As String, ByVal db As String, ByVal pwd As String) As String
+
+        ' ── 1. 密碼（admin 只是「可略過冷卻」，不是另一種權限）──
+        Dim isAdmin As Boolean = (pwd = AdminPwd)
+        If Not isAdmin AndAlso pwd <> UserPwd Then
+            LogDenied("PWD", db, If(sql, ""))
+            Return "錯誤：[密碼錯誤] 權限不足，無法執行查詢！"
+        End If
+
+        Dim rawSql As String = If(sql, String.Empty).Trim()
+        If rawSql.Length = 0 Then Return "錯誤：[空指令] 未收到查詢內容"
+
+        ' ── 2. 剝除註解，防止 /* */ 或 -- 夾帶繞過 ──
+        Dim cleaned As String = Regex.Replace(rawSql, "/\*.*?\*/", " ", RegexOptions.Singleline)
+        cleaned = Regex.Replace(cleaned, "--[^\r\n]*", " ").Trim()
+        If cleaned.Length = 0 Then Return "錯誤：[空指令] 剝除註解後無有效內容"
+
+        Dim upper As String = cleaned.ToUpperInvariant()
+
+        ' ── 3. 禁止多語句（分號後面還有內容）──
+        If Regex.IsMatch(cleaned, ";\s*\S") Then
+            LogDenied("MULTI", db, rawSql)
+            Return "錯誤：[不允許] 一次只能執行單一敘述"
+        End If
+
+        ' ── 4. 判斷型別；不是 SELECT/WITH/EXEC 開頭的視為片段，補 SELECT ──
+        Dim isExec As Boolean = False
+        If upper.StartsWith("SELECT") OrElse upper.StartsWith("WITH") Then
+            ' 完整查詢
+        ElseIf upper.StartsWith("EXEC") Then
+            isExec = True
+        Else
+            cleaned = "SELECT " & cleaned
+            upper = cleaned.ToUpperInvariant()
+        End If
+
+        ' ── 5. EXEC：這是唯一需要特別處理的路徑 ──
+        Dim spName As String = ""
+        If isExec Then
+
+            ' 5-1 ⛔ 核心規則：禁止動態組合 SQL
+            '     EXEC('...')  /  EXEC(@sql)  /  EXEC(N'...')
+            If Regex.IsMatch(upper, "^EXEC(UTE)?\s*\(") Then
+                LogDenied("DYNSQL", db, rawSql)
+                Return "錯誤：[已攔截] 不允許動態組合 SQL 執行，請改為直接指定預存程序名稱"
+            End If
+            If Regex.IsMatch(upper, "^EXEC(UTE)?\s+@") Then
+                LogDenied("DYNSQL_VAR", db, rawSql)
+                Return "錯誤：[已攔截] 不允許以變數執行 SQL"
+            End If
+
+            ' 5-2 解析 SP 名稱
+            spName = Regex.Replace(upper, "^\s*EXEC(UTE)?\s+", String.Empty)
+            spName = Regex.Replace(spName, "[\[\]]", String.Empty)
+            spName = Regex.Replace(spName, "^DBO\.", String.Empty)
+            spName = spName.Split(New Char() {" "c, "("c, ";"c})(0).Trim()
+
+            ' 5-3 封鎖系統危險程序
+            If BlockedSPs.Contains(spName) Then
+                LogDenied("BLOCKEDSP", db, rawSql)
+                Return "錯誤：[已攔截] 該系統程序不開放執行"
+            End If
+
+            ' 5-4 參數裡若出現動態組合字樣，也擋（例如 EXEC sp_x @sql = '...'）
+            If Regex.IsMatch(upper, "\bEXEC(UTE)?\s*\(\s*@") Then
+                LogDenied("DYNSQL_VAR2", db, rawSql)
+                Return "錯誤：[已攔截] 不允許以變數執行 SQL"
+            End If
+        End If
+
+        ' ── 6. 禁詞（只擋危害可用性的語句）──
+        Dim hit As Match = Regex.Match(upper, ForbiddenPattern)
+        If hit.Success Then
+            LogDenied("WORD:" & hit.Value, db, rawSql)
+            Return "錯誤：指令包含禁止字詞 " & hit.Value
+        End If
+
+        ' ── 7. 資料庫白名單 ──
+        Dim connStr As String = GetConnStr(db)
+        If connStr Is Nothing Then
+            LogDenied("DB", db, rawSql)
+            Return "錯誤：[不允許] 未知的資料庫代號"
+        End If
+
+        ' ── 8. 取得這支 SP 的政策（沒有政策 = 不限制）──
+        Dim policy As SpPolicy = Nothing
+        If isExec Then HeavySPs.TryGetValue(spName, policy)
+
+        Dim timeout As Integer = If(policy Is Nothing, DefaultTimeoutSec, policy.TimeoutSec)
+
+        ' ── 9. 執行 ──
+        Dim dt As New DataTable()
+        Dim lockKey As String = "zen_sp:" & spName
+        Dim gotLock As Boolean = False
+
+        Try
+            Using conn As New SqlConnection(connStr)
+                conn.Open()
+
+                ' 9-1 重型 SP 的保護（管理員可略過，方便手動重跑）
+                If policy IsNot Nothing AndAlso Not isAdmin Then
+
+                    ' 冷卻時間
+                    Dim last As DateTime
+                    If LastRun.TryGetValue(spName, last) Then
+                        Dim elapsed As Integer = CInt((DateTime.Now - last).TotalSeconds)
+                        Dim wait As Integer = policy.CooldownSec - elapsed
+                        If wait > 0 Then
+                            LogDenied("COOLDOWN", db, spName)
+                            Return "錯誤：[請稍後] " & spName & " 需間隔 " & policy.CooldownSec &
+                                   " 秒，還要等 " & wait & " 秒"
+                        End If
+                    End If
+
+                    ' 併發鎖：同一支 SP 同時只允許 1 個（跨 IIS 行程有效）
+                    If TryAppLock(conn, lockKey) < 0 Then
+                        LogDenied("BUSY", db, spName)
+                        Return "錯誤：[執行中] " & spName & " 正在執行，請等它完成再試"
+                    End If
+                    gotLock = True
+                End If
+
+                ' 9-2 實際執行
+                Try
+                    Using cmd As New SqlCommand(cleaned, conn)
+                        cmd.CommandTimeout = timeout
+                        Dim adapter As New SqlDataAdapter(cmd)
+                        adapter.Fill(dt, 0, MaxRows)
+                    End Using
+                Finally
+                    ' 不論成功失敗都要記錄時間 + 釋放鎖
+                    If isExec Then LastRun(spName) = DateTime.Now
+                    If gotLock Then ReleaseAppLock(conn, lockKey)
+                End Try
+            End Using
+
+        Catch ex As SqlException
+            LogDenied("SQLERR", db, cleaned & " || " & ex.Message)
+            If ex.Number = -2 Then
+                Return "錯誤：執行逾時（上限 " & timeout & " 秒），請縮小範圍或稍後再試"
+            End If
+            Return "錯誤：查詢失敗，請檢查語法或縮小查詢範圍"
+        Catch ex As Exception
+            LogDenied("ERR", db, cleaned & " || " & ex.Message)
+            Return "錯誤：執行失敗"
+        End Try
+
+        ' ── 10. 轉 JSON ──
+        Try
+            Dim rows As New List(Of Dictionary(Of String, Object))()
+
+            For Each dr As DataRow In dt.Rows
+                Dim row As New Dictionary(Of String, Object)()
+                For Each col As DataColumn In dt.Columns
+                    Dim cellValue As Object = dr(col)
+
+                    If Convert.IsDBNull(cellValue) Then
+                        row(col.ColumnName) = Nothing
+                    ElseIf TypeOf cellValue Is Byte() Then
+                        Dim bytes As Byte() = CType(cellValue, Byte())
+                        If bytes.Length <= MaxBinaryBytes Then
+                            row(col.ColumnName) = "data:image/png;base64," & Convert.ToBase64String(bytes)
+                        Else
+                            row(col.ColumnName) = "[binary " & bytes.Length & " bytes omitted]"
+                        End If
+                    ElseIf TypeOf cellValue Is String Then
+                        ' 長文字欄位截斷：這是 16G 機器最容易忽略的記憶體殺手
+                        Dim s As String = CStr(cellValue)
+                        If s.Length > MaxCellChars Then
+                            row(col.ColumnName) = s.Substring(0, MaxCellChars) & "…[已截斷]"
+                        Else
+                            row(col.ColumnName) = s
+                        End If
+                    Else
+                        row(col.ColumnName) = cellValue
+                    End If
+                Next
+                rows.Add(row)
+            Next
+
+            Dim json As String = JsonConvert.SerializeObject(rows)
+
+            If json.Length > MaxJsonBytes Then
+                Return "錯誤：結果過大（" & Format(json.Length \ 1024, "#,0") & " KB），請加上條件縮小範圍"
+            End If
+
+            Return json
+
+        Catch ex As Exception
+            LogDenied("JSONERR", db, ex.Message)
+            Return "錯誤：結果序列化失敗"
+        End Try
+
+    End Function
+
+    ' =========================================================================
+    ' ⑧ 應用程式鎖（sp_getapplock）── 跨連線、跨行程都有效
+    '     回傳 >= 0 表示取得成功，< 0 表示沒拿到
+    ' =========================================================================
+    Private Shared Function TryAppLock(conn As SqlConnection, resource As String) As Integer
+        Using cmd As New SqlCommand("sp_getapplock", conn)
+            cmd.CommandType = CommandType.StoredProcedure
+            cmd.CommandTimeout = 5
+            cmd.Parameters.AddWithValue("@Resource", resource)
+            cmd.Parameters.AddWithValue("@LockMode", "Exclusive")
+            cmd.Parameters.AddWithValue("@LockOwner", "Session")
+            cmd.Parameters.AddWithValue("@LockTimeout", 0)     ' 0 = 不等，拿不到立刻返回
+            Dim p As New SqlParameter("@Result", SqlDbType.Int) With {.Direction = ParameterDirection.ReturnValue}
+            cmd.Parameters.Add(p)
+            cmd.ExecuteNonQuery()
+            Return CInt(p.Value)
+        End Using
+    End Function
+
+    Private Shared Sub ReleaseAppLock(conn As SqlConnection, resource As String)
+        Try
+            Using cmd As New SqlCommand("sp_releaseapplock", conn)
+                cmd.CommandType = CommandType.StoredProcedure
+                cmd.CommandTimeout = 5
+                cmd.Parameters.AddWithValue("@Resource", resource)
+                cmd.Parameters.AddWithValue("@LockOwner", "Session")
+                cmd.ExecuteNonQuery()
+            End Using
+        Catch
+            ' 連線關閉時鎖會自動釋放，這裡失敗不影響
+        End Try
+    End Sub
+
+    ' =========================================================================
+    ' ⑨ 連線字串
+    ' =========================================================================
+    Private Shared Function GetConnStr(db As String) As String
+        If String.IsNullOrWhiteSpace(db) Then Return Nothing
+        If Not AllowedDbs.Contains(db.Trim()) Then Return Nothing
+
+        Return $"Data Source={DbServer};Initial Catalog={db.Trim()};" &
+               $"User ID={DbUser};Password={DbPassword};Connect Timeout=10"
+    End Function
+
+    ' =========================================================================
+    ' ⑩ 攔截紀錄
+    ' =========================================================================
+    Private Shared Sub LogDenied(reason As String, db As String, detail As String)
+        Try
+            Dim ctx As System.Web.HttpContext = System.Web.HttpContext.Current
+            If ctx Is Nothing Then Return
+
+            Dim dir As String = ctx.Server.MapPath("~/App_Data/")
+            If Not Directory.Exists(dir) Then Directory.CreateDirectory(dir)
+
+            Dim d As String = If(detail, String.Empty).Replace(vbCrLf, " ")
+            If d.Length > 300 Then d = d.Substring(0, 300)
+
+            Dim line As String = String.Format("{0} | {1} | ip={2} | db={3} | {4}{5}",
+                DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), reason,
+                ctx.Request.UserHostAddress, db, d, vbCrLf)
+
+            File.AppendAllText(Path.Combine(dir, "sql_denied.log"), line)
+        Catch
+        End Try
+    End Sub
+
+End Class
+
+' ============================================================================
+'  設計說明
+' ============================================================================
+'  【為什麼沒有 SP 白名單】
+'    你的需求是「所有 SP 都要能用，包含寫入」。白名單會逼你每加一支 SP 就改程式，
+'    而且擋掉的是「本來就該做的事」。所以移除，改成只對「重型 SP」加限制。
+'
+'  【禁詞為什麼只留這幾個】
+'    原本的 UPDATE/DELETE/INSERT/CREATE 全拿掉。理由：
+'      ‧ 你的寫入都走 SP，SP 內部的寫入不經過禁詞檢查
+'      ‧ 直接從網頁送 UPDATE 的場景本來就沒有
+'    保留的是「會讓系統掛掉」的：DROP/ALTER/TRUNCATE（改結構）、
+'    WAITFOR（掛住連線）、DBCC/KILL/SHUTDOWN（直接搞死實例）、
+'    OPENROWSET（繞過權限讀外部來源）、MERGE（大量鎖定）。
+'
+'  【防癱瘓的三層】
+'    第一層 併發鎖：同一支重型 SP 同時只能 1 個在跑。
+'                   用 sp_getapplock，跨 IIS 行程、跨 App Pool 都有效，
+'                   比程式內的 lock 可靠（後者遇到多個 worker process 就失效）。
+'    第二層 冷卻時間：跑完後 N 秒內不能再跑，擋掉「頁面狂刷新」與「迴圈誤呼叫」。
+'    第三層 逾時：重型 SP 給 300~900 秒，一般查詢 60 秒，避免無限掛著。
+'
+'  【管理員密碼的新用途】
+'    不再是「另一種權限」，而是「略過冷卻與併發鎖」。
+'    你在手動測試、需要連續重跑時用它，一般頁面用 2157 受保護。
+'
+'  【上線前】
+'    A. 填 DbPassword
+'    B. 檢查 HeavySPs 清單：跑一次要幾十秒以上的才放進來，
+'       放太多會讓正常頁面也被冷卻卡住
+'    C. 冷卻秒數依實際耗時調整（跑 5 分鐘的 SP，冷卻設 300 秒合理）
+'    D. 確認 IIS 的 App_Data 目錄有寫入權限（攔截紀錄用）
+'    E. ⭐ 最重要：設定 App Pool 的「私用記憶體限制」
+'       IIS 管理員 → 應用程式集區 → 你的集區 → 進階設定
+'         → 記憶體限制 → 私用記憶體限制 (KB)：建議 524288（512MB）
+'       超過就自動回收 App Pool。
+'       這樣 w3wp 最多只吃 512MB，機器不會被拖進換頁；
+'       使用者只是閃一下，重新連線就好，遠勝整台機器卡死。
+'       16GB 機器扣掉 SQL 6GB + AI 模型 + 看盤軟體，這道上限幾乎是必需的。
+' ============================================================================
+
+對話內容:
+SELECT  
+      [MsgContent]
+      
+  FROM [dbo].[vw_ChatSearch]
+   where source = 'WORKBUDDY' and sessiontitle = '每日 AI 新聞推送（12-06)'
+  order by [MsgIndex] 
+
+我要如何取得聊天記錄？
+聊天记录在本地是有完整存储的，有三条路可以取，从最省事到最原始：  ## 1. 应用内直接查看（最快） 左侧栏的会话/任务列表里，点开历史任务即可回看完整对话。你现在这个「每日 AI 新聞推送」的两次执行记录也都在里面。  ## 2. 让我帮你检索或导出（推荐） 我可以直接调用历史对话检索，按关键词跨会话找内容——比如「上次讨论 Kimi 评测的那次」。也可以把指定会话导出成可读的 Markdown 文件给你。  ## 3. 本地原始文件（最完整，可自己处理） 实际存储位置：  ``` C:\Users\zen29\.workbuddy-ai\projects\<项目目录名>\<会话ID>.jsonl ```  `workbuddy.db` 里的 `sessions` 表只存会话的**元信息**（标题、时间、工作目录），正文在 jsonl 里。每一行是一条消息，格式为：  ```json {"type":"message","role":"user","timestamp":1796468769694,"content":[{"type":"input_text","text":"..."}]} ```  附带说明：每个会话旁边还有个 `<会话ID>.file-rollback.ndjson`（文件改动回滚记录）和 `tool-results/` 目录（工具调用的原始输出），需要排查「当时到底跑了什么命令」时可以查这两个。  ## 你目前的会话清单  | 时间 | 标题 | 会话 ID | |---|---|---| | 12-06 11:04 | 每日 AI 新聞推送（自动） | `8bbacd98` | | 12-06 00:54 | 询问助手身份 | `15d1f8b5` | | 12-05 18:51 | 设置工作目录路径 | `eb509589` | | 12-05 09:07 | 每日 AI 新聞推送（自动） | `9065fd30` | | 12-05 00:43 | 搜寻可自动制作视频的开源AI技能 | `54f0c014` | | 12-05 00:16 | （未命名） | `af7d75eb` |  ---  需要我现在动手的话，说一声就行——我可以： - **全部导出**成一个 Markdown 汇总（按会话分章节，过滤掉系统提示等噪音） - **只导出某个会话**（给我 ID 或标题） - **按关键词检索**历史对话内容  你想取哪一份？
+因為兩個帳號暫時有。聊天記錄就會無法同步的困難
+明白了，问题的根源找到了。我查了一下你本机的情况——**好消息是数据其实没丢，也没有真正「不同步」**。  ## 现状诊断  这台机器上有两个账号，会话在数据库里按 `user_id` 归属：  | 账号 | 会话数 | 内容 | |---|---|---| | `6984accc…`（当前主账号） | 5 条 | AI 日报自动化、工作目录设置、视频技能搜寻等 | | `4c2a033f…`（另一账号） | 1 条 | 「询问助手身份」（12-05 19:05） |  关键点：**对话正文的 jsonl 文件存在 `~/.workbuddy-ai/projects/` 下，这个目录不属于任何账号**，两个账号共用同一份磁盘数据。界面看不到对方的会话，只是因为 `sessions` 表那一行的 `user_id` 不匹配——相当于文件都在，只是索引被上了锁。  另外注意一个副作用：`~/.workbuddy-ai/user-<id>-personal/` 是**按账号隔离**的，所以换账号等于换一个我——记忆、SOUL/IDENTITY 全部重来。那个账号之所以有「询问助手身份」这条会话，就是因为它当时是一张白纸。  ## 三条路，按风险从低到高  **A. 导出成文件（零风险，推荐先做）** 把另一账号那 1 条会话导出为 Markdown，放到工作目录里。文件不受账号限制，两个账号都能打开读。缺点：是「副本」，不是原生会话，无法继续在那个上下文里对话。  **B. 改归属，让会话出现在主账号列表里** 把 `sessions` 表里那条记录的 `user_id` 改成主账号 ID，界面就会认它。这是真正意义上的「迁过来」，能继续对话。 - 必须**先完全退出应用**（SQLite 有 WAL 锁，运行中改写有损坏风险） - 改完重新登录主账号后，可能触发一次向主账号云端的重新上传，若该会话此前已同步到另一账号云端，理论上存在冲突 - 建议操作前先备份 `workbuddy.db`  **C. 长期收敛到一个账号** 两个账号并存，本质上是两份身份、两份记忆、两份历史，同步问题会反复出现。如果这两个账号不是「个人 + 公司」这种必须分开的场景，建议选一个作主账号长期使用，另一个只做登录用途。  ## 我的建议  先做 **A**（安全、立刻见效，至少内容不丢），确认内容完整后再决定要不要做 **B**。如果这是长期状态，最终还是要走 **C**。  ---  要我现在就动手吗？说一声我就执行：  - **导出那条会话** → 生成 `会话导出_询问助手身份.md` 放进工作目录（我可以顺带把主账号 5 条也一起导出，做成一份完整归档） - **改归属迁移** → 我会先备份数据库、列出要改的那一行，等你确认后再写入 - **只是想知道另一账号还有什么** → 我可以把它的会话内容和时间线列出来给你看  顺便问一句：这两个账号是「个人 + 工作」这种需要长期分开的情况，还是只是临时多出来的？答案会决定 B 值不值得做。
+那你可以先讀 weizen99帳號最新對記錄 要如何知道目前聊天記錄大小,太大就要另開新對話,你建議多少要另開新對話
+已经读到了。「weizen99」这个账号（`4c2a033f…`）只有 1 个会话，就是那条 12-05 19:05 开始的「询问助手身份」。它的内容其实是**台股 AI 概念股 → Notion 更新**那条线：  ## 该账号最新记录的内容  工作目录 `C:\test_c`（对应 `weizen99/zen-ai-trading-desk`），做的事是给 Notion 里的 AI 概念股资料做批量校验更新：  - 先用本地小模型跑，发现幻觉太多 → 改接 Gemini → Gemini 超限额 → **改用 NVIDIA key** 跑 - 分批推进：78 笔 → 217 笔 → 剩 41 笔 - 后来加筛选条件：`--max-price 99.99 --has-ai --skip-today --brain nvidia --strict --workers 3`，先把 100 元以下的 AI 概念股修正 - **当前状态**：最后一句话是「所以100元以下的還是有些未更新」——任务**没有跑完**，停在半途  这条会话的上下文已经用到 **89.2%**（267,589 / 300,000），确实到了该处理的临界点。  ## 怎么知道聊天记录有多大  界面上的占用提示是一回事，但**最准的是本地数据库里的 `session_usage` 表**，`used` 是已用 token，`size` 是上下文窗口：  | 会话 | 已用 | 窗口 | 占比 | |---|---|---|---| | 询问助手身份（weizen99） | 267,589 | 300,000 | **89.2%** ⚠️ | | 每日 AI 新聞推送（12-06） | 74,391 | 300,000 | 24.8% | | 每日 AI 新聞推送（12-05） | 70,651 | 176,000 | 40.1% | | 搜寻视频技能 | 158,273 | 300,000 | 52.8% | | 设置工作目录路径 | 44,855 | 300,000 | 15.0% |  要自己随时查，用这条命令：  ```bash python -c " import sqlite3 con=sqlite3.connect(r'C:\Users\zen29\.workbuddy-ai\workbuddy.db') for r in con.execute('''SELECT s.title,u.used,u.size FROM sessions s JOIN session_usage u ON u.session_id=s.id ORDER BY u.updated_at DESC'''):     print(f'{r[1]:>8} / {r[2]:>8}  {r[1]/r[2]*100:5.1f}%  {r[0]}') " ```  **一个容易踩的坑**：jsonl 文件大小不等于上下文大小。那条会话文件 3.4 MB，换算成 token 是 26.7 万——因为里面塞了大量工具输出、系统提示、文件内容。看文件大小会严重误判，**只看 `used` 字段**。  ## 建议的阈值  300K 窗口下，我的建议：  | 占比 | 判断 | |---|---| | < 40%（12 万） | 放心用 | | 40–60% | 可继续，但别在这条里再开大任务 | | **60–70%（18–21 万）** | **建议开新对话** | | > 80% | 必须开，质量已在下降 |  为什么是 60–70% 而不是等满了再说：  1. **留余量给回合**。一个带工具调用的回合轻松吃掉几千到几万 token，留 30% 大约只剩 10–20 个回合的操作空间。 2. **压缩会失真**。接近上限时会触发自动摘要压缩，早期细节被丢弃——你那条台股会话里已经出现过一次 `<cb_summary>`，说明压缩已经发生过。压缩之后模型开始「失忆」，而做数据校验这种任务，忘了前面的规则就会**重新开始幻觉**，正好是你最怕的。 3. **长任务本身更容易幻觉**。上下文越杂，模型越容易把不同股票的字段串在一起。  不过百分比只是参考。更硬的判断是：**新任务与旧上下文无关 → 无论多满都该开新对话**。  ## 针对你那条 89.2% 的会话  它已经过了红线，而且任务还在半途（100 元以下还有未更新的）。**不建议直接在里面接着跑**——继续下去压缩会更频繁，校验质量不可靠。  正确顺序是：  1. 先把进度落成文件：已更新到哪一批、剩余清单、用过的命令参数、NVIDIA key 的调用方式 2. 开新对话，把这份交接文件丢进去，让它接着跑  ---  要我现在就做吗？我可以：  - **生成交接文件**：把那条会话的进度、待办、命令参数整理成 `C:\test_c\交接_Notion概念股更新.md` - **同时导出会话正文**：完整对话转成 Markdown 存档，避免压缩后细节永久丢失  顺带提一句：这两个账号的会话文件都在同一台机器上，我读哪个都没障碍——「不同步」只是界面层的问题，数据层是通的。所以真要合并，技术上不难，难的是别让云端同步把记录搞乱。
+兩個都做,我先參考看看 上下文不能到百萬token,只有30萬,一下就到了
+Heredoc 被引号打断了，改用脚本文件方式执行。
+导出完成（191 KB，14 则用户消息 + 261 次工具调用）。现在写交接文件。
+兩份都做好了，放在 `C:\test_c\_handover\`：  | 文件 | 大小 | 內容 | |---|---|---| | `交接_Notion概念股更新.md` | 6.8 KB | 可直接餵給新對話的接續文件 | | `會話存檔_weizen99_2026-12-05.md` | 191 KB | 完整對話正文（14 則用戶訊息 + 261 次工具調用） | | `export_session.py` | 4.8 KB | 導出腳本，以後換個會話 ID 就能重用 |  ## 交接文件裡最關鍵的一條  **助手最後說「清理完成」，但你最後一句是「所以100元以下的還是有些未更新」——這兩句是矛盾的，而且你問完之後就沒有回覆了**（那條消息後面是空的）。所以新對話第一件事應該是**核對**，不是接著跑。我在開場指令裡就是這樣寫的：先只做查詢、不寫入，把兩份清單撈出來給你判斷。  另外我把 P0 待辦標出來了：`7822 倍利科`、`7828 創新服務`、`6199 天品`、`7714 創泓科技`、`8426 紅木-KY` 這 5 檔還帶著未確認的 PCB 題材標籤，**卻仍在 AI 母體 97 檔裡面**——選股會撈到它們。  ## 關於「30 萬一下就滿」  你這句話我拿數據驗證了，確實如此，而且原因很具體：  ``` 19:06  33,279 tokens  ← 還沒說一句話 19:11  104,113        ← 第一個回合就 +7 萬 19:29  157,313 00:54  267,589        ← 89.2% ```  **開場基線 33,279 就已經吃掉 11%**，組成是：工具定義 14,955 + MCP 12,628 + 系統提示 3,754 + 技能 1,306。這些是固定的，跑不掉。  真正失控的是**工具輸出**。那條會話跑了 261 次工具調用，每次 `ls`、查 DB、讀檔案的結果都完整堆進對話歷史。19:11 那一跳就是因為一次讀了 `update_notioninfo_concepts.py` 全文加一堆目錄列表。  所以對這類任務，比「開新對話」更有效的做法是：**中間結果寫進檔案，對話裡只留結論**。像「列出 210 檔清單」這種，讓它寫成 CSV 再回報「已寫入，共 210 筆」，能省掉幾萬 token。你這條會話如果一開始就這麼做，大概能撐兩倍時間。  ## 兩件小事  1. `_handover/` 目前是 git 未追蹤狀態，會出現在 `git status` 裡。要我加進 `.gitignore` 嗎？還是你想把它一起提交？ 2. 存檔裡的工具輸出截斷在 300 字元。如果你需要某一批的**完整原始輸出**（例如當時那 210 檔的完整清單），原始 jsonl 還在 `~\.workbuddy-ai\projects\...\15d1f8b5-....jsonl`（3.4 MB），我可以重新導一份不截斷的。
+這是我另一個對話的記錄,我把他整合資料庫,可以隨時回查 https://zen2965.duckdns.org:8888/androidapp/chat_search.html
+看了，接口是通的，而且这套思路是对的。我实测了一下：  | 关键字 | 返回 | 会话数 | 负载 | 耗时 | |---|---|---|---|---| | `cmoney` | — | — | 2.48 MB | — | | `245` | 641 笔 | 20 | 5.82 MB | — | | `AI` | — | — | **12.77 MB** | 2.33s |  数据结构是 `stockchange.dbo.AI_Studio_ChatLogs`，字段为 `SessionTitle / MsgIndex / Role / MsgTime / MsgContent / MentionedPrograms / ImageUrls / FileModifyTime`。全库声称 36 个会话、10,287 则，我这次只捞到其中 20 个会话——说明返回的是「命中集合」，没问题。  **平均每则 6,216 字元，最长 71,046 字元。**  ## 这套东西的真正价值  它正好是你那个「两个账号看不到彼此」问题的正解——**资料层统一，UI 层分离**。不管登入哪个账号，会话都落到同一张表，随时能查。这比在客户端做同步可靠得多。  而且它比单纯全文搜索多做了一步：`MentionedPrograms` 把消息里提到的程式档名抽出来了。对「我上次是在哪支脚本里改的这个函数」这类问题，这个字段比全文匹配有用得多。  ## 三个我觉得该修的地方  **1. 没有 LIMIT / 分页（最严重）** `kw=AI` 直接吐 12.77 MB。前端拿到后是 `data.forEach` 一口气渲染**全部**卡片，641 张卡片各带几千字——手机浏览器基本会卡死。而且用户输入越短、越常见，负载越大。一个「的」字可能就是几十 MB。  改法很简单：后端加 `TOP 50`，前端加分页或「载入更多」。要精确找某条，用关键词本来就够定位了。  **2. 模型徽章写死成 GEMINI** ```js item.Role === 'USER' ? 'USER' : 'GEMINI' ``` 实际 `Role` 只有 `USER` / `MODEL` 两种，所以**所有非用户消息都被标成 GEMINI**。你现在这条线在跑 DeepSeek、Claude、NVIDIA 备份，标籤会全部失真。建议加一个 `Model` 字段，徽章改成读它。  **3. 内容里重复了角色** `MsgContent` 开头带 `👤 USER\n` 前缀，而 `Role` 栏位已经写了 USER。存两遍除了浪费空间，还会让「搜尋 USER 这个词」命中所有用户消息。入库时把这行剥掉就好。  另外两个小问题：`SessionTitle` 和 `MentionedPrograms` 是直接插进 innerHTML 的（`MsgContent` 有 escape，这两个没有），自家资料风险低，但一行 `escapeHtml()` 就能补上；还有搜索是纯子字串匹配、无排序，搜 `245` 会同时捞出 SQL 错误 245、行号 245、价格 245，加个「按匹配位置或字段权重排序」会准很多。  ## 可以顺手做的整合  你 WorkBuddy 这边的 6 个会话（含刚导出的那条 89.2% 的）**还没进这个库**。字段映射几乎是现成的：  | AI_Studio_ChatLogs | WorkBuddy jsonl | |---|---| | `SessionTitle` | `sessions.title` | | `MsgIndex` | 消息序号 | | `Role` | `user` / `assistant` → `USER` / `MODEL` | | `MsgTime` | `timestamp` | | `MsgContent` | 消息正文（剥掉 `👤` 前缀） | | `MentionedPrograms` | 从 tool call 的 `file_path` 抽取 | | `Model` | `sessions.model`（建议新增） |  做好之后，两个账号的对话都自动入库，你在任何装置上都能秒查——也就彻底绕过了「聊天记录不同步」这件事。  ---  想先做哪个？我可以：  - **写 importer**：把 `~\.workbuddy-ai\projects\**\*.jsonl` 增量写入 `AI_Studio_ChatLogs`（按 session_id + msg_index 去重，可重复执行） - **改前端**：加分页 / 修徽章 / 补 escape，改完给你一版 - **先给诊断报告**：把上面几点整理成一份可执行的修改清单，你自己动手  另外你那个 `warroom_cockpit_v3.html` 入口页我没看，如果它是总控台，我可以顺便一起看下整体结构。
+warroom_cockpit_v3.html  warroom_cockpit_v2.html warroom_cockpit.html 是我們戰情室三個表 + excelsql2.html 共四個重要入口
+四个入口都抓下来看过了，结构比我预想的更成体系——确实是按「战区」分工：  | 页面 | 定位 | 体积 | 技术栈 | 核心内容 | |---|---|---|---|---| | `warroom_cockpit.html` | 第一战区·全功能旗舰版 | 79 KB | 9 个表格 + 2 个 iframe，无图表库 | 总览型，拼装各区块 | | `warroom_cockpit_v2.html` | 第二战区·策略工厂 | 31 KB | ECharts | 3 条策略净值曲线同屏（双破共振 30% / AMT 价值区突围 20% / 双引擎复利 50%）、36 大类股资金轮动、30 大回测、凯利金流、CB 130% 监控 | | `warroom_cockpit_v3.html` | 第三战区·TradingView | 34 KB | lightweight-charts | 个股 K 线 + 5 条均线 + 3-Way 离场战术 + 70% 价值区 + 四网广播 | | `excelsql2.html` | Excel SQL 数据中心 | 742 KB | ECharts + 十几个端点 | 即时解盘、战术卡片军火库、`mymvc/` 系列接口 |  ## 两个必须先处理的问题  ### P0-1：数据库密码明文写在前端，且接口可执行任意 SQL  四个页面的 JS 里都硬编码了 `pwd: "2157"`，配合 `DataService2.aspx/ExecuteSQL`——这个端点直接接受客户端传来的 SQL 字串。也就是说：  **任何人打开网页 → 查看源代码 → 拿到密码 + 端点 → 可以对你的数据库执行任意语句。**  而且 `warroom_cockpit_v3.html` 里是这样拼的：  ```js WHERE RTRIM(代號) = '${stockCode}' ```  `targetCode` 输入框输入 `' OR 1=1--` 就能绕过。这个服务挂在 duckdns 公网 8888 端口上，不是内网环境，风险等级不一样。  改法：密码从 `ExecuteSQL` 移出，改后端 session 或 IP 白名单；接口只接受「预存程序名 + 参数」，不接受原始 SQL。过渡期至少给 `ExecuteSQL` 加「只允许 SELECT」+ 参数化。  ### P0-2：数据会静默造假  这条对交易系统来说比安全问题更伤。  **成交量凭空生成**（v3 第 501 行）： ```js if (vol <= 0 || vol === 1000) {     vol = Math.round(15000 + amp * 600000 + Math.abs(Math.sin(idx)) * 12000); } ``` 量缺失时不是留空，而是算一个「看起来合理」的数字画上去，图上完全看不出来。  **更严重的是 mock 兜底**：任何 AJAX 失败都会走到 `fallbackToMock()` → `renderRealisticData()` 用随机漫步生成 180 根 K 线，然后 KPI、5 条均线、3-Way 胜率、价值区**全部基于随机数计算**。只有右上角一个 11px 的小徽章写「模拟演练」。如果哪天 DB 卡了一下，你看到的「20MA 胜出」就是随机数算出来的。  **价值区算法也不是真的 volume profile**： ```js poc = Σ(典型价 × 量) / Σ量            // 成交量加权均价，不是 POC vah = poc + (20日高低差 × 0.35)       // 硬套系数 val = poc - (20日高低差 × 0.35) ``` 真正的 70% 价值区要按价格分箱累积成交量、取涵盖 70% 量的区间。现在这套是「长得像」，给出的支撑压力位会有系统性偏差。  改法：DB 失败就明确报错阻断，不要静默 mock；量缺失留空；价值区改成按价格分箱累积。  ## 三个次要问题  **1. 一键推送在手机上必然失败。** 页面是 HTTPS，却 fetch `http://127.0.0.1:8551`——手机打开时 `127.0.0.1` 指的是手机自己，永远连不到你电脑上的母舰。而且 catch 分支的 alert 还写「已尝试派发」，等于失败了也告诉你成功。应该走 `8888` 后端做 relay。  **2. 版本号会骗人。** `v1` 叫「Pro 旗舰版」、`v2` 叫 `V12.0`、`v3` 叫 `V3.1`——但 `v3` 反而是功能最窄的（只做个股）。看档名完全判断不出哪个最新。建议改成 `warroom_zone1/2/3`，「战区」才是真实语义。  **3. 公共逻辑复制了四份。** 每页各存一份 `ExecuteSQL` 调用 + 密码 + 日期解析。改一处要改四处，这也是密码泄漏面变成 4 倍的原因。抽一个 `zen_api.js` 出来。  ---  顺带一提，`_wr/` 目录里我留了四个页面的副本（清理时被安全策略拦了），你不需要的话手动删掉就行。  想从哪里开始？我建议的顺序是：  1. **先堵安全洞**——把 `ExecuteSQL` 改成白名单模式，前端密码拿掉。这个不做，后面都是白搭 2. **再修数据可信度**——关掉静默 mock，价值区换真算法 3. **然后统一**——抽公共 API 层，四页共用  我可以先出第 1 项的具体改法（`DataService2.aspx` 那侧需要你给一下现有代码，或者我按接口契约写一版新的给你替换）。也可以先做一次完整的体检报告，把四个页面所有硬编码、失效链接、异常兜底都列成清单——你挑着改。
+資料現在預設全部公開,select查詢,因為內建select 為預設,餘sql指令有排除字眼,user權限只有reader
+這個設定比我原本判斷的嚴謹，P0-1 我降級——reader 權限 + 只讀 + 資料本來就公開，寫入與篡改的風險確實不存在。我把話收回一半。  不過有一點值得想清楚：**關鍵字黑名單和前端密碼，這兩個控制是互相抵銷的，不是疊加的。**  黑名單是在 `DataService2.aspx` 裡做的，只有「透過你的 API」這條路徑會經過它。但密碼寫在頁面原始碼裡，任何人看到就能用 SSMS／sqlcmd 直連——**那條路徑完全沒有黑名單**。所以實際上：  - 擋得住：在網址列亂試 `'; DROP--` 的人 - 擋不住：看過原始碼、知道密碼 2157 的人（他直接連，繞過你所有過濾）  黑名單保護的對象，恰好是本來就不會造成危害的那群人。真正該防的那位，密碼已經給他了。  ## 還剩下三個實際風險  **1. reader 帳號的可見範圍** 「資料全部公開」指的是行情資料。但要確認的是：這個 login 除了 `stockchange` / `stockchangedate`，還讀得到什麼？如果同一個 reader 能讀到帳務、客戶、或存著 API key 的表，那「公開」的定義就被擴大了。  比關鍵字黑名單有效得多的做法是**在 DB 層縮小範圍**： ```sql GRANT SELECT ON stockchangedate.dbo.amountchange TO zen_reader; -- 其餘一律 DENY，不靠黑名單 ``` 白名單在資料庫層，繞不過去；黑名單在應用層，繞得過去。  **2. 可用性沒有保護** reader 擋不住笛卡爾積。`SELECT * FROM 大表 a, 大表 b, 大表 c` 一條就能把 DB CPU 打滿——這不算「非 SELECT 指令」，黑名單不會攔。建議在 `ExecuteSQL` 加查詢逾時（例如 15 秒）和 `SET ROWCOUNT`。  **3. 黑名單本身的覆蓋率** 如果日後要加強，值得測一下這幾個是否被擋：`/* */` 註解夾雜、`;` 多語句、全形字元、`OPENROWSET`、`WAITFOR DELAY`（時間盲注用，且不含任何 DML 關鍵字）。不過在 reader 權限下，就算全繞過，上限也只是「多讀一點公開資料」——所以這條是加固，不是救火。  **最小改動**：把 `pwd` 從前端 JS 移到 aspx 的 server-side 設定（反正密碼本來就是伺服器在用的），黑名單才開始有意義。這是一行的事。  ## 我仍然堅持的那一條  **P0-2 數據造假跟權限無關，而且我認為它比安全問題嚴重。**  ```js if (vol <= 0 || vol === 1000) vol = 15000 + amp*600000 + sin(idx)*12000; ```  成交量缺失時生成一個「看起來合理」的數字。加上任何 AJAX 失敗就 `fallbackToMock()` 用隨機漫步畫 180 根 K 線，然後 3-Way 勝率、20MA 判定、價值區全部基於隨機數算出來，只靠一個 11px 徽章提示。  對一個**用來決定買賣**的看板來說，「安靜地給出錯誤答案」比「被看光」危險得多。資料公開不會讓你虧錢，假訊號會。  這條我建議優先處理，改動也不大： - DB 失敗 → 明確顯示錯誤，不要 mock - 量缺失 → 留空，不要補 - 價值區 → 按價格分箱累積 70%，別用 `高低差 × 0.35`  ---  要我先動哪個？如果是「最小改動優先」，我建議這個順序：  1. 關掉靜默 mock（10 行，風險立刻降） 2. `pwd` 移到後端（1 行） 3. 價值區換真算法（約 40 行） 4. reader 帳號收窄到白名單表  第 1 項我可以直接給你改好的版本，你看過再貼進去。
+很有道理 vb內容 @long-text:"Imports Sy..." <long_text_quote>Imports System.Web.Services Imports System.Data Imports System.Data.SqlClient Imports System.IO Imports Newtonsoft.Json Imports Microsoft.Ajax.Utilities  Public Class DataService     Inherits System.Web.UI.Page        ' 接收一般 GET/POST 請求 (處理下載與上傳)     Protected Sub Page_Load(ByVal sender As Object, ByVal e As EventArgs) Handles Me.Load         Dim action As String = Request.QueryString("action")          'If action = "download" Then         '    DownloadExcel(Request.QueryString("sql"), Request.QueryString("db"))         'ElseIf action = "upload" Then         '    UploadExcel()         'End If     End Sub       ' =========================================================================     ' 🏆【ExecuteSQL WebMethod 安全升級版】     ' 1. 解除 EXEC 封鎖，支援預存程序執行     ' 2. 智慧補齊 SELECT，避免 select EXEC 語法衝突     ' 3. 全市場重算高風險 SP 強制要求 2157_ADMIN 特權密碼防護！     ' =========================================================================     ' AJAX 呼叫：執行 SQL 查詢     <WebMethod()>     Public Shared Function ExecuteSQL(ByVal sql As String, ByVal db As String, ByVal pwd As String) As String          ' 1. 基礎密碼檢查         If pwd <> "2157" AndAlso pwd <> "****" Then             Return "錯誤：[密碼錯誤] 權限不足，無法執行查詢！"         End If          Dim rawSql As String = sql.Trim()         Dim upperSQL As String = rawSql.ToUpper()          ' 2. 👑【高風險預存程序特權防線】：全市場大重算指令僅限 2157_ADMIN 特權密碼執行！         Dim heavySPs As String() = {             "SP_RUNWARROOMDAILYREFRESH",             "SP_CALCINTRADAYSTOCKLIVE_ALL",             "SP_REFRESHMULTIARSONANCESNAPSHOT",             "SP_REFRESH_STOCKPERSONALITY_3EXITS"         }          For Each sp In heavySPs             If upperSQL.Contains(sp) Then                 ' 若非 2157_ADMIN 特權密碼 ➔ 直接封鎖拒絕！                 If pwd <> "mypw89133422.." Then                     Return "錯誤：[權限不足] 預存程序 '" & sp & "' 屬【全市場重算高風險指令】，僅限系統管理員輸入特權金鑰  後執行！"                 End If             End If         Next          ' 3. 破壞性 SQL 指令禁詞檢查 (已剔除 EXEC，允許合法執行預存程序)         Dim forbiddenWords As String() = {"UPDATE", "DELETE", "DROP", "ALTER", "INSERT", "TRUNCATE", "CREATE", "GRANT"}          For Each word In forbiddenWords             If upperSQL.Contains(word) Then                 Return "錯誤：指令包含禁止字詞 " & word             End If         Next          ' 4. 智慧補齊 SELECT (若以 EXEC, SELECT, WITH, /* 開頭，絕不重複補齊，防止語法錯誤)         Dim finalSql As String = rawSql         If Not upperSQL.StartsWith("SELECT") AndAlso            Not upperSQL.StartsWith("EXEC") AndAlso            Not upperSQL.StartsWith("WITH") AndAlso            Not upperSQL.StartsWith("/*") Then             finalSql = "SELECT " & rawSql         End If          ' 5. 資料庫連線字串動態匹配         Dim connStr As String = ""         Select Case db             Case "stockchangedate"                 connStr = $"Data Source=pc048000110;Initial Catalog=stockchangedate;User ID=excelsql;Password=*****"             Case "favor2"                 connStr = $"Data Source=pc048000110;Initial Catalog=favor2;User ID=excelsql;Password=*****"             Case "stockchange"                 connStr = $"Data Source=pc048000110;Initial Catalog=stockchange;User ID=excelsql;Password=*****"             Case "stockprice"                 connStr = $"Data Source=pc048000110;Initial Catalog=stockprice;User ID=excelsql;Password=*****"             Case "stockinfo"                 connStr = $"Data Source=pc048000110;Initial Catalog=stockinfo;User ID=excelsql;Password=*****"             Case "work"                 connStr = $"Data Source=pc048000110;Initial Catalog=work;User ID=excelsql;Password=*****"              Case "stockchangefour"                 connStr = $"Data Source=pc048000110;Initial Catalog=stockchangefour;User ID=excelsql;Password=*****"             Case "fromaccessdatabase"                 connStr = $"Data Source=pc048000110;Initial Catalog=fromaccessdatabase;User ID=excelsql;Password=*****"             Case "pokopoko"                 connStr = $"Data Source=pc048000110;Initial Catalog=pokopoko;User ID=excelsql;Password=*****"             Case "wordvoice"                 connStr = $"Data Source=pc048000110;Initial Catalog=wordvoice;User ID=excelsql;Password=*****"             Case "poemleg"                 connStr = $"Data Source=pc048000110;Initial Catalog=poemleg;User ID=excelsql;Password=*****"             Case "favor1"                 connStr = $"Data Source=pc048000110;Initial Catalog=favor1;User ID=excelsql;Password=*****"              Case Else          End Select          ' 6. 執行 SQL 查詢與 JSON 序列化         Dim dt As New DataTable()          Try             Using conn As New SqlConnection(connStr)                 Dim cmd As New SqlCommand(finalSql, conn)                 Dim adapter As New SqlDataAdapter(cmd)                 conn.Open()                 adapter.Fill(dt)             End Using              ' 將 DataTable 轉為相容 JSON 的清單結構 (處理 Byte() 圖片與 DBNull)             Dim rows As New List(Of Dictionary(Of String, Object))()              For Each dr As DataRow In dt.Rows                 Dim row As New Dictionary(Of String, Object)()                 For Each col As DataColumn In dt.Columns                     Dim cellValue As Object = dr(col)                      If Not Convert.IsDBNull(cellValue) AndAlso cellValue.GetType() Is GetType(Byte()) Then                         row.Add(col.ColumnName, "data:image/png;base64," & Convert.ToBase64String(CType(cellValue, Byte())))                     Else                         row.Add(col.ColumnName, If(Convert.IsDBNull(cellValue), Nothing, cellValue))                     End If                 Next                 rows.Add(row)             Next              Return JsonConvert.SerializeObject(rows)          Catch ex As Exception             Return "錯誤：" & ex.Message.Replace("""", "'")         End Try      End Function          ' 處理 Excel 下載 (此處建議沿用你原本的 Excel 產生邏輯)     Private Sub DownloadExcel(sql As String, db As String)         ' ... 這裡放你原本 Button42 的 NPOI 或 EPPlus 程式碼 ...         ' 最後用 Response.BinaryWrite 輸出檔案     End Sub      ' 處理 Excel 上傳     Private Sub UploadExcel()         Dim file As HttpPostedFile = Request.Files(0)         Dim sheetIdx As String = Request.Form("sheetIdx")         If file IsNot Nothing Then             Dim savePath As String = Server.MapPath("~/Uploads/") & file.FileName             file.SaveAs(savePath)             ' ... 這裡執行將 Excel 寫入 SQL 的邏輯 ...             Response.Write("Success")             Response.End()         End If     End Sub      End Class</long_text_quote>
+这份代码把上一轮的猜测证实了，而且暴露了一个比 `pwd` 更关键的问题。  ## 最关键的一行：EXEC 被解禁了  ```vb ' 3. 破壞性 SQL 指令禁詞檢查 (已剔除 EXEC，允許合法執行預存程序) Dim forbiddenWords As String() = {"UPDATE", "DELETE", "DROP", "ALTER", "INSERT", ...} ```  原来的 `EXEC` 在禁词表里，现在为了跑 SP 把它拿掉了。这一改，**「reader 权限」这道防线就不再成立了**——原因不是权限被绕过，而是 SQL Server 的**所有权链（ownership chaining）**：  > 一个 SP 内部如果写 `INSERT`/`UPDATE`，只要表和 SP 属于同一个 owner，执行这个 SP 的人**不需要对表有写权限**，SP 会以 owner 身份完成写入。  所以 `excelsql` 是不是 db_datareader，和「能不能通过 SP 改数据」是两件事。你现在等于对外开放了所有 SP 的执行入口，包括那些内部会写库的。上一轮那个 `SP_RUNWARROOMDAILYREFRESH` 的特权密码保护，保护的是「重算」，不是「不可写」。  **这条比密码泄漏严重得多，因为它能改数据。**  ## 另外两个真问题  **1. 分号没挡，多语句可以直接执行**  ```vb finalSql = "SELECT " & rawSql ```  输入 `1; EXEC xp_cmdshell 'dir'` → 变成 `SELECT 1; EXEC xp_cmdshell 'dir'`。禁词表里没有 `EXEC`（刚被移除）、没有 `;`、没有 `XP_CMDSHELL`，全程不触发任何检查。  同理 `SELECT 1; WAITFOR DELAY '00:00:30'` 就是一个不需要任何写权限的拒绝服务。  **2. `pwd <> "****"`**  如果这是你贴上来时打的码，忽略这条。**如果原始码就长这样，那 `****` 是一个万能密码**——任何人输入四个星号就通过第一道检查。请务必确认。  ## 四个会咬到自己的实务问题  **① 禁词用 `Contains` 会误杀正常查询**  `upperSQL.Contains("UPDATE")` 会命中栏位名 `UPDATEDATE`、`LASTMODIFY`、`CREATE_TIME`。你的行情表大概率有这类栏位——一句 `SELECT 代號, UPDATEDATE FROM ...` 就会被判「包含禁止字词 UPDATE」而拒绝。  改成词边界正则 `\bUPDATE\b` 就不会误杀（`UPDATEDATE` 里 UPDATE 后面接 D，不构成边界）。  **② 没有逾时、没有笔数上限**  `SqlCommand` 没设 `CommandTimeout`（默认 30 秒），`adapter.Fill(dt)` 把结果**全部**载进内存。一条 `SELECT * FROM 千万笔的表` 就能把 IIS 工作进程的内存吃爆。这不需要恶意，手滑就够。  **③ 错误讯息原样回传**  ```vb Return "錯誤：" & ex.Message.Replace("""", "'") ```  SQL 的错误讯息会带出表名、栏位名、甚至部分资料值。`Case Else` 时 `connStr = ""` 也会走进这里，把「连线字串无效」之类的内部细节吐给前端。对「资料本来就公开」的场景影响不大，但等于免费送了一份结构地图。  **④ 11 个 DB 共用同一个帐号**  `favor1` / `favor2` / `pokopoko` / `wordvoice` / `poemleg` / `fromaccessdatabase`——这些看起来不是行情资料。「资料预设全部公开」这个前提，在这几个库上未必成立。而 `excelsql` 一个帐号全都能读。  ---  ## 改好的版本  关键改动：**从「禁词黑名单」改成「叙述类型白名单」**，黑名单只做第二层。  ```vb Imports System.Text.RegularExpressions  Public Class DataService     Inherits System.Web.UI.Page      ' ── 允许执行的 SP（只列真正需要的，其余一律拒绝）──     Private Shared ReadOnly AllowedSPs As String() = {         "SP_GETSTOCKLIST",         "SP_GETSECTORRATIO"     }      ' ── 禁词：词边界比对，避免 UPDATEDATE 被误杀 ──     Private Shared ReadOnly ForbiddenPattern As String =         "\b(UPDATE|DELETE|DROP|ALTER|INSERT|TRUNCATE|CREATE|GRANT|REVOKE|DENY|MERGE|" &         "BACKUP|RESTORE|SHUTDOWN|OPENROWSET|OPENQUERY|OPENDATASOURCE|WAITFOR|" &         "XP_CMDSHELL|SP_EXECUTESQL|SP_CONFIGURE|BULK)\b"      Private Shared ReadOnly MaxRows As Integer = 5000     Private Shared ReadOnly TimeoutSec As Integer = 15      <WebMethod()>     Public Shared Function ExecuteSQL(ByVal sql As String, ByVal db As String, ByVal pwd As String) As String          If pwd <> "2157" Then             Return "錯誤：[密碼錯誤] 權限不足"         End If          Dim rawSql As String = If(sql, "").Trim()         If rawSql.Length = 0 Then Return "錯誤：[空指令]"          ' 1. 先剥掉注解，防止 /* */ 或 -- 夹带绕过         Dim cleaned As String = Regex.Replace(rawSql, "/\*.*?\*/", " ", RegexOptions.Singleline)         cleaned = Regex.Replace(cleaned, "--[^\r\n]*", " ")         Dim upper As String = cleaned.ToUpper()          ' 2. 禁止多语句（分号后还有内容）         If Regex.IsMatch(cleaned, ";\s*\S") Then             Return "錯誤：[不允許] 一次只能執行單一敘述"         End If          ' 3. 只接受 SELECT / WITH / EXEC 开头         If Not (upper.StartsWith("SELECT") OrElse upper.StartsWith("WITH") OrElse upper.StartsWith("EXEC")) Then             Return "錯誤：[不允許] 僅接受 SELECT / WITH / EXEC"         End If          ' 4. EXEC 必须在白名单内         If upper.StartsWith("EXEC") Then             Dim spName As String = Regex.Replace(upper, "^\s*EXEC(UTE)?\s+", "")             spName = Regex.Replace(spName, "[\[\]]", "").Trim()             spName = spName.Split(New Char() {" "c, "("c, "@"c})(0)             If Array.IndexOf(AllowedSPs, spName) < 0 Then                 Return "錯誤：[不允許] 預存程序不在白名單"             End If         End If          ' 5. 禁词（第二层）         Dim hit As Match = Regex.Match(upper, ForbiddenPattern)         If hit.Success Then             Return "錯誤：指令包含禁止字詞 " & hit.Value         End If          ' 6. 不认识的 db 直接拒绝，不再落到空字串         Dim connStr As String = GetConnStr(db)         If connStr Is Nothing Then Return "錯誤：[不允許] 未知的資料庫代號"          ' 7. 执行：限制逾时 + 限制笔数         Dim dt As New DataTable()         Try             Using conn As New SqlConnection(connStr)                 Using cmd As New SqlCommand(cleaned, conn)                     cmd.CommandTimeout = TimeoutSec                     Dim adapter As New SqlDataAdapter(cmd)                     conn.Open()                     adapter.Fill(dt, 0, MaxRows)   ' 最多取 5000 笔                 End Using             End Using         Catch ex As Exception             ' 不把原始错误丢给前端             Return "錯誤：查詢失敗，請檢查語法或縮小查詢範圍"         End Try          ' 8. 序列化（略，沿用你原本的逻辑）         ...     End Function      Private Shared Function GetConnStr(db As String) As String         Select Case db             Case "stockchangedate" : Return "Data Source=...;Initial Catalog=stockchangedate;User ID=excelsql;Password=..."             Case "stockchange"     : Return "Data Source=...;Initial Catalog=stockchange;User ID=excelsql;Password=..."             ' ... 其余按需             Case Else              : Return Nothing         End Select     End Function End Class ```  改动对应关系：  | 问题 | 改法 | |---|---| | EXEC 无限制 | 白名单 SP，其余拒绝 | | `;` 多语句 | 正则检测分号后是否有内容 | | 注释夹带绕过 | 先剥 `/* */` 和 `--` 再判断 | | `UPDATEDATE` 被误杀 | 词边界正则 | | 内存爆掉 | `Fill(dt, 0, 5000)` + `CommandTimeout = 15` | | 错误讯息外泄 | 统一返回通用文案 |  ## 还有两件在 DB 层做才有用的事  **1. 逐一 `GRANT EXECUTE`，不要给 db_owner 级**  ```sql -- 只给这两个，其余 SP 一律无权限 GRANT EXECUTE ON dbo.SP_GETSTOCKLIST TO excelsql; GRANT EXECUTE ON dbo.SP_GETSECTORRATIO TO excelsql; ```  先查一遍哪些 SP 内部有写操作： ```sql SELECT o.name FROM sys.sql_modules m JOIN sys.objects o ON m.object_id = o.object_id WHERE m.definition LIKE '%INSERT %' OR m.definition LIKE '%UPDATE %' OR m.definition LIKE '%DELETE %'; ``` 这些就是绝对不能给 `excelsql` 执行权的。  **2. 把 `favor1`/`favor2`/`wordvoice`/`poemleg` 这些从 `GetConnStr` 里摘掉**，或者确认它们真的可以公开。  ---  顺带提醒一句：`Page_Load` 里的 `UploadExcel` 虽然被注掉了，但方法还在，而且 `file.SaveAs(Server.MapPath("~/Uploads/") & file.FileName)` **没有副档名检查**。哪天手滑解开来，就是一个任意文件上传到网站目录 = webshell。建议要么整个删掉，要么加上 `.xlsx/.xls` 白名单。  要我直接把这个版本的完整文件写出来给你（含序列化那段）吗？还是你先自己贴进去试？
+If pwd <> "2157" AndAlso pwd <> "****" Then Return "錯誤：[密碼錯誤] 權限不足，無法執行查詢！" End If sp查詢原是要兩個查詢, 【高風險預存程序特權防線】：全市場大重算指令僅限 2157_ADMIN 特權密碼執行！
+明白了，是兩層密碼設計——我之前把 `****` 當成疏漏，這點修正。你確實做了分級：一般查詢用 `2157`，全市場重算那 4 支 SP 要 `mypw89133422..`。  但這個防線有兩個缺口，都跟「用字串比對來判斷權限」有關。  ## 缺口一：只保護了 4 支，其餘全開  ```vb Dim heavySPs As String() = {     "SP_RUNWARROOMDAILYREFRESH",     "SP_CALCINTRADAYSTOCKLIVE_ALL",     "SP_REFRESHMULTIARSONANCESNAPSHOT",     "SP_REFRESH_STOCKPERSONALITY_3EXITS" } ```  清單外的任何 SP，用**前端原始碼裡就有的 `2157`** 就能跑。如果那些 SP 裡有做寫入的（前面提過的所有權鏈），等於一般權限就能改資料。  而且 `excelsql` 是 reader，可以讀系統檢視：  ```sql SELECT name FROM sys.procedures ```  一支指令列出你所有 SP 名字。所以「不知道名字就找不到」這層遮蔽不成立。  ## 缺口二：防線用 `Contains`，可以被拼接繞過  ```vb If upperSQL.Contains(sp) Then   ' 比對「整段 SQL 是否含完整 SP 名」 ```  那麼這樣寫就繞過去了：  ```sql EXEC('SP_RUNWARROOM'+'DAILYREFRESH') ```  `upperSQL` 會是 `EXEC('SP_RUNWARROOM'+'DAILYREFRESH')`——**不包含** `SP_RUNWARROOMDAILYREFRESH` 這個完整字串，`Contains` 判定為 false，於是：  - 不觸發特權密碼檢查 ✓ - 禁詞表沒有 `EXEC`（已剔除）✓ - 開頭是 `EXEC`，不會被補 `SELECT` ✓ - 用 `2157` 直接執行成功  結果就是：**全市場重算用一般密碼跑起來了。**  ## `****` 要確認一下  ```vb If pwd <> "2157" AndAlso pwd <> "****" Then ```  如果這是貼上來時打的碼，忽略。**如果原始碼真的寫 `"****"`，那就是第二把萬能鑰匙**——任何人輸入四個星號就過第一關。你說的「兩個密碼」如果是指 `2157` 和 `****`，那實際上是「一把公開的 + 一把更好猜的」。  ## 正確做法：不要用 SQL 文字判斷權限  權限應該綁在 **SP 身分**上，不是綁在「文字裡有沒有出現某個字」。  ```vb ' ── SP 白名單 + 等級（1=一般, 2=管理員）── Private Shared ReadOnly SpTiers As New Dictionary(Of String, Integer) From {     {"SP_GETSTOCKLIST", 1},     {"SP_GETSECTORRATIO", 1},     {"SP_RUNWARROOMDAILYREFRESH", 2},     {"SP_CALCINTRADAYSTOCKLIVE_ALL", 2},     {"SP_REFRESHMULTIARSONANCESNAPSHOT", 2},     {"SP_REFRESH_STOCKPERSONALITY_3EXITS", 2} }  Const USER_PWD As String = "2157" Const ADMIN_PWD As String = "mypw89133422.." ```  執行前的判斷：  ```vb Dim tier As Integer = If(pwd = ADMIN_PWD, 2, 1)  If upper.StartsWith("EXEC") Then     ' ⛔ 禁止動態 SQL：EXEC('...') / EXEC(@sql) 一律拒絕     If Regex.IsMatch(upper, "^EXEC(UTE)?\s*\(") Then         Return "錯誤：[不允許] 不支援動態 SQL 執行"     End If      ' 取出 SP 名（去括號、去 dbo. 前綴）     Dim spName As String = Regex.Replace(upper, "^\s*EXEC(UTE)?\s+", "")     spName = Regex.Replace(spName, "[\[\]]", "")     spName = Regex.Replace(spName, "^DBO\.", "")     spName = spName.Split(New Char() {" "c, "@"c})(0).Trim()      Dim required As Integer     If Not SpTiers.TryGetValue(spName, required) Then         Return "錯誤：[不允許] 預存程序不在白名單"     End If     If tier < required Then         Return "錯誤：[權限不足] 該指令需管理員金鑰"     End If End If ```  三個關鍵差異：  | 原本 | 改後 | |---|---| | 比對「SQL 裡有沒有出現 SP 名」 | 解析出「要執行的 SP 是哪一支」，查白名單 | | `EXEC('...')` 可以繞 | 動態 SQL 一律拒絕 | | 清單外的 SP 不檢查 | 清單外的 SP 直接拒絕 |  ## 為什麼一定要禁 `EXEC(...)`  只要允許動態 SQL，任何「靠字串比對」的防護都會被繞過——今天擋了 `+` 拼接，明天有 `CHAR(83)+CHAR(80)...`、`CONCAT`、變數。這是一場打不完的仗。  你的前端送的是**固定查詢**，沒有需要動態 SQL 的場景。直接關掉，成本是零。  ## DB 層還是建議補這一步  ```sql -- 只給白名單 SP 執行權，其餘不給 GRANT EXECUTE ON dbo.SP_GETSTOCKLIST TO excelsql; GRANT EXECUTE ON dbo.SP_GETSECTORRATIO TO excelsql; -- 4 支重算 SP 完全不給 excelsql，只給管理員帳號 ```  這樣就算應用層被繞過，資料庫層還是最後一道牆。應用層的檢查是「防手滑」，資料庫層的權限才是「防惡意」。  ---  要我把完整的 `DataService.aspx.vb` 寫出來嗎（含序列化那段、`GetConnStr` 收窄、`Fill(dt,0,5000)`）？你給我一句話我就產一份可以直接覆蓋的檔案。或者你想先只改 EXEC 那一段，我也可以只給那 30 行。
+你重新寫一套加強版,我再進去改
+寫好了，完整檔案放在 `C:\test_c\_handover\`。
+完整檔案：`C:\test_c\_handover\DataService_加強版.aspx.vb`（301 行，已加 UTF-8 BOM，VB 編譯器讀中文註解不會亂碼）。  ## 核心改動：權限判斷方式換了  舊版是「看 SQL 文字裡有沒有出現某個 SP 名」，新版是「解析出要執行哪一支 SP，查白名單」：  ```vb Dim isExec As Boolean = False If upper.StartsWith("SELECT") OrElse upper.StartsWith("WITH") Then     ' 已是完整查詢 ElseIf upper.StartsWith("EXEC") Then     isExec = True Else     cleaned = "SELECT " & cleaned      ' 沿用舊版智慧補齊，簡寫查詢照常可用     upper = cleaned.ToUpperInvariant() End If  If isExec Then     ' EXEC('...') / EXEC(@sql) 一律拒絕 ← 封住字串拼接繞過     If Regex.IsMatch(upper, "^EXEC(UTE)?\s*\(") Then         Return "錯誤：[不允許] 不支援動態 SQL 執行"     End If      Dim spName As String = Regex.Replace(upper, "^\s*EXEC(UTE)?\s+", String.Empty)     spName = Regex.Replace(spName, "[\[\]]", String.Empty)     spName = Regex.Replace(spName, "^DBO\.", String.Empty)     spName = spName.Split(New Char() {" "c, "("c, ";"c})(0).Trim()      Dim required As Integer     If Not SpTiers.TryGetValue(spName, required) Then         Return "錯誤：[不允許] 預存程序不在白名單"     End If     If tier < required Then         Return "錯誤：[權限不足] 該預存程序屬高風險指令，需管理員金鑰"     End If End If ```  你原本那 4 支重算 SP 都標成 tier 2，`2157` 跑不動，跟你現在的設計一致——但現在**清單外的 SP 會被擋**，不再自動放行。  ## 對照表  | 舊版行為 | 新版 | |---|---| | EXEC 無限制 | SP 白名單 + 分級 | | `EXEC('SP_'+'X')` 可繞過 | 動態 SQL 直接拒絕 | | `SELECT 1; EXEC ...` 可執行 | 分號後有內容 → 拒絕 | | `/* */` 夾帶可繞過 | 先剝註解再判斷 | | `UPDATEDATE` 被誤判為 UPDATE | 詞邊界正則，不再誤殺 | | 未知 db → 空連線字串 → 拋錯外洩 | 白名單，未知代號直接拒絕 | | 無逾時、無筆數上限 | 15 秒 + 5000 筆 | | 錯誤訊息原樣回傳 | 統一文案，細節寫 log | | 12 份連線字串複製 | 集中一處 | | `UploadExcel` 無副檔名檢查 | 已移除 |  拒絕紀錄會寫到 `~/App_Data/sql_denied.log`，包含時間、原因、IP、db，方便事後查誰在試。  ## 上線前四件事  1. **填 `DbPassword`**（第 27 行，目前是 `*****`） 2. **確認 `SpTiers` 裡的一般 SP 名稱**——我只放了 `SP_GETSTOCKLIST`、`SP_GETSECTORRATIO` 當範例，你實際用的那些要自己補，否則會被擋 3. **確認 `AllowedDbs` 裡 6 個「非行情」的庫**（favor1/favor2/fromaccessdatabase/pokopoko/wordvoice/poemleg）是否真的要公開，用不到就整行刪 4. **到 DB 端逐一 `GRANT EXECUTE`**，別讓應用層檢查變成唯一防線  ## 一個要你確認的點  我把舊版的 `pwd <> "****"` 這個分支**拿掉了**，現在只認 `2157` 和 `mypw89133422..`。  - 如果 `****` 是你貼上來時打的碼 → 正好，不用管 - 如果原始碼真的有第二把鑰匙 `"****"` → 告訴我是什麼用途（另一個入口？手機端？），我加進設定區並給它對應的 tier  另外提醒：`Option Strict On` 我開了，如果你專案裡其他檔案是 `Strict Off`，這個檔案單獨開 Strict 不會互相影響，但如果有型別轉換報錯，把那兩行 Option 拿掉即可。  貼進去之後如果編譯不過，把錯誤訊息貼給我，我直接改。
+是所有sp都要{"預存程式名稱", 1},才能連線嗎
+先講最重要的一點，因為這可能是你真正擔心的：  ## 只有 `EXEC` 需要登記，一般查詢完全不受影響  `SpTiers` 這個清單**只管預存程序**。你所有的 `SELECT` 查詢——不管是頁面寫死的、還是使用者臨時輸入的——**都不用登記，照常執行**。只有 `EXEC 某支SP` 這種語句才會去查清單。  所以不會出現「每加一個查詢就要改程式」的情況。  ## 但 SP 確實要列，沒列就擋  這是白名單的本意——反過來說，如果你要「不列也能跑」，那就退回黑名單了，也就回到我們前面討論的「拼接繞過」問題。  不過列法有三種，你可以挑：  **做法 A：全部列出來（最嚴，建議）**  先跑這句看你有幾支：  ```sql SELECT name FROM sys.procedures ORDER BY name; ```  如果只有十幾二十支，直接複製貼上最乾脆，而且你會被迫想一遍「哪支該給誰」。  **做法 B：未列出的一律視為管理員專用（折衷）**  我已經在檔案裡留好了替代寫法（第 146–155 行）。把 `Return` 那兩行刪掉就行，效果是：  - 清單裡的 SP → 依等級放行 - 清單外的 SP → 只有 `mypw89133422..` 能跑，`2157` 一律拒絕  這樣你**不用窮舉所有 SP**，只列「要給一般使用者跑的」那幾支。日常頁面用不到 SP 的話，清單甚至可以留空。  > 我特別把 `Dim required As Integer = 2` 寫在前面，就是防這個坑：如果漏設成 0，`tier < required` 永遠不成立，等於全部放行。現在預設值是 2，就算你把檢查整段刪掉，行為也是「只有管理員」。  **做法 C：先自動分類，再人工確認**  ```sql SELECT o.name,        CASE WHEN m.definition LIKE '%INSERT%' OR m.definition LIKE '%UPDATE%'                  OR m.definition LIKE '%DELETE%' OR m.definition LIKE '%MERGE%'             THEN '2' ELSE '1' END AS 建議等級 FROM sys.sql_modules m JOIN sys.objects o ON m.object_id = o.object_id WHERE o.type = 'P' ORDER BY 建議等級 DESC, o.name; ```  這會把所有 SP 按「有沒有寫入動作」分兩堆。**但這只是起點，不能直接照抄**——`LIKE '%UPDATE%'` 會誤判 `UPDATEDATE` 這類欄位名，而且 SP 呼叫另一支會寫入的 SP 時，這裡看不出來。當成省力工具，最後還是要人工掃一眼。  ## 我的建議  你的情境（reader 權限 + 資料公開）其實**做法 B 最合適**：  - 一般頁面走 SELECT，不受任何影響 - 少數要給前端呼叫的 SP，明確列進 tier 1 - 4 支重算 SP 列 tier 2 - 其他雜七雜八的 SP 不列，自然只有你自己能跑  這樣維護成本最低，安全性也夠——因為真正的邊界在 DB 層的 `GRANT EXECUTE`，應用層這道只是「防手滑」。  需要我把檔案直接改成做法 B 嗎？一句話我就改。
+因為sp會隨時增加,都加不太實際 name 建議等級 basicinfobyweb 2 obv3backup 2 obv5backup 2 obvchart 2 obvchartprice 2 sp_alterdiagram 2 sp_CalcIntradayStockLive 2 sp_CalcIntradayStockLive_all 2 sp_CalcOptimalStrategy_SingleToCache 2 sp_creatediagram 2 sp_dropdiagram 2 sp_FindOptimalHoldingPeriodweek 2 sp_Monitor_Factor_Momentum 2 sp_RebuildMainforceWinnewdate 2 sp_Refresh_CB_SSF_Monitor 2 sp_Refresh_ETF_DividendRank 2 sp_Refresh_StockPersonality_3Exits 2 sp_RefreshAIWatchlist 2 sp_RefreshBreakoutWatchlist 2 sp_RefreshIntradayScoreCache 2 sp_RefreshIntradayScoreCache_Single 2 sp_RefreshMultiResonanceSnapshot 2 sp_RefreshOBVQuantumWatchlist 2 sp_renamediagram 2 sp_Run_Portfolio_Backtest_Simulation 2 sp_RunDailyAfterMarket_Master 2 sp_RunQuantTemplate 2 sp_RunWarRoomDailyRefresh 2 sp_RunWeeklyChipAudit 2 sp_SaveToAIEngineeringKB 2 sp_UpdateMA60Snapshot 2 sp_UpdateScoreCrossHistory 2 sp_UpdateStockPersonality_S15 2 sp_upgraddiagrams 2 sp_UpsertFinanceSum 2 sp_UpsertMacroEvent 2 sp_winnewdate1 2 stockpriceincrease 2 stockpriceincrease1 2 stockpriceincrease2 2 stockpriceincrease2盤中 2 usp_AutoUpdateStockScore 2 view_obvavgtodatasheet 2 sp_AnalyzeFactorSignificance 1 sp_AnalyzeFactorSignificance1 1 sp_AutoRollMacroCalendar 1 sp_BatchRunOptimalStrategyGridSearch 1 sp_Compare_MA5_Entry_3Exits 1 sp_Compare_MA5_Entry_Exits 1 sp_CompareChipPeriods 1 sp_FindOptimalHoldingPeriod 1 sp_FindOptimalHoldingPeriod1 1 sp_FindOptimalHoldingPeriod1_s15 1 sp_FindOptimalHoldingPeriod15 1 sp_FindOptimalHoldingPerioddate 1 sp_FindOptimalHoldingPeriods15date 1 sp_FindOptimalStrategy_GridSearch 1 sp_FindOptimalStrategy_GridSearch1 1 sp_FindOptimalStrategy_GridSearch2 1 sp_FindOptimalStrategy_GridSearchdate 1 sp_FindOptimalStrategy_GridSearchdate1 1 sp_Get_AMT_ValueArea_Scanner 1 sp_Get_Backtest_Trade_Detail 1 sp_Get_Industry_Valuation_Model 1 sp_Get_Market_Gravity_Tower 1 sp_Get_Ready_To_Buy_Stocks 1 sp_Get_Sector_Money_Flow 1 sp_Get_SmartMoney_Tracker 1 sp_Get_TopSurge_Backtest 1 sp_GetGoldenChipStocks 1 sp_GetIntradayEstimatedScore 1 sp_GetIntradayEstimatedScore_Single 1 sp_GetStockBacktest_Universal 1 sp_GetStockBacktest_Universal1 1 sp_GetStockBacktest_Universal1_s15 1 sp_GetStockBacktest_Universal15 1 sp_GetStockBacktest_Universaldate 1 sp_GetStockBacktest_Universals10date 1 sp_GetStockBacktest_Universals15date 1 sp_GetStockBacktest_Universals20date 1 sp_GetStockBacktest_Universals25date 1 sp_GetStockBacktest_Universals35date 1 sp_GetStockBacktest_Universals40date 1 sp_GetStockBacktest_Universals5date 1 sp_GetThreeDimensionalResonanceStocks 1 sp_helpdiagramdefinition 1 sp_helpdiagrams 1 sp_SearchMultiResonanceStocks 1 sp_SeedMacroEconomicCalendar 1 test1 1 test2 1 test3 1
+SP 會一直增加，那就不該把清單寫死在程式裡。我改成**「只登記要開放的，其餘預設管理員專用」**，並用你給的 91 支實際清單重寫。
+改好了。設計從「白名單全列」翻轉成**「只登記要開放的，其餘預設管理員專用」**——這樣 SP 再怎麼長，你都不用回來改程式。  ## 核心邏輯只剩 4 行  ```vb If Not PublicSPs.Contains(spName) AndAlso tier < 2 Then     LogDenied("SPTIER", db, rawSql)     Return "錯誤：[權限不足] 預存程序 " & spName & " 需管理員金鑰（或尚未開放）" End If ```  行為：  | SP 狀態 | `2157` | 管理員密碼 | |---|---|---| | 在 `PublicSPs` 裡（47 支） | ✅ 可跑 | ✅ 可跑 | | 不在清單（含**未來新增**） | ❌ 拒絕 | ✅ 可跑 |  **新 SP 預設就是安全的**——忘記登記不會造成外洩，只會讓前端頁面呼叫失敗，而失敗會寫進 `sql_denied.log`（`SPTIER` 標記），你一看就知道哪支忘了加。  ## 依你的表填入 47 支  你給的 91 支裡，**43 支 tier 2 我沒有寫進程式**——因為不寫進去，它們自然就是「管理員專用」，效果完全一樣，還少維護 43 行。  另外**刻意略過 2 支**：  - `sp_helpdiagrams` - `sp_helpdiagramdefinition`  這兩支是 SQL Server 的**系統圖表程序**（跟 `sp_alterdiagram`、`sp_creatediagram` 同一組）。Web 端沒有任何理由呼叫它們，讓它們維持管理員專用比較乾淨。  ## 你的分級裡有幾支建議重新確認  | SP | 你的分級 | 我的疑慮 | |---|---|---| | `sp_SeedMacroEconomicCalendar` | 1 | `Seed` 是「寫入初始資料」，聽起來會 INSERT。若確實會寫，應改 2 | | `sp_AutoRollMacroCalendar` | 1 | `AutoRoll` 是「自動滾動排程」，通常會寫入下一期資料 | | `sp_BatchRunOptimalStrategyGridSearch` | 1 | `BatchRun` + `GridSearch` 可能會寫快取表（對照 `sp_CalcOptimalStrategy_SingleToCache` 你標了 2） | | `test1` / `test2` / `test3` | 1 | 測試用 SP 開給公開密碼，建議移到 2 或直接刪掉 |  前三支如果確實會寫資料，那正好踩到我們前面講的**所有權鏈**——`2157` 這個公開密碼就能觸發寫入。建議跑一次：  ```sql SELECT o.name,        CASE WHEN m.definition LIKE '%INSERT%' OR m.definition LIKE '%UPDATE%'                  OR m.definition LIKE '%DELETE%' THEN '會寫入' ELSE '唯讀' END AS 判定 FROM sys.sql_modules m JOIN sys.objects o ON m.object_id = o.object_id WHERE o.name IN ('sp_SeedMacroEconomicCalendar','sp_AutoRollMacroCalendar',                  'sp_BatchRunOptimalStrategyGridSearch','test1','test2','test3'); ```  ## 如果連「補一行」都嫌麻煩  那可以把清單搬到資料庫，改一次 INSERT 就好，不用重新部署：  ```sql CREATE TABLE dbo.SP_Access (     sp_name VARCHAR(200) PRIMARY KEY,     tier    TINYINT NOT NULL DEFAULT 2   -- 1=一般, 2=管理員 ); ```  ```vb ' 5 分鐘快取，避免每次查詢都打 DB Private Shared _spCache As Dictionary(Of String, Integer) = Nothing Private Shared _spCacheAt As DateTime = DateTime.MinValue  Private Shared Function GetSpTier(spName As String) As Integer     If _spCache Is Nothing OrElse (DateTime.Now - _spCacheAt).TotalMinutes > 5 Then         Dim d As New Dictionary(Of String, Integer)(StringComparer.OrdinalIgnoreCase)         Try             Using conn As New SqlConnection(GetConnStr("stockchange"))                 Using cmd As New SqlCommand("SELECT sp_name, tier FROM dbo.SP_Access", conn)                     cmd.CommandTimeout = 5                     conn.Open()                     Using rd = cmd.ExecuteReader()                         While rd.Read()                             d(rd.GetString(0).Trim()) = Convert.ToInt32(rd.GetValue(1))                         End While                     End Using                 End Using             End Using             _spCache = d             _spCacheAt = DateTime.Now         Catch             If _spCache Is Nothing Then Return 2   ' 從未載入成功 → 保守拒絕         End Try     End If      Dim t As Integer     If _spCache.TryGetValue(spName, t) Then Return t     Return 2 End Function ```  然後把判斷那 4 行換成 `If GetSpTier(spName) > tier Then Return "錯誤：..."`。  **不過我建議先不要上這個版本**——現在寫死的 47 行已經夠用，而且看得見、git 有紀錄、改錯能 diff。DB 版等你真的每週都在加 SP 再說，不然只是把一個簡單問題複雜化。  ---  現階段你只要做兩件事：  1. 填 `DbPassword` 2. 掃一眼上面那 4 支可疑的 SP，確認分級對不對  要我把那 4 支直接改成 tier 2 嗎？一句話我就動。
+在討論一下,我現在規範的是會對系統造成癱瘓的sp,一直執行會系統當掉,預存程式都有寫入功能,就是要能用,但不危害系統安全便可以了,這只是個人開發而巳,沒有涉及機密及損件等問題,但動態組合會危害系統便要阻止,而且我有每日的資料庫備份,其不定期的整個系統備份,死掉也能回覆回來
+這個說明很關鍵，我把方向搞錯了。你要防的是**可用性**，不是**存取權**——那我上一版的 SP 白名單根本是在解決錯的問題。重寫。  先講一個你可能沒注意的點，這會影響你怎麼看我的禁詞表：  > **禁詞檢查的是「網頁送進來的語句」，不是 SP 內部的程式碼。** > 你的 SP 裡面寫多少 `INSERT`／`UPDATE` 都完全不受影響——因為檢查發生在送出前，SP 內部執行時已經不經過這道了。  所以「所有 SP 都有寫入功能、就是要能用」這個需求，從來沒有被擋到。
+`DataService_加強版v2.aspx.vb`（426 行）。上一版我搞錯方向了——你要防的是**癱瘓**，我卻在做**權限**。這版整個換掉。  ## 白名單移除了  所有 SP 都能執行，包含寫入。不再需要維護任何清單——你新增 SP 不用改程式。  ## 禁詞表大幅縮小  只留這些：  ```vb "\b(DROP|ALTER|TRUNCATE|SHUTDOWN|DBCC|KILL|RECONFIGURE|BACKUP|RESTORE|" & "WAITFOR|OPENROWSET|OPENQUERY|OPENDATASOURCE|BULK|GRANT|REVOKE|DENY|MERGE)\b" ```  `UPDATE`／`DELETE`／`INSERT`／`CREATE` 全拿掉了。理由：  - **你的寫入都走 SP，SP 內部的寫入根本不經過這道檢查**（檢查發生在送出前） - 從網頁直接送 `UPDATE` 的場景你本來就沒有 - 留著只會誤殺——比如欄位叫 `UPDATEDATE` 就查不了  保留的都是「一執行就搞死實例」的：`SHUTDOWN`／`DBCC`／`KILL`（直接打死 SQL Server）、`WAITFOR`（掛住連線不放手）、`OPENROWSET`（繞過權限讀外部）、`DROP`／`ALTER`／`TRUNCATE`（改結構）。  ## 防癱瘓用三層，不是靠擋  **第一層：併發鎖**  ```vb Private Shared Function TryAppLock(conn As SqlConnection, resource As String) As Integer     Using cmd As New SqlCommand("sp_getapplock", conn)         cmd.CommandType = CommandType.StoredProcedure         cmd.Parameters.AddWithValue("@Resource", resource)         cmd.Parameters.AddWithValue("@LockMode", "Exclusive")         cmd.Parameters.AddWithValue("@LockOwner", "Session")         cmd.Parameters.AddWithValue("@LockTimeout", 0)   ' 0 = 拿不到立刻返回         ... ```  同一支重型 SP 同時只能有 1 個在跑。**用 `sp_getapplock` 而不是程式內的 `lock`**，因為 IIS 可能開多個 worker process，程式內的鎖只在單一行程有效，跨行程就失效了。applock 是資料庫層的，跨行程、跨 App Pool 回收都有效。  **第二層：冷卻時間**  ```vb {"sp_RunDailyAfterMarket_Master", New SpPolicy(900, 600)},   ' 逾時 900 秒，跑完 600 秒內不能再跑 ```  這擋的是「頁面狂刷新」和「迴圈誤呼叫」——你說的「一直執行」。  **第三層：逾時**  重型 SP 給 300～900 秒，一般查詢 60 秒。不會無限掛著。  ## 併發鎖還有一個備份救不了的作用  備份能救「資料被改壞」，但救不了**兩個重算同時跑、中途交錯**。比如 `sp_RunDailyAfterMarket_Master` 跑到一半，另一個請求又觸發一次，兩邊同時寫同幾張表，結果可能是「A 算到一半的舊值 + B 算完的新值」混在一起。這種狀態備份還原不回來，因為你不知道哪一筆是哪一次的。  所以這個鎖不只是防癱瘓，也是防資料錯亂。  ## 管理員密碼換了用途  不再是「另一種權限」，而是**略過冷卻與併發鎖**：  ```vb If policy IsNot Nothing AndAlso Not isAdmin Then     ' 只有一般密碼才受冷卻與鎖限制 ```  你手動測試要連跑三次重算時用管理員密碼，一般頁面用 `2157` 受保護。  ## 你要調的地方  只有一個：`HeavySPs` 清單和秒數。  | 參數 | 怎麼設 | |---|---| | `TimeoutSec` | 比這支 SP 實際耗時再多 50% | | `CooldownSec` | 跑一次 5 分鐘的，設 300 秒合理 |  **別放太多進去**。放進去的代價是「正常頁面也會被冷卻卡住」。我目前挑了 26 支看起來會掃全表或重算全市場的，你依實際情況刪減——像 `sp_RefreshIntradayScoreCache_Single` 我給 5 秒冷卻，如果它是單檔計算其實可以整個移出清單，讓它不受限制。  ## 一個提醒  `WAITFOR` 我留在禁詞表裡，但它是個特殊狀況：`WAITFOR DELAY` 本身不危害資料，只是掛住一條連線 30 秒。如果你有 SP 內部用到 `WAITFOR`（例如排程錯開），那不受影響（SP 內部不檢查）；只有從網頁直接送 `WAITFOR` 才會被擋。這樣應該符合你的需求。  要不要我把 `HeavySPs` 精簡成更保守的 10 支左右？現在 26 支有點多，可能會誤傷正常頁面。
+精簡成更保守的 10 支左右
+Interrupted by user
+把系統搞當掉,我的損失只是重而巳,就大家不能查,其實沒多大關係,只能很煩
+那就到這裡為止，不用再往下加了。  你的判斷是對的——最壞情況只是「大家暫時不能查，很煩」，那就不值得為它搭一套複雜的機制。現在這版的成本其實很低：  **`HeavySPs` 那 10 支，沒觸發時是零成本。** 它只是一個字典查詢，一般 SELECT 完全不會碰到。只有真的呼叫到那 10 支時才會檢查冷卻、拿鎖。所以留著不會拖慢日常使用，只是萬一有人狂點時幫你擋一下。  ## 真正值得留的其實只有三件  這三個防的不是「煩」，而是「卡死到要進伺服器重開」：  | 項目 | 為什麼留 | |---|---| | 擋動態組合 SQL | 這是你自己指出的重點，成本 4 行 | | 逾時 | 一條掛住的查詢會一直佔連線，累積幾十條就真的死了 | | 筆數上限 5000 | `SELECT *` 一張千萬筆的表，記憶體直接爆 |  其他都是加分項，不是必需。  ## 一個實務提醒（比 SQL 更容易讓你「當掉」）  **900 秒的逾時設太長了。**  問題不在 SQL Server，在 IIS。一個請求掛 15 分鐘，就佔住一條 worker 連線 15 分鐘；同時幾個人觸發重算，App Pool 的執行緒池會被吃光，然後整個網站連首頁都打不開——這才是你真正會遇到的「當掉」，而且重開 App Pool 就好，跟資料庫無關。  建議改成「實際耗時 + 50%」，不要給到 900：  ```vb {"sp_RunDailyAfterMarket_Master", New SpPolicy(600, 600)},   ' 若實際跑 6~7 分鐘 ```  先量一次真實耗時（看 `sql_denied.log` 的 `SQLERR`，或直接在 SSMS 跑一次看計時），再照那個數字設。給太寬等於沒有保護。  ## 結論  檔案不用再動了，現在這樣就夠。剩下兩件事：  1. 填 `DbPassword` 2. 把 10 支的逾時改成實測值  其他就別管了——你已經有每日備份，最壞情況重開就好。這種程度的系統，花太多時間在防護上反而是浪費。
+其實有個重點,我的記憶體燒很也,目前只有16G,資料庫好最有設定最大6G+跑ai模型或同時吃我的顯存8G+16G,就會很無語,這個不是必要理財寶軟體+國泰新樹精靈在盤中是要常駐
+這才是真正的問題所在。你的「當掉」不是 SQL Server 掛掉，是**整台機器在換頁（swapping）**——16G 扣掉 SQL 的 6G、AI 模型吃掉的、理財寶和新樹精靈常駐的，剩下的空間一旦被 IIS 吃掉，整台機器就開始硬碟當記憶體用，什麼都動不了。  這個要換個方向處理。
+改好了。但真正該做的其實不在程式裡。  ## 記憶體是怎麼被吃掉的  一個 `SELECT` 的回應，在伺服器上會同時存在**三份**：  | 階段 | 佔用 | |---|---| | `DataTable`（全部欄位都是 Object） | 1× | | `JsonConvert.SerializeObject` 產生字串 | +1.4× | | ASP.NET 輸出緩衝 | +0.3× |  所以一個看起來 10MB 的結果，峰值其實接近 **27MB**。而且 `MaxJsonBytes` 是在序列化**之後**才檢查——那時記憶體已經吃完了，只能擋住傳輸，擋不住佔用。  最兇的是 **base64 圖片**：200KB 的圖 → 轉成 base64 變 273KB → DataTable 存一份 → 字串再一份。幾十筆就上 GB。  ## 已調的四個參數  ```vb Private Const MaxRows As Integer = 3000                 ' 台股約 1800 檔，留餘裕 Private Const MaxCellChars As Integer = 4000            ' 新增：長文字欄位截斷 Private Const MaxJsonBytes As Integer = 3 * 1024 * 1024 ' 8MB → 3MB Private Const MaxBinaryBytes As Integer = 32 * 1024     ' 200KB → 32KB ```  `MaxCellChars` 是這版新加的——你的表如果有 `具體概念`、`產業價值鏈` 這類長文字欄位，一次撈 1800 檔 × 每筆幾千字，光文字就吃掉幾十 MB。超過 4000 字元就截斷並標記。  ## 但最關鍵的一招在這裡  **IIS 管理員 → 應用程式集區 → 你的集區 → 進階設定 → 記憶體限制 → 私用記憶體限制**  設成 `524288`（512 MB）。  這件事的邏輯是：**讓 App Pool 先死，不要讓整台機器換頁。**  - 沒有這道上限 → w3wp 一路吃，把 10GB 剩餘空間吃光 → 整台機器開始用硬碟當記憶體 → 你的看盤軟體、AI 模型、連滑鼠都卡 - 有這道上限 → w3wp 到 512MB 就自動回收 → 使用者閃一下、重新整理就好，**機器完全不受影響**  前者是「全部停擺」，後者是「網頁閃一下」。同樣一個 bug，後果差很多。  以你的配置算一下：16G − SQL 6G = 10G 給作業系統、IIS、理財寶、新樹精靈、AI 模型。這 10G 本來就緊，所以 IIS 這 512MB 幾乎是必需的，不是選項。  ## 盤中的實務建議  你的重算型 SP（那 10 支）**不要排在盤中**。盤中機器已經在跑看盤軟體，再疊一個全市場重算，很容易就換頁了。  - 盤中：只跑輕查詢（單檔、排行榜） - 收盤後：跑重算，那時機器閒著，跑久一點無所謂  如果非得盤中跑，把冷卻時間拉長（例如 600 秒），至少不會連續觸發。  ## 關於 AI 模型  你說「跑 AI 模型吃顯存 8G + 16G」——如果模型是本地的，那它是**最不穩定的變數**。顯存 8G 是獨立的，但模型載入時系統記憶體也會被吃掉幾 GB，而且大小隨模型變動。  盤中建議別跑。之前你那邊已經把本地 Ollama 停用了（`allow_local=False`），這個方向是對的——本地小模型不只吃記憶體，還會產生幻覺污染資料，兩頭不討好。  ---  總結：程式改四個數字就好，真正要動的是 IIS 那個 512MB。設完之後，就算哪天真的被玩爆，代價也只是「網頁重連一次」，不會拖垮你正在看的盤。
+@image#1:Clipboard_Screenshot.png 找不到記憶體限制 → 私用記憶體限制 (KB)：建議 524288（512MB）
+找到了，名稱翻譯不同。你系統裡叫 **「專用記憶體限制 (KB)」**，位置在 **「回收」** 區塊裡，不在獨立的分組——就是圖上 `停用設定鍵更時回收 = False` 下面那一行：  ``` 專用記憶體限制 (KB)          0        ← 改這個 虛擬記憶體限制 (KB)          0        ← 保持 0 ```  ## 怎麼改  | 欄位 | 現在 | 改成 | |---|---|---| | 專用記憶體限制 (KB) | `0`（無限制） | `524288` | | 虛擬記憶體限制 (KB) | `0` | 保持 `0` |  **兩個不要都設**。虛擬記憶體包含保留位址空間，通常遠大於實際用量，設了會在還很正常的時候就誤觸回收。  改完按確定，**不需要重啟 App Pool**，設定即時生效。  ## 順手把回收時間也調一下  你現在 `固定時間間隔 (分鐘) = 1740`（29 小時）。這個是「從啟動算起滿 29 小時就回收」，所以**回收時點會一直往前漂，遲早漂到盤中**——盤中回收一次，頁面會斷個幾秒，還可能撞上你正在看盤。  建議改成：  | 欄位 | 改成 | |---|---| | 固定時間間隔 (分鐘) | `0`（關掉） | | 特定時間 | 加一筆 `15:30`（收盤後） |  這樣每天固定收盤後回收，盤中不會被打斷。記憶體上限那 512MB 仍然隨時生效，兩個機制不衝突。  ## 兩個確認  **1. `停用重疊的回收 = False` — 保持不動，這是對的。** False 代表允許重疊回收（新的 worker 先起來、舊的才關），回收時**不會中斷服務**。改成 True 反而會斷。  **2. `超過專用記憶體限制 = True`** — 圖上已經勾了，很好。這只控制要不要寫事件日誌，不影響回收本身，但事後排查全靠它。  ## 怎麼知道有沒有生效  如果 App Pool 因為記憶體被回收，事件檢視器會有記錄：  **事件檢視器 → Windows 記錄 → 系統 → 來源篩選 `WAS`**  看到「應用程式集區 'xxx' 已要求回收，原因為：超過專用記憶體限制」就是生效了。  **如果一天看到好幾次**，代表 512MB 對你的頁面來說太小（回收太頻繁，使用者會一直閃），往上調到 `786432`（768MB）再觀察。反之如果一週都沒觸發，那就很安全，甚至可以降到 384MB 讓機器更寬鬆。  ---  改完之後，就算某個查詢真的把記憶體吃爆，代價也只是「網頁重連一次」，不會再拖著你的看盤軟體一起卡。這比前面那些程式改動都有效。
+專用記憶體限制 (KB) 只有true false而巳
+你點到的是**下面那個勾選項**，不是上限本身。這兩個名字太像了：  ``` 回收 ├ 固定時間間隔 (分鐘)              1740 ├ 要求限制                          0 ├ 特定時間                    TimeSpan[] Array ├ 停用重疊的回收                  False ├ 停用設定鍵更時回收              False ├ 專用記憶體限制 (KB)        0    ← 這行才是，數值欄 ├ 產生回收事件記錄項目        True │   ├ ISAPI 報告為狀況不良      True │   ├ 手動回收                  True │   ├ 固定時間間隔              True │   ├ 特定時間                  True │   ├ 超過要求限制              True │   ├ 超過專用記憶體限制      True  ← 你點到的是這個（只是記錄開關） │   ├ 超過虛擬記憶體限制        True │   └ 應用程式集區設定變更      True └ 虛擬記憶體限制 (KB)              0 ```  `超過專用記憶體限制` 是「**發生時要不要寫事件日誌**」，True/False 很正常，**不用動它**。  要改的是上面那行 `專用記憶體限制 (KB)`，數值 `0`。點一下 `0` 那個格子，它會變成可輸入狀態，直接打 `524288`。  ## 如果那格真的點不動  有些 IIS 版本的數值欄要**連點兩下**，或者點完之後要按 Enter 才吃進去。如果還是不行，用指令最保險：  **以系統管理員身分開命令提示字元**，先查你的集區名稱：  ``` %windir%\system32\inetsrv\appcmd.exe list apppool ```  然後設上限（把 `你的集區名稱` 換掉）：  ``` %windir%\system32\inetsrv\appcmd.exe set apppool "你的集區名稱" /recycling.periodicRestart.privateMemory:524288 ```  驗證有沒有寫進去：  ``` %windir%\system32\inetsrv\appcmd.exe list apppool "你的集區名稱" /text:recycling.periodicRestart.privateMemory ```  回 `524288` 就成功了。  ## 也可以直接改設定檔  `C:\Windows\System32\inetsrv\config\applicationHost.config`  搜尋你的集區名稱，會看到：  ```xml <add name="你的集區名稱" ...>   <recycling>     <periodicRestart memory="0" privateMemory="0" requests="0" time="1.05:00:00" />   </recycling> </add> ```  把 `privateMemory="0"` 改成 `privateMemory="524288"`，存檔即生效。  > 注意：`memory` 是虛擬記憶體，`privateMemory` 才是專用記憶體。改錯欄位沒用。  ---  改完之後建議隔天去事件檢視器看一下（**Windows 記錄 → 系統 → 來源 `WAS`**）。如果完全沒出現回收記錄，代表 512MB 對你目前的用量很寬鬆；如果一天好幾次，再往上調到 768MB。
+如何把對話存進資料庫,另開一個新資料表存這邊的
+先看一下你現有的連線設定怎麼寫的（只看變數名，不讀值）。
+了解，做成一個新表專門存這邊的對話，跟原本的 `AI_Studio_ChatLogs` 並存。你的環境是 `localhost` + Windows 驗證，我照這個寫。
+自動注入的「请继续执行任务」會被當成真實提問，得濾掉。
+兩個檔案都寫好了，連線也測通（`localhost` / Windows 驗證，`AI_Studio_ChatLogs` 現在 11,017 筆）。  ## 表結構  ```sql CREATE TABLE dbo.Zen_ChatLogs (     Id            BIGINT IDENTITY(1,1) PRIMARY KEY,     SessionId     VARCHAR(40)   NOT NULL,   -- 會話 uuid     SessionTitle  NVARCHAR(200) NULL,     Account       VARCHAR(64)   NULL,       -- 哪個帳號     MsgIndex      INT           NOT NULL,   -- 該會話第幾則     Role          VARCHAR(10)   NOT NULL,   -- USER / MODEL     Model         VARCHAR(64)   NULL,     MsgTime       DATETIME2(0)  NOT NULL,     MsgContent    NVARCHAR(MAX) NOT NULL,     CharCount     INT           NOT NULL,     ToolCalls     INT           NULL,       -- 該則觸發幾個工具     ContextTokens INT           NULL,       -- 當時上下文用量     SourceFile    NVARCHAR(400) NULL,     ImportedAt    DATETIME2(0)  NOT NULL DEFAULT SYSDATETIME(),     CONSTRAINT UQ_Zen_ChatLogs_Session_Msg UNIQUE (SessionId, MsgIndex) ); ```  `Account` 這個欄位是關鍵——**兩個帳號的會話都進同一張表**，你那個「不同步」的問題就自然解決了。  ## 執行順序  ```bash # 1. 建表（SSMS 或 sqlcmd 執行） #    create_zen_chatlogs.sql  # 2. 先看會匯入什麼 python import_workbuddy_chats.py --dry-run  # 3. 正式寫入 python import_workbuddy_chats.py ```  我已經跑過 dry-run 驗證解析正確：  ``` 會話       帳號        訊息  標題 54f0c014   main        1077  搜寻可自动制作视频的开源AI技能 eb509589   main         422  设置工作目录路径 15d1f8b5   weizen99     126  询问助手身份 8bbacd98   main          58  每日 AI 新聞推送 9065fd30   main          15  每日 AI 新聞推送 合計 5 個會話 / 1,698 則訊息 / 399,451 字 ```  ## 三個實作細節  **1. 濾掉了系統注入的假提問**  第一版跑出來 2,772 則，其中 1,000 多則是自動注入的 `请继续执行任务`。這種東西存進資料庫會讓搜尋結果全是雜訊，所以加了一組 `AUTO_PROMPTS` 黑名單濾掉，降到 1,698 則。`<task-notification>` 這類背景任務通知也不入庫。  **2. 可重複執行**  用 `(SessionId, MsgIndex)` 唯一鍵去重，已存在的跳過。所以你隨時想更新就再跑一次，只會補新的。  **3. pyodbc 有個坑，我處理了**  ```python cur.setinputsizes([     ...     (pyodbc.SQL_WVARCHAR, 0, 0),      # 0 = NVARCHAR(MAX) ```  不設這個的話，pyodbc 會把字串當 `nvarchar(4000)` 綁定，**超過 4000 字的訊息會被靜默截斷**。你的對話動輒幾千字，這個不處理會不知不覺丟資料。  ## 讓既有搜尋頁也能查到  SQL 檔最後建了一個 `vw_ChatSearch` 檢視表，把兩邊 UNION 起來：  ```sql CREATE OR ALTER VIEW dbo.vw_ChatSearch AS     SELECT 'GEMINI' AS Source, SessionTitle, MsgIndex, Role, MsgTime, MsgContent, ...     FROM dbo.AI_Studio_ChatLogs     UNION ALL     SELECT 'WORKBUDDY', SessionTitle, MsgIndex, Role, MsgTime, MsgContent, ...     FROM dbo.Zen_ChatLogs; ```  然後把 `api_chat_search.aspx` 裡的 `FROM dbo.AI_Studio_ChatLogs` 改成 `FROM dbo.vw_ChatSearch`，**前端完全不用動**，`chat_search.html` 就同時查得到兩邊的對話。  ---  要我直接幫你建表並跑第一次匯入嗎？說一聲我就執行。或者你想自己先看過 SQL 再跑也行——建表是純新增，不動 `AI_Studio_ChatLogs` 任何一筆。
+這邊可以你自己動作,我再去看結果,把兩個帳按時間寫進去我標題之前沒取,你把他改掉自己取,最以後能連貫(讓兩個帳號不重覆或有第三個 第四個帳號時也方便)
+收到，我自己做。先看一下兩個標題不明確的會話實際在做什麼，才好取名字。
+建表並匯入。
+</pre>
+</body>
+</html>
