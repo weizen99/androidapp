@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-TW"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>型態勝率回測排行 - 20261207</title>
+<style>
+:root{--bg:#0b1120;--card:#1e293b;--line:#334155;--txt:#cbd5e1;--dim:#94a3b8;
+--green:#22c55e;--red:#ef4444;--blue:#38bdf8;--gold:#fbbf24;--purple:#c084fc}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI','Microsoft JhengHei',sans-serif;margin:0;padding:16px}
+.wrap{max-width:1760px;margin:0 auto}
+.hd{background:linear-gradient(135deg,#1e293b,#0f172a);border-radius:14px;padding:20px 24px;
+border:1px solid var(--line);margin-bottom:14px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.hd h1{font-size:1.4rem;font-weight:800;margin:0 0 8px;
+background:linear-gradient(90deg,#7dd3fc,#c4b5fd,#fcd34d);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hd .s{color:var(--dim);font-size:.85rem;line-height:1.75}
+.hd .s b{color:var(--gold)}
+.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.sc .k{font-size:.72rem;color:var(--dim)}
+.sc .v{font-size:1.4rem;font-weight:700;margin-top:3px;font-family:Consolas,monospace}
+.bs{background:linear-gradient(135deg,#172033,#0f172a);border:1px solid #2b3d55;border-radius:12px;
+padding:14px 18px;margin-bottom:14px}
+.bs h3{margin:0 0 10px;font-size:.95rem;color:#7dd3fc}
+.bs .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.bs .cell{background:#0b1524;border:1px solid #22314a;border-radius:8px;padding:8px 10px;text-align:center}
+.bs .cell .t{font-size:.68rem;color:var(--dim)}
+.bs .cell .a{font-family:Consolas,monospace;font-size:1.05rem;font-weight:700;margin-top:3px}
+.sec{margin-top:18px}
+.sec-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.sec-h .bar{width:4px;height:17px;border-radius:2px;background:linear-gradient(180deg,#38bdf8,#c084fc)}
+.sec-h b{color:#e2e8f0;font-size:1rem}
+.sec-h .n{color:var(--dim);font-size:.76rem;margin-left:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:.8rem;border-radius:10px;overflow:hidden}
+th{background:#0f172a;color:var(--dim);font-size:.7rem;font-weight:600;padding:9px 6px;
+border-bottom:2px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none;position:sticky;top:0}
+th:hover{color:#fff}
+th.sorted{color:#7dd3fc}
+td{padding:7px 6px;border-bottom:1px solid #263449;text-align:center;white-space:nowrap}
+tr:hover{background:#243447}
+.lb{text-align:left!important;font-weight:600;color:#e2e8f0;padding-left:12px}
+.n{font-family:Consolas,monospace}
+.good{color:#4ade80}.bad{color:#f87171}.neu{color:#94a3b8}
+.dim{color:#64748b}
+.warn{color:#fbbf24}
+.tag{display:inline-block;font-size:.66rem;padding:1px 6px;border-radius:4px;margin-left:6px}
+.t-w{background:rgba(56,189,248,.15);color:#38bdf8;border:1px solid rgba(56,189,248,.4)}
+.t-h{background:rgba(34,197,94,.15);color:#4ade80;border:1px solid rgba(34,197,94,.4)}
+.t-l{background:rgba(251,191,36,.14);color:#fbbf24;border:1px solid rgba(251,191,36,.4)}
+.t-m{background:rgba(148,163,184,.14);color:#94a3b8;border:1px solid rgba(148,163,184,.4)}
+.fl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.fl button{background:#0f172a;border:1px solid var(--line);color:var(--dim);border-radius:20px;
+padding:6px 14px;font-size:.8rem;cursor:pointer}
+.fl button:hover{border-color:var(--blue);color:#fff}
+.fl button.on{background:#0284c7;border-color:var(--blue);color:#fff}
+.lg{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;
+margin-top:16px;font-size:.79rem;color:var(--dim);line-height:1.9}
+.lg b{color:#e2e8f0}
+.lg code{background:#0f172a;padding:1px 6px;border-radius:4px;color:#7dd3fc;font-size:.77rem}
+.lg .hi{color:#fbbf24}
+.mono{font-family:Consolas,monospace}
+.vd{background:linear-gradient(135deg,#172033,#0f172a);border:1px solid #2b3d55;border-radius:12px;
+padding:16px 20px;margin-bottom:14px}
+.vd .vh{font-size:.95rem;font-weight:700;color:#7dd3fc;margin-bottom:10px}
+.vd .vt{font-size:.86rem;color:#e2e8f0;line-height:1.8;margin-bottom:10px;
+padding-bottom:10px;border-bottom:1px dashed #2b3d55}
+.vd .vrow{font-size:.82rem;color:var(--dim);padding:3px 0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.vd .vrow b{color:#e2e8f0}
+.vd .vk{display:inline-block;min-width:88px;color:#7f8ea3;font-size:.75rem}
+.vd .vt2{margin-top:10px;padding-top:10px;border-top:1px dashed #2b3d55;font-size:.8rem;
+color:#fcd34d;line-height:1.8}
+.fd-box{background:linear-gradient(135deg,#172033,#0f172a);border:1px solid #2b3d55;border-radius:12px;
+padding:16px 20px;margin-bottom:14px}
+.fd-box .vh{font-size:.95rem;font-weight:700;color:#c084fc;margin-bottom:12px}
+.fd{display:flex;gap:12px;padding:9px 0;border-top:1px solid #1e2d42}
+.fd:first-of-type{border-top:none}
+.fd .fi{font-size:1.05rem;line-height:1.4;flex:0 0 auto}
+.fd b{color:#e2e8f0;font-size:.86rem;display:block;margin-bottom:3px}
+.fd .fx{color:var(--dim);font-size:.8rem;line-height:1.75}
+</style></head><body><div class="wrap">
+
+<div class="hd">
+  <h1>🏆 型態勝率回測排行</h1>
+  <div class="s">樣本期間 <b>20260612 ~ 20261207</b>（120 個交易日）｜
+    訊號 <b>68,871</b> 筆，可回測 <b>67,182</b> 筆｜產生時間 2026-12-07 23:39</div>
+  <div class="s">資料源：<code>dbo.Pattern_W_Bottom</code>（4P 四型態引擎逐日累積）×
+    <code>dbo.basicinfo</code> 日線未來報酬</div>
+</div>
+
+<div class="st">
+  <div class="sc"><div class="k">樣本天數</div><div class="v" style="color:#38bdf8">120</div></div>
+  <div class="sc"><div class="k">可回測訊號</div><div class="v" style="color:#e2e8f0">67,182</div></div>
+  <div class="sc"><div class="k">基準 5日勝率</div><div class="v" style="color:#94a3b8">40.3%</div></div>
+  <div class="sc"><div class="k">基準 20日勝率</div><div class="v" style="color:#94a3b8">33.4%</div></div>
+  <div class="sc"><div class="k">來回成本假設</div><div class="v" style="color:#fbbf24">0.45%</div></div>
+  <div class="sc"><div class="k">樣本門檻</div><div class="v" style="color:#c084fc">n≥30</div></div>
+</div>
+
+<div class="bs">
+  <h3>📏 基準組（同期間全樣本，所有股票所有日）— 沒有贏過這條線的型態等於沒用</h3>
+  <div class="row" id="baseRow"></div>
+</div>
+
+<div class="vd"><div class="vh">🧾 自動結論</div><div class="vt"><span class="warn">△ 只有少數型態勉強打敗基準</span> — 邊際很薄，需搭配其他條件。</div><div class="vrow"><span class="vk">5 日最佳</span><b>下降線突破</b>　超額 <span class="good">+0.20%</span>　（勝率 38.4% vs 基準 40.3%）</div><div class="vrow"><span class="vk">20 日最佳</span><b>下降線突破</b>　超額 <span class="good">+0.95%</span>　（勝率 32.7% vs 基準 33.4%）</div><div class="vrow"><span class="vk">打敗基準檔數</span>5 日 <b>1/4</b>　20 日 <b>1/4</b></div><div class="vt2">⚠️ 注意：基準組本身 20 日期望 -3.17%，代表這段期間「買了就放」平均是虧的。型態的價值不在「讓你賺」，而在「讓你虧得比大盤少」——若你要的是正報酬，必須再加市場寬度閘門（漲跌比 &lt; 0.8 直接空手），而不是單靠型態。</div></div>
+<div class="fd-box"><div class="vh">💡 關鍵發現（自動從回測算出，非人工判斷）</div><div class="fd"><span class="fi">🔻</span><div><b>W 底「貼線待突破」比「已突破」好</b><div class="fx">20 日 <b>W底突破·貼線待突破</b> -3.02% vs <b>W底突破·突破</b> -5.72%　<span class="good">差 +2.70%</span>　→ 空頭裡追突破就是接刀，貼著頸線等它自己站上去反而安全。</div></div></div><div class="fd"><span class="fi">⚠️</span><div><b>綜合分越高，20 日反而越差</b><div class="fx">20 日 <b>≥70 旗艦</b> -5.08% vs <b>40-49 觀察</b> -2.79%　<span class="bad">差 -2.29%</span>　→ 現行 45／30／25 評分對 20 日報酬沒有預測力，高分組請只當短線參考。</div></div></div><div class="fd"><span class="fi">📉</span><div><b>距年線越高越危險，跌深才有反彈</b><div class="fx">20 日 <b>&gt;+20% 強勢</b> -7.46% vs <b>≤-30% 重挫</b> -2.99%　<span class="bad">差 -4.47%</span>　→ 重挫組 5 日期望是唯一正值，強勢組 20 日最慘。</div></div></div><div class="fd"><span class="fi">🧩</span><div><b>「型態共振」沒有加分</b><div class="fx">20 日 <b>2型態</b> -5.73% vs <b>1型態</b> -3.29%　<span class="bad">差 -2.44%</span>　→ 多型態同時命中不代表更強，反而常常是已經漲多的股票。</div></div></div><div class="fd"><span class="fi">💰</span><div><b>籌碼分只在 5 日內有用</b><div class="fx">20 日 <b>籌碼≥20</b> -4.04% vs <b>籌碼&lt;10</b> -4.36%　<span class="good">差 +0.32%</span>　→ 短線有差，拉長到 20 日就被行情吃掉。</div></div></div><div class="fd"><span class="fi">🚫</span><div><b>「底底高」是四型態中最差</b><div class="fx">20 日 <b>底底高</b> -7.86% vs <b>下降線突破</b> -2.22%　<span class="bad">差 -5.64%</span>　→ 它挑的是「低點已抬高」的股票，在空頭裡等於買在半山腰。</div></div></div></div>
+
+<div class="fl">
+  <button class="on" data-k="pt">型態排行</button>
+  <button data-k="st">型態×狀態</button>
+  <button data-k="sc">綜合分層</button>
+  <button data-k="dev">距年線</button>
+  <button data-k="res">型態共振</button>
+  <button data-k="chip">籌碼分</button>
+  <button data-k="tag">研報／AI</button>
+  <button data-k="dedup">去重版</button>
+</div>
+
+<div class="sec">
+  <div class="sec-h"><span class="bar"></span><b id="tblTitle">型態排行</b>
+    <span class="n" id="tblNote"></span></div>
+  <div style="overflow:auto;max-height:70vh">
+  <table id="tb"><thead><tr>
+    <th data-s="label">項目</th><th data-s="n">樣本</th>
+    <th data-s="w1">1日勝率</th><th data-s="a1">1日期望</th>
+    <th data-s="w3">3日勝率</th><th data-s="a3">3日期望</th>
+    <th data-s="w5">5日勝率</th><th data-s="a5">5日期望</th><th data-s="m5">5日中位</th>
+    <th data-s="w10">10日勝率</th><th data-s="a10">10日期望</th>
+    <th data-s="w20">20日勝率</th><th data-s="a20">20日期望</th>
+    <th data-s="mdd5">5日最大不利</th><th data-s="x5">5日超額</th><th data-s="x20">20日超額</th>
+    <th data-s="net5">5日淨期望</th><th>評級</th>
+  </tr></thead><tbody id="tbody"></tbody></table></div>
+</div>
+
+<div class="sec">
+  <div class="sec-h"><span class="bar"></span><b>📅 逐月穩定度（5日勝率，樣本≥20 才顯示）</b>
+    <span class="n">檢驗是不是只靠某一個月撐起來</span></div>
+  <div id="monBox" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px"></div>
+</div>
+
+<div class="lg">
+<b>📐 讀法</b><br>
+　1. <b>先看基準組</b>：同期間全樣本 5 日勝率 <span class="mono">40.3%</span>、平均 <span class="mono">-0.64%</span>。
+     型態的 5 日勝率若只有 46~48%，其實就是「跟大盤一樣」，不能算有邊際。<br>
+　2. <b>看超額而不是看絕對值</b>：<code>超額 = 型態期望 − 基準期望</code>。正值才代表型態本身有貢獻。<br>
+　3. <b>看樣本</b>：<span class="hi">n&lt;30 標「樣本不足」</span>，排名參考就好；n&lt;100 標「*」。<br>
+　4. <b>看 5 日最大不利</b>：平均最大回撤。若期望 +1% 但最大不利 −8%，實際很難抱住。<br>
+　5. <b>淨期望</b> = 期望 − 0.45%（來回手續費+證交稅）。負值代表扣成本後不賺。<br>
+<br>
+<b>⚠️ 已知限制（務必看）</b><br>
+　1. <b>樣本期只有 120 天</b>（20260612~20261207），若這段是大跌段，多頭期的表現會不一樣。<br>
+　2. <b>訊號重疊</b>：同一檔股票連續多日命中同一型態，報酬高度相關，會讓勝率看起來更穩定（實際獨立樣本更少）。<br>
+　3. <b>「去重版」</b>每檔每日只取最強型態，是最保守的算法，與其他分頁樣本數不同。<br>
+　4. <b>未計滑價與漲跌停無法成交</b>；小型股實際成交價會比收盤差。<br>
+　5. <b>不含基因條件</b>（<code>StockPersonality_3Exits</code> 只有當期快照，回測會有未來函數），
+     所以這裡測的是「純型態+量價籌碼」的邊際，不含個股基因。<br>
+<br>
+<b>🔁 更新方式</b><br>
+　<code>python pattern_history.py --days 120 --apply</code>（補歷史）→
+　<code>python pattern_winrate_rank.py</code>（重算排行）
+</div>
+
+</div>
+<script>
+const D = {"base": {"n": 235741, "w1": 42.1, "a1": -0.13, "n1": 233743, "w3": 41.5, "a3": -0.36, "n3": 229745, "w5": 40.3, "a5": -0.64, "n5": 225747, "w10": 36.7, "a10": -1.59, "n10": 215756, "w20": 33.4, "a20": -3.17, "n20": 195776, "mdd5": -3.41}, "rows": [{"dim": "型態", "label": "W底突破", "n": 8610, "n1": 8602, "w1": 41.7, "a1": -0.11, "m1": -0.32, "n3": 8573, "w3": 39.7, "a3": -0.3, "m3": -0.88, "n5": 8555, "w5": 37.6, "a5": -0.65, "m5": -1.51, "n10": 8513, "w10": 35.2, "a10": -1.64, "m10": -2.87, "n20": 8362, "w20": 29.1, "a20": -5.12, "m20": -6.17, "mdd5": -3.8}, {"dim": "型態", "label": "底底高", "n": 7723, "n1": 7707, "w1": 43.1, "a1": -0.06, "m1": -0.34, "n3": 7658, "w3": 41.6, "a3": -0.31, "m3": -0.91, "n5": 7624, "w5": 39.2, "a5": -0.88, "m5": -1.59, "n10": 7564, "w10": 35.7, "a10": -2.7, "m10": -3.47, "n20": 7410, "w20": 28.2, "a20": -7.86, "m20": -8.01, "mdd5": -4.77}, {"dim": "型態", "label": "下降線突破", "n": 27152, "n1": 26922, "w1": 40.1, "a1": -0.15, "m1": -0.16, "n3": 26332, "w3": 39.4, "a3": -0.23, "m3": -0.44, "n5": 25848, "w5": 38.4, "a5": -0.44, "m5": -0.68, "n10": 25251, "w10": 35.8, "a10": -0.95, "m10": -1.23, "n20": 24424, "w20": 32.7, "a20": -2.22, "m20": -2.39, "mdd5": -2.58}, {"dim": "型態", "label": "低點抬高", "n": 25386, "n1": 25327, "w1": 42.1, "a1": -0.09, "m1": -0.3, "n3": 25215, "w3": 40.7, "a3": -0.31, "m3": -0.79, "n5": 25155, "w5": 39.2, "a5": -0.73, "m5": -1.26, "n10": 25029, "w10": 37.0, "a10": -1.75, "m10": -2.37, "n20": 24536, "w20": 33.3, "a20": -4.44, "m20": -4.51, "mdd5": -4.2}, {"dim": "型態×狀態", "label": "W底突破·突破", "n": 6677, "n1": 6671, "w1": 41.7, "a1": -0.09, "m1": -0.36, "n3": 6650, "w3": 39.2, "a3": -0.32, "m3": -0.98, "n5": 6637, "w5": 36.8, "a5": -0.73, "m5": -1.66, "n10": 6603, "w10": 33.9, "a10": -1.91, "m10": -3.25, "n20": 6488, "w20": 27.9, "a20": -5.72, "m20": -6.96, "mdd5": -3.95}, {"dim": "型態×狀態", "label": "W底突破·貼線待突破", "n": 1933, "n1": 1931, "w1": 41.7, "a1": -0.16, "m1": -0.23, "n3": 1923, "w3": 41.4, "a3": -0.22, "m3": -0.57, "n5": 1918, "w5": 40.2, "a5": -0.34, "m5": -0.96, "n10": 1910, "w10": 39.6, "a10": -0.74, "m10": -1.69, "n20": 1874, "w20": 33.4, "a20": -3.02, "m20": -3.84, "mdd5": -3.29}, {"dim": "型態×狀態", "label": "底底高·低點抬高", "n": 7723, "n1": 7707, "w1": 43.1, "a1": -0.06, "m1": -0.34, "n3": 7658, "w3": 41.6, "a3": -0.31, "m3": -0.91, "n5": 7624, "w5": 39.2, "a5": -0.88, "m5": -1.59, "n10": 7564, "w10": 35.7, "a10": -2.7, "m10": -3.47, "n20": 7410, "w20": 28.2, "a20": -7.86, "m20": -8.01, "mdd5": -4.77}, {"dim": "型態×狀態", "label": "下降線突破·已突破", "n": 27152, "n1": 26922, "w1": 40.1, "a1": -0.15, "m1": -0.16, "n3": 26332, "w3": 39.4, "a3": -0.23, "m3": -0.44, "n5": 25848, "w5": 38.4, "a5": -0.44, "m5": -0.68, "n10": 25251, "w10": 35.8, "a10": -0.95, "m10": -1.23, "n20": 24424, "w20": 32.7, "a20": -2.22, "m20": -2.39, "mdd5": -2.58}, {"dim": "型態×狀態", "label": "低點抬高·初階止穩", "n": 25386, "n1": 25327, "w1": 42.1, "a1": -0.09, "m1": -0.3, "n3": 25215, "w3": 40.7, "a3": -0.31, "m3": -0.79, "n5": 25155, "w5": 39.2, "a5": -0.73, "m5": -1.26, "n10": 25029, "w10": 37.0, "a10": -1.75, "m10": -2.37, "n20": 24536, "w20": 33.3, "a20": -4.44, "m20": -4.51, "mdd5": -4.2}, {"dim": "綜合分層", "label": "≥70 旗艦", "n": 20043, "n1": 19992, "w1": 43.4, "a1": 0.03, "m1": -0.24, "n3": 19866, "w3": 40.9, "a3": -0.14, "m3": -0.78, "n5": 19764, "w5": 38.7, "a5": -0.56, "m5": -1.27, "n10": 19625, "w10": 36.3, "a10": -1.64, "m10": -2.38, "n20": 19233, "w20": 29.9, "a20": -5.08, "m20": -5.16, "mdd5": -3.85}, {"dim": "綜合分層", "label": "60-69 三重確認", "n": 19899, "n1": 19855, "w1": 40.4, "a1": -0.2, "m1": -0.3, "n3": 19640, "w3": 39.4, "a3": -0.38, "m3": -0.71, "n5": 19469, "w5": 38.1, "a5": -0.73, "m5": -1.11, "n10": 19294, "w10": 35.8, "a10": -1.74, "m10": -1.94, "n20": 18864, "w20": 30.8, "a20": -4.57, "m20": -4.2, "mdd5": -3.72}, {"dim": "綜合分層", "label": "50-59 合格", "n": 15918, "n1": 15813, "w1": 40.2, "a1": -0.17, "m1": -0.21, "n3": 15537, "w3": 39.7, "a3": -0.31, "m3": -0.53, "n5": 15338, "w5": 38.6, "a5": -0.6, "m5": -0.85, "n10": 15102, "w10": 35.9, "a10": -1.32, "m10": -1.58, "n20": 14654, "w20": 32.8, "a20": -3.14, "m20": -2.97, "mdd5": -3.33}, {"dim": "綜合分層", "label": "40-49 觀察", "n": 11644, "n1": 11539, "w1": 41.0, "a1": -0.13, "m1": -0.14, "n3": 11383, "w3": 40.9, "a3": -0.3, "m3": -0.43, "n5": 11263, "w5": 39.4, "a5": -0.63, "m5": -0.73, "n10": 11007, "w10": 36.7, "a10": -1.36, "m10": -1.42, "n20": 10673, "w20": 35.9, "a20": -2.79, "m20": -2.41, "mdd5": -3.25}, {"dim": "綜合分層", "label": "<40 僅型態", "n": 1367, "n1": 1359, "w1": 41.3, "a1": -0.14, "m1": -0.29, "n3": 1352, "w3": 42.2, "a3": -0.24, "m3": -0.64, "n5": 1348, "w5": 41.5, "a5": -0.49, "m5": -0.89, "n10": 1329, "w10": 37.7, "a10": -1.35, "m10": -2.17, "n20": 1308, "w20": 38.2, "a20": -3.27, "m20": -2.76, "mdd5": -3.77}, {"dim": "距年線", "label": "≤-30% 重挫", "n": 1083, "n1": 1051, "w1": 42.2, "a1": 0.1, "m1": -0.19, "n3": 1009, "w3": 43.7, "a3": 0.39, "m3": -0.41, "n5": 969, "w5": 41.2, "a5": 0.05, "m5": -0.75, "n10": 896, "w10": 36.0, "a10": -1.28, "m10": -1.98, "n20": 859, "w20": 31.7, "a20": -2.99, "m20": -3.37, "mdd5": -2.84}, {"dim": "距年線", "label": "-30~-10% 偏弱", "n": 10352, "n1": 10231, "w1": 38.8, "a1": -0.18, "m1": -0.19, "n3": 9929, "w3": 38.5, "a3": -0.23, "m3": -0.47, "n5": 9699, "w5": 37.7, "a5": -0.45, "m5": -0.7, "n10": 9433, "w10": 35.5, "a10": -0.95, "m10": -1.2, "n20": 9178, "w20": 33.1, "a20": -1.88, "m20": -2.25, "mdd5": -2.46}, {"dim": "距年線", "label": "-10~0% 貼年線", "n": 12601, "n1": 12543, "w1": 38.8, "a1": -0.19, "m1": -0.17, "n3": 12392, "w3": 37.5, "a3": -0.37, "m3": -0.48, "n5": 12270, "w5": 36.6, "a5": -0.53, "m5": -0.7, "n10": 12083, "w10": 35.2, "a10": -0.84, "m10": -1.15, "n20": 11706, "w20": 32.6, "a20": -1.68, "m20": -2.12, "mdd5": -2.35}, {"dim": "距年線", "label": "0~+20% 年線上", "n": 18733, "n1": 18685, "w1": 40.5, "a1": -0.16, "m1": -0.26, "n3": 18556, "w3": 39.9, "a3": -0.28, "m3": -0.63, "n5": 18459, "w5": 38.6, "a5": -0.5, "m5": -0.96, "n10": 18336, "w10": 36.7, "a10": -0.96, "m10": -1.68, "n20": 17948, "w20": 33.9, "a20": -2.29, "m20": -3.14, "mdd5": -3.01}, {"dim": "距年線", "label": ">+20% 強勢", "n": 24243, "n1": 24194, "w1": 44.5, "a1": -0.01, "m1": -0.34, "n3": 24060, "w3": 42.5, "a3": -0.28, "m3": -0.97, "n5": 23975, "w5": 40.2, "a5": -0.86, "m5": -1.82, "n10": 23830, "w10": 36.8, "a10": -2.55, "m10": -3.82, "n20": 23288, "w20": 30.1, "a20": -7.46, "m20": -8.83, "mdd5": -5.14}, {"dim": "型態共振", "label": "1型態", "n": 41439, "n1": 41173, "w1": 40.6, "a1": -0.16, "m1": -0.2, "n3": 40497, "w3": 39.6, "a3": -0.34, "m3": -0.51, "n5": 39976, "w5": 38.2, "a5": -0.67, "m5": -0.85, "n10": 39302, "w10": 35.6, "a10": -1.39, "m10": -1.54, "n20": 38139, "w20": 32.2, "a20": -3.29, "m20": -2.98, "mdd5": -3.21}, {"dim": "型態共振", "label": "2型態", "n": 21652, "n1": 21608, "w1": 42.5, "a1": -0.05, "m1": -0.32, "n3": 21528, "w3": 41.2, "a3": -0.14, "m3": -0.84, "n5": 21468, "w5": 39.9, "a5": -0.52, "m5": -1.36, "n10": 21344, "w10": 37.1, "a10": -1.83, "m10": -2.7, "n20": 20972, "w20": 30.8, "a20": -5.73, "m20": -6.03, "mdd5": -4.24}, {"dim": "型態共振", "label": "3型態以上", "n": 5780, "n1": 5777, "w1": 42.8, "a1": -0.02, "m1": -0.3, "n3": 5753, "w3": 40.6, "a3": -0.36, "m3": -0.84, "n5": 5738, "w5": 37.6, "a5": -0.73, "m5": -1.45, "n10": 5711, "w10": 36.6, "a10": -1.48, "m10": -2.47, "n20": 5621, "w20": 34.8, "a20": -3.28, "m20": -3.9, "mdd5": -3.87}, {"dim": "籌碼分", "label": "籌碼≥20", "n": 14530, "n1": 14496, "w1": 42.3, "a1": -0.02, "m1": -0.2, "n3": 14394, "w3": 40.4, "a3": -0.09, "m3": -0.58, "n5": 14326, "w5": 39.4, "a5": -0.41, "m5": -0.91, "n10": 14241, "w10": 36.4, "a10": -1.2, "m10": -1.66, "n20": 13926, "w20": 30.0, "a20": -4.04, "m20": -3.75, "mdd5": -3.23}, {"dim": "籌碼分", "label": "籌碼10-19", "n": 31024, "n1": 30870, "w1": 41.7, "a1": -0.1, "m1": -0.2, "n3": 30464, "w3": 40.5, "a3": -0.29, "m3": -0.55, "n5": 30162, "w5": 39.1, "a5": -0.59, "m5": -0.89, "n10": 29735, "w10": 36.5, "a10": -1.52, "m10": -1.74, "n20": 29006, "w20": 32.0, "a20": -3.88, "m20": -3.6, "mdd5": -3.42}, {"dim": "籌碼分", "label": "籌碼<10", "n": 23317, "n1": 23192, "w1": 40.4, "a1": -0.19, "m1": -0.3, "n3": 22920, "w3": 39.7, "a3": -0.39, "m3": -0.75, "n5": 22694, "w5": 37.7, "a5": -0.81, "m5": -1.26, "n10": 22381, "w10": 35.6, "a10": -1.79, "m10": -2.2, "n20": 21800, "w20": 33.2, "a20": -4.36, "m20": -4.15, "mdd5": -4.04}, {"dim": "標記", "label": "研報股", "n": 3112, "n1": 3099, "w1": 43.7, "a1": -0.09, "m1": -0.32, "n3": 3073, "w3": 42.8, "a3": -0.4, "m3": -0.84, "n5": 3038, "w5": 40.3, "a5": -0.93, "m5": -1.54, "n10": 3008, "w10": 39.3, "a10": -2.21, "m10": -2.77, "n20": 3000, "w20": 33.2, "a20": -6.06, "m20": -5.96, "mdd5": -4.72}, {"dim": "標記", "label": "AI 相關", "n": 14169, "n1": 14091, "w1": 42.8, "a1": -0.1, "m1": -0.32, "n3": 13912, "w3": 42.3, "a3": -0.26, "m3": -0.76, "n5": 13756, "w5": 40.0, "a5": -0.65, "m5": -1.38, "n10": 13571, "w10": 38.6, "a10": -1.45, "m10": -2.46, "n20": 13298, "w20": 36.5, "a20": -3.85, "m20": -4.48, "mdd5": -4.42}, {"dim": "標記", "label": "非 AI", "n": 54702, "n1": 54467, "w1": 41.0, "a1": -0.11, "m1": -0.21, "n3": 53866, "w3": 39.6, "a3": -0.28, "m3": -0.59, "n5": 53426, "w5": 38.3, "a5": -0.62, "m5": -0.94, "n10": 52786, "w10": 35.5, "a10": -1.56, "m10": -1.77, "n20": 51434, "w20": 30.8, "a20": -4.14, "m20": -3.66, "mdd5": -3.38}, {"dim": "去重·型態", "label": "W底突破", "n": 8610, "n1": 8602, "w1": 41.7, "a1": -0.11, "m1": -0.32, "n3": 8573, "w3": 39.7, "a3": -0.3, "m3": -0.88, "n5": 8555, "w5": 37.6, "a5": -0.65, "m5": -1.51, "n10": 8513, "w10": 35.2, "a10": -1.64, "m10": -2.87, "n20": 8362, "w20": 29.1, "a20": -5.12, "m20": -6.17, "mdd5": -3.8}, {"dim": "去重·型態", "label": "底底高", "n": 6231, "n1": 6217, "w1": 42.9, "a1": -0.07, "m1": -0.35, "n3": 6175, "w3": 41.7, "a3": -0.28, "m3": -0.96, "n5": 6146, "w5": 39.7, "a5": -0.88, "m5": -1.62, "n10": 6095, "w10": 35.4, "a10": -2.88, "m10": -3.7, "n20": 5961, "w20": 27.2, "a20": -8.46, "m20": -8.65, "mdd5": -4.92}, {"dim": "去重·型態", "label": "下降線突破", "n": 25513, "n1": 25285, "w1": 40.1, "a1": -0.15, "m1": -0.14, "n3": 24697, "w3": 39.6, "a3": -0.23, "m3": -0.42, "n5": 24217, "w5": 38.6, "a5": -0.43, "m5": -0.63, "n10": 23624, "w10": 36.0, "a10": -0.92, "m10": -1.17, "n20": 22821, "w20": 32.8, "a20": -2.15, "m20": -2.3, "mdd5": -2.51}, {"dim": "去重·型態", "label": "低點抬高", "n": 13810, "n1": 13771, "w1": 41.5, "a1": -0.14, "m1": -0.29, "n3": 13706, "w3": 40.1, "a3": -0.44, "m3": -0.78, "n5": 13677, "w5": 38.5, "a5": -0.9, "m5": -1.22, "n10": 13618, "w10": 36.4, "a10": -1.75, "m10": -2.23, "n20": 13327, "w20": 34.5, "a20": -3.72, "m20": -3.76, "mdd5": -4.19}], "horizons": [1, 3, 5, 10, 20], "cost": 0.45, "minN": 30, "days": 120, "d0": 20260612, "d1": 20261207, "n_all": 68871, "n_bt": 67182, "mon": {"W底突破": [["202606", 42.4, 1108], ["202607", 28.7, 1465], ["202608", 41.4, 1226], ["202609", 47.1, 2086], ["202610", 30.1, 2319], ["202611", 38.2, 351]], "底底高": [["202606", 46.2, 1577], ["202607", 26.4, 1631], ["202608", 36.7, 823], ["202609", 53.7, 1701], ["202610", 31.0, 1569], ["202611", 39.9, 323]], "下降線突破": [["202606", 42.4, 2195], ["202607", 30.8, 3893], ["202608", 44.4, 7665], ["202609", 43.9, 5495], ["202610", 29.0, 4700], ["202611", 31.5, 1900]], "低點抬高": [["202606", 42.4, 3893], ["202607", 29.5, 4655], ["202608", 39.0, 3192], ["202609", 47.2, 7960], ["202610", 32.8, 4441], ["202611", 38.5, 1014]]}, "pt_order": ["W底突破", "底底高", "下降線突破", "低點抬高"]};
+const H = [1,3,5,10,20];
+const B = D.base;
+const PTCLS = {'W底突破':'t-w','底底高':'t-h','下降線突破':'t-l','低點抬高':'t-m'};
+
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function cls(v, base){
+  if(v===null||v===undefined) return 'neu';
+  if(base===undefined) return v>0?'good':'bad';
+  return v>base?'good':(v<base?'bad':'neu');
+}
+function f(v,dp=1,suf=''){
+  if(v===null||v===undefined) return '<span class="dim">—</span>';
+  return v.toFixed(dp)+suf;
+}
+function fsign(v,dp=2){
+  if(v===null||v===undefined) return '<span class="dim">—</span>';
+  return (v>0?'+':'')+v.toFixed(dp)+'%';
+}
+function tagOf(label){
+  for(const p in PTCLS){ if(label.startsWith(p)) return '<span class="tag '+PTCLS[p]+'">'+p.slice(0,2)+'</span>'; }
+  return '';
+}
+function grade(r){
+  if(r.n < D.minN) return '<span class="dim">樣本不足</span>';
+  const x5 = (r.a5!==null&&B.a5!==null)? r.a5-B.a5 : null;
+  const x20 = (r.a20!==null&&B.a20!==null)? r.a20-B.a20 : null;
+  const w5 = (r.w5!==null&&B.w5!==null)? r.w5-B.w5 : null;
+  const net = (r.a5!==null)? r.a5-D.cost : null;
+  let s=0;
+  if(x5>0.3) s++; if(x5>0.8) s++;
+  if(w5>2) s++;
+  if(x20>0.5) s++;
+  if(net>0) s++;
+  if(s>=4) return '<span class="good">★★★★ 有效</span>';
+  if(s===3) return '<span class="good">★★★ 偏有效</span>';
+  if(s===2) return '<span class="warn">★★ 邊際</span>';
+  if(s===1) return '<span class="neu">★ 微弱</span>';
+  return '<span class="bad">✕ 無效</span>';
+}
+
+// 基準卡
+(function(){
+  const box=document.getElementById('baseRow');
+  let h='';
+  H.forEach(k=>{
+    h += '<div class="cell"><div class="t">'+k+'日勝率</div><div class="a neu">'
+       + (B['w'+k]===null?'—':B['w'+k]+'%') +'</div></div>';
+    h += '<div class="cell"><div class="t">'+k+'日期望</div><div class="a '+(B['a'+k]>0?'good':'bad')+'">'
+       + (B['a'+k]===null?'—':(B['a'+k]>0?'+':'')+B['a'+k]+'%') +'</div></div>';
+  });
+  h += '<div class="cell"><div class="t">5日平均最大不利</div><div class="a bad">'
+     + (B.mdd5===null?'—':B.mdd5+'%') +'</div></div>';
+  h += '<div class="cell"><div class="t">樣本</div><div class="a">'+B.n.toLocaleString()+'</div></div>';
+  box.innerHTML=h;
+})();
+
+let CUR='pt', SORT='w5', DESC=true;
+const DIMMAP={pt:'型態',st:'型態×狀態',sc:'綜合分層',dev:'距年線',res:'型態共振',
+  chip:'籌碼分',tag:'標記',dedup:'去重·型態'};
+function render(){
+  const rows = D.rows.filter(r=>r.dim===DIMMAP[CUR]);
+  const arr=[...rows].sort((a,b)=>{
+    const va=a[SORT], vb=b[SORT];
+    if(typeof va==='string'||typeof vb==='string'){
+      const s=String(va).localeCompare(String(vb));
+      return DESC? -s : s;
+    }
+    if(va===null&&vb===null) return 0;
+    if(va===null) return 1;
+    if(vb===null) return -1;
+    return DESC? (vb-va):(va-vb);
+  });
+  let h='';
+  arr.forEach(r=>{
+    const x5=(r.a5!==null&&B.a5!==null)? r.a5-B.a5:null;
+    const x20=(r.a20!==null&&B.a20!==null)? r.a20-B.a20:null;
+    const net=(r.a5!==null)? r.a5-D.cost:null;
+    h+='<tr>'
+      +'<td class="lb">'+esc(r.label)+tagOf(r.label)+'</td>'
+      +'<td class="n">'+r.n.toLocaleString()+(r.n<D.minN?'<span class="warn"> ⚠</span>':(r.n<100?'<span class="dim">*</span>':''))+'</td>'
+      +'<td class="n '+cls(r.w1,B.w1)+'">'+f(r.w1,1,'%')+'</td>'
+      +'<td class="n '+cls(r.a1,0)+'">'+fsign(r.a1)+'</td>'
+      +'<td class="n '+cls(r.w3,B.w3)+'">'+f(r.w3,1,'%')+'</td>'
+      +'<td class="n '+cls(r.a3,0)+'">'+fsign(r.a3)+'</td>'
+      +'<td class="n '+cls(r.w5,B.w5)+'"><b>'+f(r.w5,1,'%')+'</b></td>'
+      +'<td class="n '+cls(r.a5,0)+'"><b>'+fsign(r.a5)+'</b></td>'
+      +'<td class="n neu">'+fsign(r.m5)+'</td>'
+      +'<td class="n '+cls(r.w10,B.w10)+'">'+f(r.w10,1,'%')+'</td>'
+      +'<td class="n '+cls(r.a10,0)+'">'+fsign(r.a10)+'</td>'
+      +'<td class="n '+cls(r.w20,B.w20)+'">'+f(r.w20,1,'%')+'</td>'
+      +'<td class="n '+cls(r.a20,0)+'">'+fsign(r.a20)+'</td>'
+      +'<td class="n bad">'+f(r.mdd5,2,'%')+'</td>'
+      +'<td class="n '+cls(x5,0)+'">'+fsign(x5)+'</td>'
+      +'<td class="n '+cls(x20,0)+'">'+fsign(x20)+'</td>'
+      +'<td class="n '+cls(net,0)+'">'+fsign(net)+'</td>'
+      +'<td>'+grade(r)+'</td>'
+      +'</tr>';
+  });
+  document.getElementById('tbody').innerHTML=h||'<tr><td colspan="18" class="dim">無資料</td></tr>';
+  const nm={pt:'型態排行',st:'型態×狀態',sc:'綜合分層',dev:'距年線',res:'型態共振',chip:'籌碼分',tag:'研報／AI',dedup:'去重版（每檔每日取最強型態）'};
+  document.getElementById('tblTitle').textContent=nm[CUR];
+  document.getElementById('tblNote').textContent='共 '+arr.length+' 列｜點欄位標題可排序';
+  document.querySelectorAll('#tb th').forEach(th=>th.classList.toggle('sorted',th.dataset.s===SORT));
+}
+document.querySelectorAll('.fl button').forEach(b=>{
+  b.onclick=()=>{document.querySelectorAll('.fl button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); CUR=b.dataset.k; render();};
+});
+document.querySelectorAll('#tb th[data-s]').forEach(th=>{
+  th.onclick=()=>{const k=th.dataset.s; if(SORT===k){DESC=!DESC;} else {SORT=k;DESC=true;} render();};
+});
+
+// 逐月
+(function(){
+  const box=document.getElementById('monBox');
+  let h='';
+  for(const p in D.mon){
+    const arr=D.mon[p];
+    if(!arr.length) continue;
+    let bars='';
+    const maxW=Math.max(...arr.map(x=>x[1]),1), minW=Math.min(...arr.map(x=>x[1]));
+    arr.forEach(([ym,w,n])=>{
+      const pct=Math.max(4,Math.min(100,(w/100)*100));
+      const col=w>=B.w5? '#22c55e':'#ef4444';
+      bars+='<div style="display:flex;align-items:center;gap:8px;margin:3px 0;font-size:.75rem">'
+        +'<span class="mono dim" style="width:56px">'+ym+'</span>'
+        +'<div style="flex:1;background:#0b1524;border-radius:3px;height:14px;position:relative">'
+        +'<i style="position:absolute;left:0;top:0;bottom:0;width:'+pct+'%;background:'+col+';opacity:.75;border-radius:3px"></i></div>'
+        +'<span class="mono" style="width:46px;text-align:right;color:'+col+'">'+w+'%</span>'
+        +'<span class="dim" style="width:40px;text-align:right">n='+n+'</span></div>';
+    });
+    h+='<div style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px">'
+      +'<div style="font-size:.86rem;font-weight:700;color:#e2e8f0;margin-bottom:8px">'+p+tagOf(p)+'</div>'+bars+'</div>';
+  }
+  box.innerHTML=h;
+})();
+render();
+</script>
+</body></html>

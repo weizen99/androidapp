@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-TW"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zen AI 戰情四室 - 20261204</title>
+<style>
+:root{--bg:#080d18;--card:#111c2e;--line:#243247;--txt:#cbd5e1;--dim:#7f8ea3;
+--g:#4ade80;--y:#fbbf24;--r:#f87171;--b:#38bdf8}
+*{box-sizing:border-box}
+body{background:radial-gradient(circle at 20% 0%,#132033 0%,#080d18 55%);color:var(--txt);
+font-family:'Segoe UI','Microsoft JhengHei',sans-serif;margin:0;padding:20px;min-height:100vh}
+.wrap{max-width:1680px;margin:0 auto}
+.hd{background:linear-gradient(135deg,#16263d,#0a1220);border-radius:16px;padding:22px 26px;
+border:1px solid var(--line);margin-bottom:16px;box-shadow:0 12px 40px rgba(0,0,0,.6);position:relative;overflow:hidden}
+.hd::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+background:linear-gradient(90deg,#38bdf8,#c084fc,#fbbf24,#4ade80)}
+.hd h1{font-size:1.6rem;font-weight:800;margin:0 0 6px;
+background:linear-gradient(90deg,#7dd3fc,#c4b5fd,#fcd34d);-webkit-background-clip:text;
+-webkit-text-fill-color:transparent}
+.hd .sub{color:var(--dim);font-size:.88rem}
+.hd .sub b{color:#fcd34d}
+.hd .meta{display:flex;gap:22px;margin-top:12px;flex-wrap:wrap;font-size:.8rem;color:var(--dim)}
+.hd .meta i{color:#7dd3fc;font-style:normal;font-weight:700}
+.al{display:flex;gap:10px;align-items:center;padding:11px 16px;border-radius:10px;margin-bottom:8px;
+font-size:.85rem;border:1px solid}
+.al.g{background:rgba(74,222,128,.07);border-color:rgba(74,222,128,.3);color:#86efac}
+.al.y{background:rgba(251,191,36,.07);border-color:rgba(251,191,36,.32);color:#fcd34d}
+.al.r{background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.35);color:#fca5a5}
+.sec{margin-top:22px}
+.sec-h{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:1.02rem;font-weight:700;color:#e2e8f0}
+.sec-h .bar{width:4px;height:18px;border-radius:2px;background:linear-gradient(180deg,#38bdf8,#c084fc)}
+.sec-h .cnt{margin-left:auto;font-size:.76rem;color:var(--dim);font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.card{background:linear-gradient(160deg,#12203a,#0d1727);border:1px solid var(--line);border-radius:14px;
+padding:16px 18px;position:relative;transition:.22s;display:flex;flex-direction:column}
+.card::before{content:'';position:absolute;inset:0 auto 0 0;width:3px;border-radius:14px 0 0 14px;
+background:var(--ac);opacity:.85}
+.card:hover{transform:translateY(-3px);border-color:var(--ac);box-shadow:0 10px 30px rgba(0,0,0,.55)}
+.c-hd{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.ic{font-size:1.5rem;line-height:1}
+.tt{flex:1;min-width:0}
+.nm{font-size:1.02rem;font-weight:700;color:#fff}
+.gp{font-size:.72rem;color:var(--dim);margin-top:2px}
+.dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;margin-top:6px;box-shadow:0 0 8px currentColor}
+.c-ds{font-size:.79rem;color:var(--dim);line-height:1.6;margin-bottom:12px;min-height:2.6em}
+.stg{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;margin-bottom:12px}
+.st{background:rgba(8,13,24,.6);border:1px solid #1c2b40;border-radius:9px;padding:8px 6px;text-align:center}
+.st b{display:block;font-size:1.16rem;font-family:Consolas,monospace;line-height:1.2}
+.st span{font-size:.68rem;color:var(--dim);display:block;margin-top:2px}
+.c-n{color:#e2e8f0} .c-g{color:var(--g)} .c-y{color:var(--y)}
+.c-r{color:var(--r)} .c-b{color:var(--b)}
+.mb{display:flex;gap:16px;align-items:center;margin-bottom:12px;background:rgba(8,13,24,.55);
+border:1px solid #1c2b40;border-radius:10px;padding:12px 14px}
+.mb-big{text-align:center;min-width:96px}
+.mb-big .v{font-size:1.9rem;font-weight:800;font-family:Consolas,monospace;line-height:1}
+.mb-big .lbl{font-size:.7rem;color:var(--dim);display:block;margin-top:4px}
+.mb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 14px;flex:1}
+.mb-grid div{text-align:center}
+.mb-grid b{display:block;font-size:.95rem;font-family:Consolas,monospace}
+.mb-grid span{font-size:.66rem;color:var(--dim)}
+.di{background:rgba(8,13,24,.55);border:1px solid #1c2b40;border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.di-row{display:flex;justify-content:space-between;font-size:.78rem;padding:3px 0;color:var(--dim)}
+.di-row b{color:#e2e8f0;font-family:Consolas,monospace}
+.di-note{font-size:.76rem;margin-top:7px;padding-top:7px;border-top:1px dashed #243247}
+.c-ft{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:10px;
+border-top:1px solid #1c2b40}
+.upd{font-size:.71rem;color:#5b6b80}
+.open{font-size:.79rem;font-weight:700;color:var(--ac);text-decoration:none;padding:5px 12px;
+border:1px solid var(--ac);border-radius:7px;transition:.18s}
+.open:hover{background:var(--ac);color:#08111f}
+.open.dis{border-color:#334155;color:#64748b;cursor:default}
+.add{margin-top:26px;background:linear-gradient(150deg,#12203a,#0b1420);border:1px dashed #2f4460;
+border-radius:14px;padding:18px 22px}
+.add h3{margin:0 0 10px;font-size:1rem;color:#7dd3fc}
+.add ol{margin:0;padding-left:20px;font-size:.83rem;color:var(--dim);line-height:2}
+.add code{background:#0a1320;padding:2px 7px;border-radius:4px;color:#a5f3fc;font-size:.79rem}
+.add pre{background:#0a1320;border:1px solid #1c2b40;border-radius:8px;padding:12px 14px;
+font-size:.76rem;color:#a5f3fc;overflow:auto;margin:10px 0 0;line-height:1.65}
+</style></head><body><div class="wrap">
+
+<div class="hd">
+  <h1>🏛 Zen AI 戰情四室</h1>
+  <div class="sub">Radar Command Center ｜ 監控總控台 ｜ 基準日 <b>20261204</b></div>
+  <div class="meta">
+    <span>模組 <i>8</i> 個</span>
+    <span>摘要模組 <i>2</i></span>
+    <span>即時計算 <i>2</i></span>
+    <span>告警 <i style="color:#f87171">1</i> 項</span>
+    <span>產生時間 <i>2026-12-07 17:19</i></span>
+    <span>版本 <i>v1.0</i></span>
+  </div>
+</div>
+
+<div class="al r"><span>⛔</span>市場寬度 0.45 — 空方掌控，順勢策略建議空手</div>
+<div class="sec"><div class="sec-h"><span class="bar"></span>總覽<span class="cnt">2 個模組</span></div><div class="grid">
+    <div class="card" style="--ac:#fb923c">
+      <div class="c-hd">
+        <span class="ic">🌡</span>
+        <div class="tt"><div class="nm">市場寬度溫度計</div>
+          <div class="gp">總覽</div></div>
+        <span class="dot" style="background:#4ade80" title="最新"></span>
+      </div>
+      <div class="c-ds">漲跌家數、漲跌比、量能比、平均漲幅 → 判斷今天該順勢進場還是空手觀望</div>
+      
+        <div class="mb">
+          <div class="mb-big"><span class="v c-r">0.45</span>
+            <span class="lbl">漲跌比 · 空方掌控</span></div>
+          <div class="mb-grid">
+            <div><b class="c-g">560</b><span>上漲</span></div>
+            <div><b class="c-r">1247</b><span>下跌</span></div>
+            <div><b class="c-g">124</b><span>漲逾3%</span></div>
+            <div><b class="c-r">409</b><span>跌逾3%</span></div>
+            <div><b class="c-r">-0.86%</b><span>平均漲幅</span></div>
+            <div><b class="c-y">0.89x</b><span>量能比</span></div>
+          </div>
+        </div>
+      <div class="c-ft">
+        <span class="upd">即時計算</span>
+        <span class="open dis">內建</span>
+      </div>
+    </div>
+    <div class="card" style="--ac:#4ade80">
+      <div class="c-hd">
+        <span class="ic">🧩</span>
+        <div class="tt"><div class="nm">資料完整性</div>
+          <div class="gp">總覽</div></div>
+        <span class="dot" style="background:#4ade80" title="最新"></span>
+      </div>
+      <div class="c-ds">notioninfo / basicinfo / MasterStockAnalysis / 3Exits 四表筆數對齊檢查</div>
+      
+        <div class="di">
+          <div class="di-row"><span>notioninfo</span><b>1,995</b></div>
+          <div class="di-row"><span>basicinfo</span><b>1,958</b></div>
+          <div class="di-row"><span>MasterStockAnalysis</span><b>1,941</b></div>
+          <div class="di-row"><span>3Exits 離場基因</span><b>1,988</b></div>
+          <div class="di-row"><span>SQL 範本</span><b>227</b></div>
+          <div class="di-note c-g">
+            ✓ 筆數對齊（差距 -37 檔）</div>
+        </div>
+      <div class="c-ft">
+        <span class="upd">即時計算</span>
+        <span class="open dis">內建</span>
+      </div>
+    </div></div></div><div class="sec"><div class="sec-h"><span class="bar"></span>核心雷達<span class="cnt">2 個模組</span></div><div class="grid">
+    <div class="card" style="--ac:#fbbf24">
+      <div class="c-hd">
+        <span class="ic">🎯</span>
+        <div class="tt"><div class="nm">研報股雷達</div>
+          <div class="gp">核心雷達</div></div>
+        <span class="dot" style="background:#4ade80" title="最新"></span>
+      </div>
+      <div class="c-ds">野村研報 / Expert 研報級核心持股，潛力分 × 時機燈號雙軸監控</div>
+      <div class="stg"><div class="st"><b class="c-n">74</b><span>研報股</span></div><div class="st"><b class="c-g">0</b><span>🟢 可進場</span></div><div class="st"><b class="c-y">4</b><span>🟡 翻上中</span></div><div class="st"><b class="c-r">9</b><span>重挫區</span></div><div class="st"><b class="c-b">11</b><span>基因強</span></div></div>
+      <div class="c-ft">
+        <span class="upd">更新 2026-12-07 17:18</span>
+        <a class="open" href="research_radar.html" target="_blank">開啟 →</a>
+      </div>
+    </div>
+    <div class="card" style="--ac:#38bdf8">
+      <div class="c-hd">
+        <span class="ic">🔍</span>
+        <div class="tt"><div class="nm">底部反轉型態監控</div>
+          <div class="gp">核心雷達</div></div>
+        <span class="dot" style="background:#4ade80" title="最新"></span>
+      </div>
+      <div class="c-ds">W底突破／底底高／下降線突破／低點抬高 + 量價籌碼三重確認</div>
+      <div class="stg"><div class="st"><b class="c-n">387</b><span>型態命中</span></div><div class="st"><b class="c-g">144</b><span>總分≥60</span></div><div class="st"><b class="c-b">17</b><span>Ｗ底突破</span></div><div class="st"><b class="c-g">25</b><span>底底高</span></div><div class="st"><b class="c-y">296</b><span>下降線突破</span></div><div class="st"><b class="c-b">88</b><span>AI 相關</span></div></div>
+      <div class="c-ft">
+        <span class="upd">更新 2026-12-07 17:18</span>
+        <a class="open" href="reversal_pattern_monitor.html" target="_blank">開啟 →</a>
+      </div>
+    </div></div></div><div class="sec"><div class="sec-h"><span class="bar"></span>選股雷達<span class="cnt">2 個模組</span></div><div class="grid">
+    <div class="card" style="--ac:#22d3ee">
+      <div class="c-hd">
+        <span class="ic">📡</span>
+        <div class="tt"><div class="nm">量化共振雙榜</div>
+          <div class="gp">選股雷達</div></div>
+        <span class="dot" style="background:#64748b" title="無摘要"></span>
+      </div>
+      <div class="c-ds">全宇宙動能共振榜 × 絕美反轉珍珠榜，351 支策略即時投票</div>
+      
+      <div class="c-ft">
+        <span class="upd">—</span>
+        <a class="open" href="quant_resonance_board.html" target="_blank">開啟 →</a>
+      </div>
+    </div>
+    <div class="card" style="--ac:#fbbf24">
+      <div class="c-hd">
+        <span class="ic">🏆</span>
+        <div class="tt"><div class="nm">30大核武回測風雲榜</div>
+          <div class="gp">選股雷達</div></div>
+        <span class="dot" style="background:#64748b" title="無摘要"></span>
+      </div>
+      <div class="c-ds">20／40／60 日多週期勝率、期望報酬、最大回撤、夏普排行</div>
+      
+      <div class="c-ft">
+        <span class="upd">—</span>
+        <a class="open" href="quant_backtest_report.html" target="_blank">開啟 →</a>
+      </div>
+    </div></div></div><div class="sec"><div class="sec-h"><span class="bar"></span>系統監控<span class="cnt">1 個模組</span></div><div class="grid">
+    <div class="card" style="--ac:#4ade80">
+      <div class="c-hd">
+        <span class="ic">💓</span>
+        <div class="tt"><div class="nm">作戰鏈心跳儀表板</div>
+          <div class="gp">系統監控</div></div>
+        <span class="dot" style="background:#64748b" title="無摘要"></span>
+      </div>
+      <div class="c-ds">排程執行狀態、資料更新時間、異常告警</div>
+      
+      <div class="c-ft">
+        <span class="upd">—</span>
+        <a class="open" href="https://zen2965.duckdns.org:8888//androidapp/pipeline_health.html" target="_blank">開啟 →</a>
+      </div>
+    </div></div></div><div class="sec"><div class="sec-h"><span class="bar"></span>工具<span class="cnt">1 個模組</span></div><div class="grid">
+    <div class="card" style="--ac:#c084fc">
+      <div class="c-hd">
+        <span class="ic">🗄</span>
+        <div class="tt"><div class="nm">SQL 範本庫</div>
+          <div class="gp">工具</div></div>
+        <span class="dot" style="background:#64748b" title="無摘要"></span>
+      </div>
+      <div class="c-ds">351 支策略範本，戰略／戰術編號排序，即時查詢與 Excel 匯出</div>
+      
+      <div class="c-ft">
+        <span class="upd">—</span>
+        <a class="open" href="excelsql2.html" target="_blank">開啟 →</a>
+      </div>
+    </div></div></div>
+
+<div class="add">
+  <h3>➕ 如何新增一個模組（不用改主程式）</h3>
+  <ol>
+    <li>讓你的雷達腳本在輸出 HTML 後，多寫一個 <code>&lt;名稱&gt;.summary.json</code> 到 <code>C:\inetpub\wwwroot ndroidapp\</code></li>
+    <li>在 <code>C:	est_c\warroom4_registry.json</code> 的 <code>modules</code> 陣列加一筆（group 決定它出現在哪一區）</li>
+    <li>重跑 <code>python warroom4.py</code> → 新模組自動出現在對應分組，不用動任何 HTML</li>
+  </ol>
+  <pre>{"id":"my_radar","group":"核心雷達","icon":"🚀","name":"我的新雷達",
+ "desc":"一句話說明這個雷達在看什麼","url":"my_radar.html",
+ "summary":"my_radar.summary.json","accent":"blue"}
+
+// my_radar.summary.json 格式
+{"updated":"2026-12-07 17:03","date":20261204,
+ "stats":[{"k":"命中","v":123,"u":"檔","c":"g"},
+          {"k":"警示","v":4,"u":"檔","c":"r"}]}
+// c 可選 n(白) g(綠) y(黃) r(紅) b(藍)</pre>
+</div>
+
+</div></body></html>

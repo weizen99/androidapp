@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zen AI 研報股雷達 - 20261204</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+:root{--bg:#0b1120;--card:#1e293b;--line:#334155;--txt:#cbd5e1;--dim:#94a3b8;
+--green:#22c55e;--yellow:#eab308;--orange:#f97316;--grey:#64748b;--red:#ef4444;--blue:#38bdf8;}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI','Microsoft JhengHei',sans-serif;margin:0;padding:16px}
+.wrap{max-width:1920px;margin:0 auto}
+.header{background:linear-gradient(135deg,#1e293b,#0f172a);border-radius:14px;padding:18px 22px;
+border:1px solid var(--line);margin-bottom:14px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.header h1{font-size:1.35rem;font-weight:700;color:var(--blue);margin:0 0 6px}
+.header .sub{color:var(--dim);font-size:.86rem}
+.header .sub b{color:#fbbf24}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat .k{font-size:.74rem;color:var(--dim);letter-spacing:.5px}
+.stat .v{font-size:1.5rem;font-weight:700;line-height:1.2;margin-top:2px}
+.stat .n{font-size:.72rem;color:var(--dim);margin-top:2px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.filters button{background:#0f172a;border:1px solid var(--line);color:var(--dim);border-radius:20px;
+padding:6px 16px;font-size:.83rem;cursor:pointer;transition:.2s}
+.filters button:hover{border-color:var(--blue);color:#fff}
+.filters button.on{background:#0284c7;border-color:var(--blue);color:#fff;box-shadow:0 0 12px rgba(2,132,199,.45)}
+.filters input{background:#0f172a;border:1px solid var(--line);color:var(--txt);border-radius:20px;
+padding:6px 16px;font-size:.83rem;outline:none;min-width:180px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:.82rem}
+thead th{background:#0f172a;color:var(--dim);font-weight:600;font-size:.72rem;text-transform:uppercase;
+letter-spacing:.4px;padding:10px 8px;text-align:center;border-bottom:2px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:2}
+tbody td{padding:9px 8px;border-bottom:1px solid #263449;vertical-align:middle;text-align:center}
+tbody tr:hover{background:#243447}
+tbody tr:nth-child(even){background:rgba(15,23,42,.45)}
+.c-rank{color:var(--dim);font-size:.76rem;width:38px}
+.c-code{font-family:Consolas,monospace;font-weight:700;color:#e2e8f0;width:62px}
+.c-name{font-weight:600;color:#fff;text-align:left!important;min-width:88px}
+.c-ind{color:var(--dim);font-size:.74rem;text-align:left!important}
+.c-num{font-family:Consolas,monospace;white-space:nowrap}
+.c-kd{font-family:Consolas,monospace;white-space:nowrap}
+.sep{color:#475569;margin:0 1px}
+.c-cpt{text-align:left!important;color:#7f8ea3;font-size:.73rem;max-width:280px}
+.c-exit{font-size:.72rem;color:#94a3b8;white-space:nowrap}
+.lamp{display:inline-block;padding:3px 9px;border-radius:20px;font-size:.74rem;font-weight:600;white-space:nowrap}
+.lamp-green{background:rgba(34,197,94,.16);color:#4ade80;border:1px solid rgba(34,197,94,.5)}
+.lamp-yellow{background:rgba(234,179,8,.16);color:#facc15;border:1px solid rgba(234,179,8,.5)}
+.lamp-orange{background:rgba(249,115,22,.14);color:#fb923c;border:1px solid rgba(249,115,22,.45)}
+.lamp-grey{background:rgba(100,116,139,.16);color:#94a3b8;border:1px solid rgba(100,116,139,.45)}
+.c-score{width:80px;font-family:Consolas,monospace}
+.sc-bar{height:3px;background:#1e2d42;border-radius:2px;margin-top:4px;overflow:hidden}
+.sc-bar i{display:block;height:100%;background:linear-gradient(90deg,#0ea5e9,#22c55e);border-radius:2px}
+.pos-above{color:#f472b6;font-size:.74rem}
+.pos-mild{color:#facc15;font-size:.74rem}
+.pos-deep{color:#fb923c;font-size:.74rem;font-weight:600}
+.pos-crash{color:#ef4444;font-size:.74rem;font-weight:700}
+.c-wk{width:110px}
+.wk-cell{display:flex;align-items:center;gap:5px;justify-content:center;font-family:Consolas,monospace}
+.wk-bar{width:44px;height:5px;background:#1e2d42;border-radius:3px;overflow:hidden;flex:0 0 auto}
+.wk-bar i{display:block;height:100%;border-radius:3px}
+.b-green{background:var(--green)} .b-yellow{background:var(--yellow)}
+.b-orange{background:var(--orange)} .b-grey{background:var(--grey)}
+.wk-cell small{color:#64748b;font-size:.68rem;min-width:24px}
+.c-gene{font-family:Consolas,monospace;font-size:.78rem;white-space:nowrap}
+.v-good{color:#4ade80} .v-bad{color:#f87171}
+.ai-b{display:inline-block;padding:2px 7px;border-radius:4px;font-size:.7rem;font-weight:600}
+.ai2{background:rgba(239,68,68,.16);color:#f87171;border:1px solid rgba(239,68,68,.4)}
+.ai1{background:rgba(56,189,248,.14);color:#38bdf8;border:1px solid rgba(56,189,248,.4)}
+.ai0{color:#475569}
+.legend{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-top:14px;font-size:.8rem;color:var(--dim);line-height:1.85}
+.legend b{color:#e2e8f0}
+.legend code{background:#0f172a;padding:1px 6px;border-radius:4px;color:#7dd3fc;font-size:.78rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="header">
+  <h1>🎯 Zen AI 研報股雷達</h1>
+  <div class="sub">基準日：<b>20261204</b> ｜ 對象：<b>word1 含 野村研報 / Expert / Nomura</b> 的研報級核心持股 ｜ 產出：2026-12-07 17:18</div>
+  <div class="sub" style="margin-top:4px">兩軸判讀：<b>潛力分</b>（跌多深 × 基因多強）= 以後的空間；<b>時機燈號</b>（週K 位置）= 現在能不能扣扳機</div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="k">研報股總數</div><div class="v" style="color:#e2e8f0">74</div><div class="n">檔</div></div>
+  <div class="stat"><div class="k">🟢 可進場</div><div class="v" style="color:#4ade80">0</div><div class="n">週K≥75 且 日K≥75</div></div>
+  <div class="stat"><div class="k">🟡 週線翻上中</div><div class="v" style="color:#facc15">4</div><div class="n">週K 50~75</div></div>
+  <div class="stat"><div class="k">🟠 回升初期</div><div class="v" style="color:#fb923c">24</div><div class="n">週K 25~50</div></div>
+  <div class="stat"><div class="k">⚪ 底部盤整</div><div class="v" style="color:#94a3b8">46</div><div class="n">週K &lt; 25</div></div>
+  <div class="stat"><div class="k">重挫區</div><div class="v" style="color:#ef4444">9</div><div class="n">距年線 ≤ -30%</div></div>
+  <div class="stat"><div class="k">基因強</div><div class="v" style="color:#38bdf8">11</div><div class="n">20MA 期望 ≥ +10%</div></div>
+  <div class="stat"><div class="k">AI 相關</div><div class="v" style="color:#c084fc">54</div><div class="n">概念含 AI 字眼</div></div>
+</div>
+
+<div class="filters">
+  <button class="on" data-f="all">全部 74</button>
+  <button data-f="green">🟢 可進場 0</button>
+  <button data-f="yellow">🟡 翻上中 4</button>
+  <button data-f="crash">💥 重挫區 9</button>
+  <button data-f="gene">🧬 基因強 11</button>
+  <button data-f="both">⭐ 重挫 × 基因強</button>
+  <button data-f="ai">🤖 AI 相關 54</button>
+  <input id="q" placeholder="搜尋代號 / 名稱 / 概念">
+</div>
+
+<div style="overflow:auto;max-height:calc(100vh - 420px)">
+<table id="tb">
+<thead><tr>
+<th>#</th><th>代號</th><th>名稱</th><th>產業</th><th>時機</th><th>潛力分</th><th>位置</th>
+<th>現價</th><th>距年線</th><th>距季線</th><th>距240高</th><th>日K/D</th><th>週K 距75</th><th>月K</th>
+<th>量倍</th><th>資使</th><th>基因 5/10/20MA</th><th>最佳出場</th><th>AI</th><th>概念</th>
+</tr></thead>
+<tbody>
+<tr data-lamp="⚪" data-crash="0" data-gene="1" data-ai="1" data-pos="pos-deep">
+<td class="c-rank">1</td>
+<td class="c-code">2308</td>
+<td class="c-name">台達電</td>
+<td class="c-ind">電子中游-電源供應器</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>70.3</b><div class="sc-bar"><i style="width:70.3%"></i></div></td>
+<td class="c-pos"><span class="pos-deep">深度回檔</span></td>
+<td class="c-num">1200.00</td>
+<td class="c-num v-bad">-25.4%</td>
+<td class="c-num v-bad">-20.0%</td>
+<td class="c-num v-bad">-52.4%</td>
+<td class="c-kd">78<span class="sep">/</span>74</td>
+<td class="c-wk"><div class="wk-cell"><span>19</span><div class="wk-bar"><i class="b-grey" style="width:18.67%"></i></div><small>+56</small></div></td>
+<td class="c-num">31</td>
+<td class="c-num">1.25</td>
+<td class="c-num">1.4%</td>
+<td class="c-gene"><span class="v-good">+3.2</span> / <span class="v-good">+5.8</span> / <span class="v-good"><b>+24.6</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai2">AI×3</span></td>
+<td class="c-cpt">電源供應器寡佔龍頭 | BBU備用電池 | CPU插槽Socket | 水冷板C</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="1" data-ai="1" data-pos="pos-mild">
+<td class="c-rank">2</td>
+<td class="c-code">3081</td>
+<td class="c-name">聯亞</td>
+<td class="c-ind">電子上游-半導體元件</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>63.0</b><div class="sc-bar"><i style="width:63.0%"></i></div></td>
+<td class="c-pos"><span class="pos-mild">輕度回檔</span></td>
+<td class="c-num">1670.00</td>
+<td class="c-num v-bad">-15.6%</td>
+<td class="c-num v-bad">-28.8%</td>
+<td class="c-num v-bad">-52.7%</td>
+<td class="c-kd">67<span class="sep">/</span>59</td>
+<td class="c-wk"><div class="wk-cell"><span>15</span><div class="wk-bar"><i class="b-grey" style="width:14.69%"></i></div><small>+60</small></div></td>
+<td class="c-num">40</td>
+<td class="c-num">1.41</td>
+<td class="c-num">19.6%</td>
+<td class="c-gene"><span class="v-good">+1.2</span> / <span class="v-good">+3.2</span> / <span class="v-good"><b>+26.6</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai1">AI×1</span></td>
+<td class="c-cpt">矽光子:磊晶 | 磷化銦技術 | 5G/6G光通訊 | 雷射晶粒核心 | 化合物</td>
+</tr><tr data-lamp="⚪" data-crash="1" data-gene="1" data-ai="1" data-pos="pos-deep">
+<td class="c-rank">3</td>
+<td class="c-code">6515</td>
+<td class="c-name">穎崴</td>
+<td class="c-ind">電子上游-IC-封測</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>60.4</b><div class="sc-bar"><i style="width:60.4%"></i></div></td>
+<td class="c-pos"><span class="pos-deep">深度回檔</span></td>
+<td class="c-num">3905.00</td>
+<td class="c-num v-bad">-37.5%</td>
+<td class="c-num v-bad">-20.6%</td>
+<td class="c-num v-bad">-63.8%</td>
+<td class="c-kd">76<span class="sep">/</span>69</td>
+<td class="c-wk"><div class="wk-cell"><span>20</span><div class="wk-bar"><i class="b-grey" style="width:19.67%"></i></div><small>+55</small></div></td>
+<td class="c-num">24</td>
+<td class="c-num">1.66</td>
+<td class="c-num">9.3%</td>
+<td class="c-gene"><span class="v-good">+4.5</span> / <span class="v-good">+7.6</span> / <span class="v-good"><b>+14.6</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai1">AI×1</span></td>
+<td class="c-cpt">高階測試座Socket | 探針卡 | 輝達GPU | 超微AMD | 亞馬遜A</td>
+</tr><tr data-lamp="⚪" data-crash="1" data-gene="0" data-ai="1" data-pos="pos-crash">
+<td class="c-rank">4</td>
+<td class="c-code">8210</td>
+<td class="c-name">勤誠</td>
+<td class="c-ind">電子中游-機殼</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>52.1</b><div class="sc-bar"><i style="width:52.1%"></i></div></td>
+<td class="c-pos"><span class="pos-crash">重挫區</span></td>
+<td class="c-num">494.00</td>
+<td class="c-num v-bad">-50.0%</td>
+<td class="c-num v-bad">-31.5%</td>
+<td class="c-num v-bad">-68.2%</td>
+<td class="c-kd">72<span class="sep">/</span>64</td>
+<td class="c-wk"><div class="wk-cell"><span>14</span><div class="wk-bar"><i class="b-grey" style="width:13.63%"></i></div><small>+61</small></div></td>
+<td class="c-num">15</td>
+<td class="c-num">0.87</td>
+<td class="c-num">16.0%</td>
+<td class="c-gene"><span class="v-good">+3.0</span> / <span class="v-good">+6.2</span> / <span class="v-good"><b>+5.2</b></span></td>
+<td class="c-exit">⚡ 10MA勝出 (短打落袋更穩</td>
+<td class="c-ai"><span class="ai-b ai2">AI×4</span></td>
+<td class="c-cpt">AI伺服器機殼龍頭 | 谷歌TPU機殼 | 亞馬遜AWS | 微軟機殼 | 戴爾</td>
+</tr><tr data-lamp="⚪" data-crash="1" data-gene="0" data-ai="1" data-pos="pos-crash">
+<td class="c-rank">5</td>
+<td class="c-code">6669</td>
+<td class="c-name">緯穎</td>
+<td class="c-ind">電子中游-EMS</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>51.7</b><div class="sc-bar"><i style="width:51.7%"></i></div></td>
+<td class="c-pos"><span class="pos-crash">重挫區</span></td>
+<td class="c-num">1550.00</td>
+<td class="c-num v-bad">-61.0%</td>
+<td class="c-num v-bad">-18.2%</td>
+<td class="c-num v-bad">-80.1%</td>
+<td class="c-kd">61<span class="sep">/</span>63</td>
+<td class="c-wk"><div class="wk-cell"><span>21</span><div class="wk-bar"><i class="b-grey" style="width:21.49%"></i></div><small>+54</small></div></td>
+<td class="c-num">44</td>
+<td class="c-num">1.55</td>
+<td class="c-num">3.0%</td>
+<td class="c-gene"><span class="v-good">+1.5</span> / <span class="v-good">+0.6</span> / <span class="v-good"><b>+0.9</b></span></td>
+<td class="c-exit">🏃 5MA勝出 (極短打快進快出</td>
+<td class="c-ai"><span class="ai-b ai2">AI×4</span></td>
+<td class="c-cpt">AI伺服器組裝大廠 | 輝達GPU伺服器 | 超微AMD伺服器 | 亞馬遜AWS</td>
+</tr><tr data-lamp="⚪" data-crash="1" data-gene="0" data-ai="1" data-pos="pos-crash">
+<td class="c-rank">6</td>
+<td class="c-code">3363</td>
+<td class="c-name">上詮</td>
+<td class="c-ind">電子上游-被動元件</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>50.7</b><div class="sc-bar"><i style="width:50.7%"></i></div></td>
+<td class="c-pos"><span class="pos-crash">重挫區</span></td>
+<td class="c-num">303.00</td>
+<td class="c-num v-bad">-48.6%</td>
+<td class="c-num v-bad">-39.4%</td>
+<td class="c-num v-bad">-69.4%</td>
+<td class="c-kd">69<span class="sep">/</span>57</td>
+<td class="c-wk"><div class="wk-cell"><span>10</span><div class="wk-bar"><i class="b-grey" style="width:9.54%"></i></div><small>+66</small></div></td>
+<td class="c-num">19</td>
+<td class="c-num">1.33</td>
+<td class="c-num">21.2%</td>
+<td class="c-gene"><span class="v-good">+1.2</span> / <span class="v-good">+0.9</span> / <span class="v-good"><b>+5.1</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai2">AI×2</span></td>
+<td class="c-cpt">CPO共封裝光學 | 矽光子:封測 | 光路整合技術 | 台積電核心夥伴 | 光</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="1" data-ai="1" data-pos="pos-deep">
+<td class="c-rank">7</td>
+<td class="c-code">6274</td>
+<td class="c-name">台燿</td>
+<td class="c-ind">電子上游-PCB-材料設備</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>50.5</b><div class="sc-bar"><i style="width:50.5%"></i></div></td>
+<td class="c-pos"><span class="pos-deep">深度回檔</span></td>
+<td class="c-num">828.00</td>
+<td class="c-num v-bad">-22.9%</td>
+<td class="c-num v-bad">-33.1%</td>
+<td class="c-num v-bad">-56.4%</td>
+<td class="c-kd">75<span class="sep">/</span>67</td>
+<td class="c-wk"><div class="wk-cell"><span>15</span><div class="wk-bar"><i class="b-grey" style="width:15.19%"></i></div><small>+60</small></div></td>
+<td class="c-num">41</td>
+<td class="c-num">1.15</td>
+<td class="c-num">20.2%</td>
+<td class="c-gene"><span class="v-good">+4.2</span> / <span class="v-good">+5.1</span> / <span class="v-good"><b>+15.7</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai1">AI×1</span></td>
+<td class="c-cpt">高頻高速CCL | 銅箔基板 | 亞馬遜AWS | 微軟 | 輝達GPU | 高</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="1" data-ai="1" data-pos="pos-deep">
+<td class="c-rank">8</td>
+<td class="c-code">6640</td>
+<td class="c-name">均華</td>
+<td class="c-ind">電子上游-IC-半導體設備</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>42.2</b><div class="sc-bar"><i style="width:42.2%"></i></div></td>
+<td class="c-pos"><span class="pos-deep">深度回檔</span></td>
+<td class="c-num">783.00</td>
+<td class="c-num v-bad">-22.7%</td>
+<td class="c-num v-bad">-16.1%</td>
+<td class="c-num v-bad">-55.5%</td>
+<td class="c-kd">84<span class="sep">/</span>72</td>
+<td class="c-wk"><div class="wk-cell"><span>23</span><div class="wk-bar"><i class="b-grey" style="width:22.74%"></i></div><small>+52</small></div></td>
+<td class="c-num">25</td>
+<td class="c-num">1.13</td>
+<td class="c-num">6.5%</td>
+<td class="c-gene"><span class="v-good">+3.0</span> / <span class="v-good">+3.2</span> / <span class="v-good"><b>+11.7</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai1">AI×1</span></td>
+<td class="c-cpt">類EMIB設備 | 2.5D/3D晶粒貼合機 | CoWoS點膠設備 | Chi</td>
+</tr><tr data-lamp="⚪" data-crash="1" data-gene="0" data-ai="0" data-pos="pos-crash">
+<td class="c-rank">9</td>
+<td class="c-code">6854</td>
+<td class="c-name">錼創科技-KY創</td>
+<td class="c-ind">電子上游-LED照明及光元件</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>39.4</b><div class="sc-bar"><i style="width:39.4%"></i></div></td>
+<td class="c-pos"><span class="pos-crash">重挫區</span></td>
+<td class="c-num">61.30</td>
+<td class="c-num v-bad">-47.3%</td>
+<td class="c-num v-bad">-23.9%</td>
+<td class="c-num v-bad">-67.8%</td>
+<td class="c-kd">65<span class="sep">/</span>54</td>
+<td class="c-wk"><div class="wk-cell"><span>14</span><div class="wk-bar"><i class="b-grey" style="width:13.79%"></i></div><small>+61</small></div></td>
+<td class="c-num">9</td>
+<td class="c-num">0.72</td>
+<td class="c-num">7.6%</td>
+<td class="c-gene"><span class="v-bad">-0.9</span> / <span class="v-bad">-1.5</span> / <span class="v-bad"><b>-2.5</b></span></td>
+<td class="c-exit">🏃 5MA勝出 (極短打快進快出</td>
+<td class="c-ai"><span class="ai-b ai0">—</span></td>
+<td class="c-cpt">Micro LED | 次世代顯示技術 | 元宇宙 | 穿戴式AR | 半導體先</td>
+</tr><tr data-lamp="⚪" data-crash="1" data-gene="0" data-ai="1" data-pos="pos-crash">
+<td class="c-rank">10</td>
+<td class="c-code">3211</td>
+<td class="c-name">順達</td>
+<td class="c-ind">電子中游-二次電池</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>36.6</b><div class="sc-bar"><i style="width:36.6%"></i></div></td>
+<td class="c-pos"><span class="pos-crash">重挫區</span></td>
+<td class="c-num">201.00</td>
+<td class="c-num v-bad">-41.5%</td>
+<td class="c-num v-bad">-34.2%</td>
+<td class="c-num v-bad">-57.1%</td>
+<td class="c-kd">69<span class="sep">/</span>58</td>
+<td class="c-wk"><div class="wk-cell"><span>14</span><div class="wk-bar"><i class="b-grey" style="width:13.77%"></i></div><small>+61</small></div></td>
+<td class="c-num">25</td>
+<td class="c-num">1.13</td>
+<td class="c-num">14.7%</td>
+<td class="c-gene"><span class="v-good">+2.2</span> / <span class="v-good">+4.2</span> / <span class="v-good"><b>+1.1</b></span></td>
+<td class="c-exit">⚡ 10MA勝出 (短打落袋更穩</td>
+<td class="c-ai"><span class="ai-b ai1">AI×1</span></td>
+<td class="c-cpt">BBU電池備援模組 | 儲能系統 | 資料中心備援 | 電動工具電池 | 綠能產</td>
+</tr><tr data-lamp="🟠" data-crash="0" data-gene="1" data-ai="1" data-pos="pos-above">
+<td class="c-rank">11</td>
+<td class="c-code">4958</td>
+<td class="c-name">臻鼎-KY</td>
+<td class="c-ind">電子上游-PCB-製造</td>
+<td class="c-lamp"><span class="lamp lamp-orange">🟠 週線回升初期</span></td>
+<td class="c-score"><b>34.0</b><div class="sc-bar"><i style="width:34.0%"></i></div></td>
+<td class="c-pos"><span class="pos-above">年線之上</span></td>
+<td class="c-num">406.50</td>
+<td class="c-num v-good">+7.3%</td>
+<td class="c-num v-bad">-13.4%</td>
+<td class="c-num v-bad">-37.1%</td>
+<td class="c-kd">79<span class="sep">/</span>69</td>
+<td class="c-wk"><div class="wk-cell"><span>27</span><div class="wk-bar"><i class="b-orange" style="width:27.06%"></i></div><small>+48</small></div></td>
+<td class="c-num">56</td>
+<td class="c-num">0.67</td>
+<td class="c-num">10.0%</td>
+<td class="c-gene"><span class="v-good">+3.3</span> / <span class="v-good">+6.0</span> / <span class="v-good"><b>+17.0</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai2">AI×4</span></td>
+<td class="c-cpt">PCB高階龍頭 | IC載板 | 亞馬遜AWS | 輝達GPU | 軟板/硬板 </td>
+</tr><tr data-lamp="🟠" data-crash="0" data-gene="1" data-ai="1" data-pos="pos-above">
+<td class="c-rank">12</td>
+<td class="c-code">2383</td>
+<td class="c-name">台光電</td>
+<td class="c-ind">電子上游-PCB-材料設備</td>
+<td class="c-lamp"><span class="lamp lamp-orange">🟠 週線回升初期</span></td>
+<td class="c-score"><b>33.7</b><div class="sc-bar"><i style="width:33.7%"></i></div></td>
+<td class="c-pos"><span class="pos-above">年線之上</span></td>
+<td class="c-num">4470.00</td>
+<td class="c-num v-good">+12.2%</td>
+<td class="c-num v-bad">-4.4%</td>
+<td class="c-num v-bad">-29.6%</td>
+<td class="c-kd">84<span class="sep">/</span>76</td>
+<td class="c-wk"><div class="wk-cell"><span>29</span><div class="wk-bar"><i class="b-orange" style="width:29.11%"></i></div><small>+46</small></div></td>
+<td class="c-num">58</td>
+<td class="c-num">1.15</td>
+<td class="c-num">4.4%</td>
+<td class="c-gene"><span class="v-good">+3.7</span> / <span class="v-good">+4.1</span> / <span class="v-good"><b>+16.8</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai1">AI×1</span></td>
+<td class="c-cpt">銅箔基板CCL絕對霸主 | 谷歌TPU | 亞馬遜AWS | 微軟 | 特斯拉D</td>
+</tr><tr data-lamp="🟠" data-crash="0" data-gene="1" data-ai="1" data-pos="pos-above">
+<td class="c-rank">13</td>
+<td class="c-code">3017</td>
+<td class="c-name">奇鋐</td>
+<td class="c-ind">電子中游-散熱零組件</td>
+<td class="c-lamp"><span class="lamp lamp-orange">🟠 週線回升初期</span></td>
+<td class="c-score"><b>32.8</b><div class="sc-bar"><i style="width:32.8%"></i></div></td>
+<td class="c-pos"><span class="pos-above">年線之上</span></td>
+<td class="c-num">2855.00</td>
+<td class="c-num v-good">+18.0%</td>
+<td class="c-num v-bad">-7.5%</td>
+<td class="c-num v-bad">-22.5%</td>
+<td class="c-kd">80<span class="sep">/</span>77</td>
+<td class="c-wk"><div class="wk-cell"><span>39</span><div class="wk-bar"><i class="b-orange" style="width:39.23%"></i></div><small>+36</small></div></td>
+<td class="c-num">68</td>
+<td class="c-num">0.82</td>
+<td class="c-num">3.1%</td>
+<td class="c-gene"><span class="v-good">+2.4</span> / <span class="v-good">+4.9</span> / <span class="v-good"><b>+16.4</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai2">AI×4</span></td>
+<td class="c-cpt">散熱模組龍頭 | 3D均熱板VC | 水冷板ColdPlate | 散熱風扇 |</td>
+</tr><tr data-lamp="⚪" data-crash="1" data-gene="0" data-ai="1" data-pos="pos-deep">
+<td class="c-rank">14</td>
+<td class="c-code">6442</td>
+<td class="c-name">光聖</td>
+<td class="c-ind">電子中游-通訊設備</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>31.2</b><div class="sc-bar"><i style="width:31.2%"></i></div></td>
+<td class="c-pos"><span class="pos-deep">深度回檔</span></td>
+<td class="c-num">1115.00</td>
+<td class="c-num v-bad">-30.8%</td>
+<td class="c-num v-bad">-17.6%</td>
+<td class="c-num v-bad">-53.0%</td>
+<td class="c-kd">77<span class="sep">/</span>71</td>
+<td class="c-wk"><div class="wk-cell"><span>20</span><div class="wk-bar"><i class="b-grey" style="width:20.19%"></i></div><small>+55</small></div></td>
+<td class="c-num">25</td>
+<td class="c-num">1.29</td>
+<td class="c-num">16.8%</td>
+<td class="c-gene"><span class="v-good">+2.5</span> / <span class="v-good">+2.7</span> / <span class="v-good"><b>+2.8</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai2">AI×4</span></td>
+<td class="c-cpt">CPO共封裝光學 | 矽光子:設計 | 高速光收發器 | 800G交換器 | A</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="1" data-ai="1" data-pos="pos-mild">
+<td class="c-rank">15</td>
+<td class="c-code">6187</td>
+<td class="c-name">萬潤</td>
+<td class="c-ind">電子上游-IC-半導體設備</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>31.1</b><div class="sc-bar"><i style="width:31.1%"></i></div></td>
+<td class="c-pos"><span class="pos-mild">輕度回檔</span></td>
+<td class="c-num">810.00</td>
+<td class="c-num v-bad">-13.3%</td>
+<td class="c-num v-bad">-28.8%</td>
+<td class="c-num v-bad">-51.6%</td>
+<td class="c-kd">67<span class="sep">/</span>61</td>
+<td class="c-wk"><div class="wk-cell"><span>15</span><div class="wk-bar"><i class="b-grey" style="width:15.42%"></i></div><small>+60</small></div></td>
+<td class="c-num">44</td>
+<td class="c-num">0.99</td>
+<td class="c-num">7.6%</td>
+<td class="c-gene"><span class="v-good">+2.2</span> / <span class="v-good">+1.6</span> / <span class="v-good"><b>+10.0</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai2">AI×2</span></td>
+<td class="c-cpt">類EMIB點膠機龍頭 | CoWoS先進封裝設備 | 2.5D/3D自動化點膠 </td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="1" data-ai="1" data-pos="pos-mild">
+<td class="c-rank">16</td>
+<td class="c-code">8064</td>
+<td class="c-name">東捷</td>
+<td class="c-ind">電子中游-儀器設備工程</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>30.8</b><div class="sc-bar"><i style="width:30.8%"></i></div></td>
+<td class="c-pos"><span class="pos-mild">輕度回檔</span></td>
+<td class="c-num">83.30</td>
+<td class="c-num v-bad">-12.3%</td>
+<td class="c-num v-bad">-24.3%</td>
+<td class="c-num v-bad">-51.7%</td>
+<td class="c-kd">75<span class="sep">/</span>64</td>
+<td class="c-wk"><div class="wk-cell"><span>21</span><div class="wk-bar"><i class="b-grey" style="width:20.6%"></i></div><small>+54</small></div></td>
+<td class="c-num">37</td>
+<td class="c-num">1.51</td>
+<td class="c-num">14.6%</td>
+<td class="c-gene"><span class="v-good">+1.0</span> / <span class="v-good">+1.6</span> / <span class="v-good"><b>+10.3</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai1">AI×1</span></td>
+<td class="c-cpt">FOPLP雷射修補 | 先進封裝載板設備 | G2C+聯盟 | LCD修補設備 </td>
+</tr><tr data-lamp="🟠" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-mild">
+<td class="c-rank">17</td>
+<td class="c-code">2368</td>
+<td class="c-name">金像電</td>
+<td class="c-ind">電子上游-PCB-製造</td>
+<td class="c-lamp"><span class="lamp lamp-orange">🟠 週線回升初期</span></td>
+<td class="c-score"><b>29.8</b><div class="sc-bar"><i style="width:29.8%"></i></div></td>
+<td class="c-pos"><span class="pos-mild">輕度回檔</span></td>
+<td class="c-num">868.00</td>
+<td class="c-num v-bad">-13.8%</td>
+<td class="c-num v-bad">-16.4%</td>
+<td class="c-num v-bad">-41.9%</td>
+<td class="c-kd">57<span class="sep">/</span>67</td>
+<td class="c-wk"><div class="wk-cell"><span>32</span><div class="wk-bar"><i class="b-orange" style="width:31.85%"></i></div><small>+43</small></div></td>
+<td class="c-num">40</td>
+<td class="c-num">1.14</td>
+<td class="c-num">5.6%</td>
+<td class="c-gene"><span class="v-good">+3.3</span> / <span class="v-good">+7.1</span> / <span class="v-good"><b>+9.2</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai2">AI×4</span></td>
+<td class="c-cpt">AI伺服器PCB龍頭 | 一般伺服器PCB | 谷歌TPU | 亞馬遜AWS |</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-mild">
+<td class="c-rank">18</td>
+<td class="c-code">6770</td>
+<td class="c-name">力積電</td>
+<td class="c-ind">電子上游-IC-代工</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>29.2</b><div class="sc-bar"><i style="width:29.2%"></i></div></td>
+<td class="c-pos"><span class="pos-mild">輕度回檔</span></td>
+<td class="c-num">52.90</td>
+<td class="c-num v-bad">-15.5%</td>
+<td class="c-num v-bad">-17.2%</td>
+<td class="c-num v-bad">-40.4%</td>
+<td class="c-kd">65<span class="sep">/</span>64</td>
+<td class="c-wk"><div class="wk-cell"><span>21</span><div class="wk-bar"><i class="b-grey" style="width:21.11%"></i></div><small>+54</small></div></td>
+<td class="c-num">36</td>
+<td class="c-num">1.22</td>
+<td class="c-num">10.0%</td>
+<td class="c-gene"><span class="v-good">+3.2</span> / <span class="v-good">+5.7</span> / <span class="v-good"><b>+8.1</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai1">AI×1</span></td>
+<td class="c-cpt">類EMIB 3D堆疊代工 | 晶圓堆疊晶圓WoW | 2.5D異質整合 | 記憶</td>
+</tr><tr data-lamp="⚪" data-crash="1" data-gene="0" data-ai="1" data-pos="pos-deep">
+<td class="c-rank">19</td>
+<td class="c-code">6781</td>
+<td class="c-name">AES-KY</td>
+<td class="c-ind">電子中游-二次電池</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>29.0</b><div class="sc-bar"><i style="width:29.0%"></i></div></td>
+<td class="c-pos"><span class="pos-deep">深度回檔</span></td>
+<td class="c-num">697.00</td>
+<td class="c-num v-bad">-34.8%</td>
+<td class="c-num v-bad">-20.3%</td>
+<td class="c-num v-bad">-48.9%</td>
+<td class="c-kd">76<span class="sep">/</span>69</td>
+<td class="c-wk"><div class="wk-cell"><span>17</span><div class="wk-bar"><i class="b-grey" style="width:17.33%"></i></div><small>+58</small></div></td>
+<td class="c-num">21</td>
+<td class="c-num">0.91</td>
+<td class="c-num">10.0%</td>
+<td class="c-gene"><span class="v-good">+0.6</span> / <span class="v-bad">-1.2</span> / <span class="v-bad"><b>-1.4</b></span></td>
+<td class="c-exit">🏃 5MA勝出 (極短打快進快出</td>
+<td class="c-ai"><span class="ai-b ai1">AI×1</span></td>
+<td class="c-cpt">高階BBU模組 | 資料中心儲能 | 二輪電動車電池 | 輕量化電池技術 | 重</td>
+</tr><tr data-lamp="🟠" data-crash="0" data-gene="1" data-ai="1" data-pos="pos-above">
+<td class="c-rank">20</td>
+<td class="c-code">6223</td>
+<td class="c-name">旺矽</td>
+<td class="c-ind">電子上游-IC-封測</td>
+<td class="c-lamp"><span class="lamp lamp-orange">🟠 週線回升初期</span></td>
+<td class="c-score"><b>27.2</b><div class="sc-bar"><i style="width:27.2%"></i></div></td>
+<td class="c-pos"><span class="pos-above">年線之上</span></td>
+<td class="c-num">4955.00</td>
+<td class="c-num v-good">+7.8%</td>
+<td class="c-num v-good">+1.1%</td>
+<td class="c-num v-bad">-32.9%</td>
+<td class="c-kd">80<span class="sep">/</span>73</td>
+<td class="c-wk"><div class="wk-cell"><span>34</span><div class="wk-bar"><i class="b-orange" style="width:33.57%"></i></div><small>+41</small></div></td>
+<td class="c-num">46</td>
+<td class="c-num">1.11</td>
+<td class="c-num">3.3%</td>
+<td class="c-gene"><span class="v-good">+2.6</span> / <span class="v-good">+2.4</span> / <span class="v-good"><b>+13.6</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai1">AI×1</span></td>
+<td class="c-cpt">探針卡測試介面龍頭 | 垂直探針卡VPC | 谷歌TPU | 輝達GPU | 超</td>
+</tr><tr data-lamp="🟠" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-mild">
+<td class="c-rank">21</td>
+<td class="c-code">6510</td>
+<td class="c-name">精測</td>
+<td class="c-ind">電子上游-IC-封測</td>
+<td class="c-lamp"><span class="lamp lamp-orange">🟠 週線回升初期</span></td>
+<td class="c-score"><b>26.9</b><div class="sc-bar"><i style="width:26.9%"></i></div></td>
+<td class="c-pos"><span class="pos-mild">輕度回檔</span></td>
+<td class="c-num">2635.00</td>
+<td class="c-num v-bad">-14.9%</td>
+<td class="c-num v-bad">-12.4%</td>
+<td class="c-num v-bad">-37.3%</td>
+<td class="c-kd">56<span class="sep">/</span>52</td>
+<td class="c-wk"><div class="wk-cell"><span>28</span><div class="wk-bar"><i class="b-orange" style="width:28.37%"></i></div><small>+47</small></div></td>
+<td class="c-num">30</td>
+<td class="c-num">1.63</td>
+<td class="c-num">9.4%</td>
+<td class="c-gene"><span class="v-good">+1.4</span> / <span class="v-good">+6.2</span> / <span class="v-good"><b>+7.2</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai2">AI×3</span></td>
+<td class="c-cpt">探針卡 | 半導體檢測設備 | AI晶片測試 | 高速訊號測試 | CoWoS先</td>
+</tr><tr data-lamp="⚪" data-crash="1" data-gene="0" data-ai="0" data-pos="pos-deep">
+<td class="c-rank">22</td>
+<td class="c-code">8104</td>
+<td class="c-name">錸寶</td>
+<td class="c-ind">電子中游-LCD-TFT面板</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>26.2</b><div class="sc-bar"><i style="width:26.2%"></i></div></td>
+<td class="c-pos"><span class="pos-deep">深度回檔</span></td>
+<td class="c-num">22.75</td>
+<td class="c-num v-bad">-31.5%</td>
+<td class="c-num v-bad">-18.1%</td>
+<td class="c-num v-bad">-49.0%</td>
+<td class="c-kd">66<span class="sep">/</span>54</td>
+<td class="c-wk"><div class="wk-cell"><span>19</span><div class="wk-bar"><i class="b-grey" style="width:18.69%"></i></div><small>+56</small></div></td>
+<td class="c-num">13</td>
+<td class="c-num">1.22</td>
+<td class="c-num">12.8%</td>
+<td class="c-gene"><span class="v-bad">-0.4</span> / <span class="v-bad">-0.8</span> / <span class="v-bad"><b>-2.4</b></span></td>
+<td class="c-exit">🏃 5MA勝出 (極短打快進快出</td>
+<td class="c-ai"><span class="ai-b ai0">—</span></td>
+<td class="c-cpt">PMOLED | 穿戴裝置 | 醫療顯示器 | 抬頭顯示器 | 智慧家電面板</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-deep">
+<td class="c-rank">23</td>
+<td class="c-code">2449</td>
+<td class="c-name">京元電子</td>
+<td class="c-ind">電子上游-IC-封測</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>25.6</b><div class="sc-bar"><i style="width:25.6%"></i></div></td>
+<td class="c-pos"><span class="pos-deep">深度回檔</span></td>
+<td class="c-num">201.00</td>
+<td class="c-num v-bad">-26.4%</td>
+<td class="c-num v-bad">-19.3%</td>
+<td class="c-num v-bad">-43.2%</td>
+<td class="c-kd">79<span class="sep">/</span>71</td>
+<td class="c-wk"><div class="wk-cell"><span>22</span><div class="wk-bar"><i class="b-grey" style="width:22.14%"></i></div><small>+53</small></div></td>
+<td class="c-num">38</td>
+<td class="c-num">1.49</td>
+<td class="c-num">7.9%</td>
+<td class="c-gene"><span class="v-good">+0.7</span> / <span class="v-good">+0.6</span> / <span class="v-good"><b>+1.8</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai2">AI×2</span></td>
+<td class="c-cpt">AI晶片測試龍頭 | 輝達GPU測試 | 超微AMD測試 | 谷歌TPU | 微</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-deep">
+<td class="c-rank">24</td>
+<td class="c-code">2356</td>
+<td class="c-name">英業達</td>
+<td class="c-ind">電子下游-筆記型電腦</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>24.6</b><div class="sc-bar"><i style="width:24.6%"></i></div></td>
+<td class="c-pos"><span class="pos-deep">深度回檔</span></td>
+<td class="c-num">41.85</td>
+<td class="c-num v-bad">-22.3%</td>
+<td class="c-num v-bad">-23.4%</td>
+<td class="c-num v-bad">-51.0%</td>
+<td class="c-kd">71<span class="sep">/</span>63</td>
+<td class="c-wk"><div class="wk-cell"><span>14</span><div class="wk-bar"><i class="b-grey" style="width:14.13%"></i></div><small>+61</small></div></td>
+<td class="c-num">28</td>
+<td class="c-num">1.15</td>
+<td class="c-num">2.5%</td>
+<td class="c-gene"><span class="v-good">+0.9</span> / <span class="v-good">+2.1</span> / <span class="v-good"><b>+3.0</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai2">AI×2</span></td>
+<td class="c-cpt">AI伺服器ODM | 谷歌TPU伺服器 | 微軟供應鏈 | 戴爾伺服器 | 慧與</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-deep">
+<td class="c-rank">25</td>
+<td class="c-code">6531</td>
+<td class="c-name">愛普*</td>
+<td class="c-ind">電子上游-記憶體IC設計</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>24.0</b><div class="sc-bar"><i style="width:24.0%"></i></div></td>
+<td class="c-pos"><span class="pos-deep">深度回檔</span></td>
+<td class="c-num">553.00</td>
+<td class="c-num v-bad">-24.2%</td>
+<td class="c-num v-bad">-30.4%</td>
+<td class="c-num v-bad">-53.5%</td>
+<td class="c-kd">61<span class="sep">/</span>55</td>
+<td class="c-wk"><div class="wk-cell"><span>14</span><div class="wk-bar"><i class="b-grey" style="width:13.86%"></i></div><small>+61</small></div></td>
+<td class="c-num">33</td>
+<td class="c-num">1.21</td>
+<td class="c-num">22.2%</td>
+<td class="c-gene"><span class="v-good">+3.3</span> / <span class="v-good">+2.1</span> / <span class="v-good"><b>+1.9</b></span></td>
+<td class="c-exit">🏃 5MA勝出 (極短打快進快出</td>
+<td class="c-ai"><span class="ai-b ai2">AI×2</span></td>
+<td class="c-cpt">類EMIB 3D異質整合 | VHM高頻寬記憶體 | 矽中介層堆疊 | 3D堆疊</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-mild">
+<td class="c-rank">26</td>
+<td class="c-code">3036</td>
+<td class="c-name">文曄</td>
+<td class="c-ind">電子上游-IC-通路</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>23.9</b><div class="sc-bar"><i style="width:23.9%"></i></div></td>
+<td class="c-pos"><span class="pos-mild">輕度回檔</span></td>
+<td class="c-num">169.00</td>
+<td class="c-num v-bad">-16.6%</td>
+<td class="c-num v-bad">-13.4%</td>
+<td class="c-num v-bad">-43.9%</td>
+<td class="c-kd">66<span class="sep">/</span>60</td>
+<td class="c-wk"><div class="wk-cell"><span>25</span><div class="wk-bar"><i class="b-grey" style="width:24.66%"></i></div><small>+50</small></div></td>
+<td class="c-num">27</td>
+<td class="c-num">2.01</td>
+<td class="c-num">3.8%</td>
+<td class="c-gene"><span class="v-good">+2.3</span> / <span class="v-good">+1.5</span> / <span class="v-good"><b>+5.0</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai1">AI×1</span></td>
+<td class="c-cpt">IC通路龍頭 | 半導體供應鏈 | 大數據 | 工控產品線 | 雲端服務</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-deep">
+<td class="c-rank">27</td>
+<td class="c-code">8027</td>
+<td class="c-name">鈦昇</td>
+<td class="c-ind">傳產-電機</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>23.5</b><div class="sc-bar"><i style="width:23.5%"></i></div></td>
+<td class="c-pos"><span class="pos-deep">深度回檔</span></td>
+<td class="c-num">121.00</td>
+<td class="c-num v-bad">-26.6%</td>
+<td class="c-num v-bad">-25.0%</td>
+<td class="c-num v-bad">-58.7%</td>
+<td class="c-kd">78<span class="sep">/</span>65</td>
+<td class="c-wk"><div class="wk-cell"><span>17</span><div class="wk-bar"><i class="b-grey" style="width:17.1%"></i></div><small>+58</small></div></td>
+<td class="c-num">31</td>
+<td class="c-num">1.11</td>
+<td class="c-num">20.3%</td>
+<td class="c-gene"><span class="v-good">+0.9</span> / <span class="v-good">+1.0</span> / <span class="v-good"><b>+0.7</b></span></td>
+<td class="c-exit">⚡ 10MA勝出 (短打落袋更穩</td>
+<td class="c-ai"><span class="ai-b ai1">AI×1</span></td>
+<td class="c-cpt">類EMIB雷射加工龍頭 | 玻璃基板GlassSubstrate | 2.5D/</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-deep">
+<td class="c-rank">28</td>
+<td class="c-code">4979</td>
+<td class="c-name">華星光</td>
+<td class="c-ind">電子中游-通訊設備</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>23.3</b><div class="sc-bar"><i style="width:23.3%"></i></div></td>
+<td class="c-pos"><span class="pos-deep">深度回檔</span></td>
+<td class="c-num">338.50</td>
+<td class="c-num v-bad">-25.0%</td>
+<td class="c-num v-bad">-25.9%</td>
+<td class="c-num v-bad">-52.9%</td>
+<td class="c-kd">72<span class="sep">/</span>59</td>
+<td class="c-wk"><div class="wk-cell"><span>15</span><div class="wk-bar"><i class="b-grey" style="width:15.49%"></i></div><small>+60</small></div></td>
+<td class="c-num">32</td>
+<td class="c-num">2.94</td>
+<td class="c-num">28.9%</td>
+<td class="c-gene"><span class="v-good">+2.0</span> / <span class="v-good">+2.5</span> / <span class="v-good"><b>+1.2</b></span></td>
+<td class="c-exit">⚡ 10MA勝出 (短打落袋更穩</td>
+<td class="c-ai"><span class="ai-b ai2">AI×3</span></td>
+<td class="c-cpt">矽光子:收發模組 | 高速光模組 | 800G光收發 | 資料中心互連 | CP</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="0" data-pos="pos-deep">
+<td class="c-rank">29</td>
+<td class="c-code">5309</td>
+<td class="c-name">系統電</td>
+<td class="c-ind">電子中游-變壓器與UPS</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>21.9</b><div class="sc-bar"><i style="width:21.9%"></i></div></td>
+<td class="c-pos"><span class="pos-deep">深度回檔</span></td>
+<td class="c-num">46.20</td>
+<td class="c-num v-bad">-24.0%</td>
+<td class="c-num v-bad">-17.2%</td>
+<td class="c-num v-bad">-43.5%</td>
+<td class="c-kd">77<span class="sep">/</span>62</td>
+<td class="c-wk"><div class="wk-cell"><span>23</span><div class="wk-bar"><i class="b-grey" style="width:22.69%"></i></div><small>+52</small></div></td>
+<td class="c-num">29</td>
+<td class="c-num">0.74</td>
+<td class="c-num">29.5%</td>
+<td class="c-gene"><span class="v-good">+1.3</span> / <span class="v-good">+1.0</span> / <span class="v-good"><b>+0.9</b></span></td>
+<td class="c-exit">🏃 5MA勝出 (極短打快進快出</td>
+<td class="c-ai"><span class="ai-b ai0">—</span></td>
+<td class="c-cpt">BBU電池監控 | TPMS壓力偵測 | 工業電腦 | 藍牙通訊模組 | 車用傳</td>
+</tr><tr data-lamp="🟠" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-mild">
+<td class="c-rank">30</td>
+<td class="c-code">2345</td>
+<td class="c-name">智邦</td>
+<td class="c-ind">電子中游-網通</td>
+<td class="c-lamp"><span class="lamp lamp-orange">🟠 週線回升初期</span></td>
+<td class="c-score"><b>21.7</b><div class="sc-bar"><i style="width:21.7%"></i></div></td>
+<td class="c-pos"><span class="pos-mild">輕度回檔</span></td>
+<td class="c-num">1565.00</td>
+<td class="c-num v-bad">-15.3%</td>
+<td class="c-num v-bad">-9.8%</td>
+<td class="c-num v-bad">-43.1%</td>
+<td class="c-kd">73<span class="sep">/</span>75</td>
+<td class="c-wk"><div class="wk-cell"><span>27</span><div class="wk-bar"><i class="b-orange" style="width:26.83%"></i></div><small>+48</small></div></td>
+<td class="c-num">36</td>
+<td class="c-num">1.33</td>
+<td class="c-num">1.8%</td>
+<td class="c-gene"><span class="v-good">+2.2</span> / <span class="v-good">+1.7</span> / <span class="v-good"><b>+4.5</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai2">AI×2</span></td>
+<td class="c-cpt">800G高速交換器龍頭 | 網路交換器 | 谷歌TPU網路 | 亞馬遜AWS |</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="0" data-pos="pos-mild">
+<td class="c-rank">31</td>
+<td class="c-code">2327</td>
+<td class="c-name">國巨*</td>
+<td class="c-ind">電子上游-被動元件</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>21.5</b><div class="sc-bar"><i style="width:21.5%"></i></div></td>
+<td class="c-pos"><span class="pos-mild">輕度回檔</span></td>
+<td class="c-num">384.00</td>
+<td class="c-num v-bad">-19.7%</td>
+<td class="c-num v-bad">-21.7%</td>
+<td class="c-num v-bad">-66.3%</td>
+<td class="c-kd">75<span class="sep">/</span>66</td>
+<td class="c-wk"><div class="wk-cell"><span>16</span><div class="wk-bar"><i class="b-grey" style="width:15.79%"></i></div><small>+59</small></div></td>
+<td class="c-num">26</td>
+<td class="c-num">0.94</td>
+<td class="c-num">7.6%</td>
+<td class="c-gene"><span class="v-good">+3.8</span> / <span class="v-bad">-1.2</span> / <span class="v-good"><b>+2.6</b></span></td>
+<td class="c-exit">🏃 5MA勝出 (極短打快進快出</td>
+<td class="c-ai"><span class="ai-b ai0">—</span></td>
+<td class="c-cpt">被動元件龍頭 | MLCC | 鋁質電容 | 特斯拉供應鏈 | 手機組件核心</td>
+</tr><tr data-lamp="🟠" data-crash="0" data-gene="0" data-ai="0" data-pos="pos-deep">
+<td class="c-rank">32</td>
+<td class="c-code">2349</td>
+<td class="c-name">錸德</td>
+<td class="c-ind">電子下游-其他</td>
+<td class="c-lamp"><span class="lamp lamp-orange">🟠 週線回升初期</span></td>
+<td class="c-score"><b>20.8</b><div class="sc-bar"><i style="width:20.8%"></i></div></td>
+<td class="c-pos"><span class="pos-deep">深度回檔</span></td>
+<td class="c-num">9.27</td>
+<td class="c-num v-bad">-24.9%</td>
+<td class="c-num v-bad">-7.5%</td>
+<td class="c-num v-bad">-43.1%</td>
+<td class="c-kd">63<span class="sep">/</span>55</td>
+<td class="c-wk"><div class="wk-cell"><span>28</span><div class="wk-bar"><i class="b-orange" style="width:28.48%"></i></div><small>+46</small></div></td>
+<td class="c-num">16</td>
+<td class="c-num">2.17</td>
+<td class="c-num">0.0%</td>
+<td class="c-gene"><span class="v-good">+0.4</span> / <span class="v-bad">-0.8</span> / <span class="v-bad"><b>-1.3</b></span></td>
+<td class="c-exit">🏃 5MA勝出 (極短打快進快出</td>
+<td class="c-ai"><span class="ai-b ai0">—</span></td>
+<td class="c-cpt">光碟片 | 儲能系統 | 綠能環保 | 資料冷存儲 | 能源轉型</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="0" data-pos="pos-mild">
+<td class="c-rank">33</td>
+<td class="c-code">2303</td>
+<td class="c-name">聯電</td>
+<td class="c-ind">電子上游-IC-代工</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>20.5</b><div class="sc-bar"><i style="width:20.5%"></i></div></td>
+<td class="c-pos"><span class="pos-mild">輕度回檔</span></td>
+<td class="c-num">91.50</td>
+<td class="c-num v-bad">-9.9%</td>
+<td class="c-num v-bad">-25.3%</td>
+<td class="c-num v-bad">-48.7%</td>
+<td class="c-kd">56<span class="sep">/</span>56</td>
+<td class="c-wk"><div class="wk-cell"><span>13</span><div class="wk-bar"><i class="b-grey" style="width:13.08%"></i></div><small>+62</small></div></td>
+<td class="c-num">45</td>
+<td class="c-num">1.39</td>
+<td class="c-num">4.2%</td>
+<td class="c-gene"><span class="v-good">+2.4</span> / <span class="v-good">+8.5</span> / <span class="v-good"><b>+6.1</b></span></td>
+<td class="c-exit">⚡ 10MA勝出 (短打落袋更穩</td>
+<td class="c-ai"><span class="ai-b ai0">—</span></td>
+<td class="c-cpt">類EMIB矽中介層代工 | 2.5D/3D矽中介層 | 成熟製程晶圓代工 | 2</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="0" data-pos="pos-deep">
+<td class="c-rank">34</td>
+<td class="c-code">6185</td>
+<td class="c-name">幃翔</td>
+<td class="c-ind">電子上游-連接元件</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>20.2</b><div class="sc-bar"><i style="width:20.2%"></i></div></td>
+<td class="c-pos"><span class="pos-deep">深度回檔</span></td>
+<td class="c-num">10.40</td>
+<td class="c-num v-bad">-24.2%</td>
+<td class="c-num v-bad">-13.4%</td>
+<td class="c-num v-bad">-36.2%</td>
+<td class="c-kd">38<span class="sep">/</span>38</td>
+<td class="c-wk"><div class="wk-cell"><span>15</span><div class="wk-bar"><i class="b-grey" style="width:14.94%"></i></div><small>+60</small></div></td>
+<td class="c-num">12</td>
+<td class="c-num">0.40</td>
+<td class="c-num">2.7%</td>
+<td class="c-gene"><span class="v-bad">-0.5</span> / <span class="v-bad">-0.7</span> / <span class="v-bad"><b>-1.0</b></span></td>
+<td class="c-exit">🏃 5MA勝出 (極短打快進快出</td>
+<td class="c-ai"><span class="ai-b ai0">—</span></td>
+<td class="c-cpt">連接器 | 電子組件 | 消費性電子 | 通訊線纜 | 筆電零件</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-mild">
+<td class="c-rank">35</td>
+<td class="c-code">8046</td>
+<td class="c-name">南電</td>
+<td class="c-ind">電子上游-ABF</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>19.5</b><div class="sc-bar"><i style="width:19.5%"></i></div></td>
+<td class="c-pos"><span class="pos-mild">輕度回檔</span></td>
+<td class="c-num">750.00</td>
+<td class="c-num v-bad">-9.5%</td>
+<td class="c-num v-bad">-31.2%</td>
+<td class="c-num v-bad">-50.2%</td>
+<td class="c-kd">64<span class="sep">/</span>58</td>
+<td class="c-wk"><div class="wk-cell"><span>18</span><div class="wk-bar"><i class="b-grey" style="width:17.89%"></i></div><small>+57</small></div></td>
+<td class="c-num">49</td>
+<td class="c-num">0.85</td>
+<td class="c-num">3.9%</td>
+<td class="c-gene"><span class="v-good">+2.9</span> / <span class="v-good">+5.8</span> / <span class="v-good"><b>+5.8</b></span></td>
+<td class="c-exit">⚡ 10MA勝出 (短打落袋更穩</td>
+<td class="c-ai"><span class="ai-b ai2">AI×2</span></td>
+<td class="c-cpt">ABF載板大廠 | IC載板 | 伺服器載板 | 記憶體載板 | 高層數載板</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="0" data-pos="pos-deep">
+<td class="c-rank">36</td>
+<td class="c-code">3522</td>
+<td class="c-name">御嵿</td>
+<td class="c-ind">傳產-觀光</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>18.8</b><div class="sc-bar"><i style="width:18.8%"></i></div></td>
+<td class="c-pos"><span class="pos-deep">深度回檔</span></td>
+<td class="c-num">10.20</td>
+<td class="c-num v-bad">-22.6%</td>
+<td class="c-num v-bad">-9.8%</td>
+<td class="c-num v-bad">-47.3%</td>
+<td class="c-kd">64<span class="sep">/</span>62</td>
+<td class="c-wk"><div class="wk-cell"><span>22</span><div class="wk-bar"><i class="b-grey" style="width:21.9%"></i></div><small>+53</small></div></td>
+<td class="c-num">14</td>
+<td class="c-num">0.42</td>
+<td class="c-num">0.0%</td>
+<td class="c-gene"><span class="v-bad">-0.2</span> / <span class="v-good">+0.5</span> / <span class="v-bad"><b>-0.5</b></span></td>
+<td class="c-exit">⚡ 10MA勝出 (短打落袋更穩</td>
+<td class="c-ai"><span class="ai-b ai0">—</span></td>
+<td class="c-cpt">餐飲連鎖 | 觀光休閒 | 數位餐飲 | 宴會廣場 | 飯店經營</td>
+</tr><tr data-lamp="🟠" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-above">
+<td class="c-rank">37</td>
+<td class="c-code">3167</td>
+<td class="c-name">大量</td>
+<td class="c-ind">傳產-電機</td>
+<td class="c-lamp"><span class="lamp lamp-orange">🟠 週線回升初期</span></td>
+<td class="c-score"><b>18.6</b><div class="sc-bar"><i style="width:18.6%"></i></div></td>
+<td class="c-pos"><span class="pos-above">年線之上</span></td>
+<td class="c-num">711.00</td>
+<td class="c-num v-good">+14.5%</td>
+<td class="c-num v-bad">-15.3%</td>
+<td class="c-num v-bad">-34.5%</td>
+<td class="c-kd">77<span class="sep">/</span>67</td>
+<td class="c-wk"><div class="wk-cell"><span>30</span><div class="wk-bar"><i class="b-orange" style="width:30.37%"></i></div><small>+45</small></div></td>
+<td class="c-num">61</td>
+<td class="c-num">1.46</td>
+<td class="c-num">27.2%</td>
+<td class="c-gene"><span class="v-good">+4.2</span> / <span class="v-good">+7.2</span> / <span class="v-good"><b>+9.3</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai2">AI×2</span></td>
+<td class="c-cpt">類EMIB載板鑽孔機 | 2.5D/3D高階PCB檢測 | 成型機龍頭 | 半導</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="0" data-pos="pos-deep">
+<td class="c-rank">38</td>
+<td class="c-code">5443</td>
+<td class="c-name">均豪</td>
+<td class="c-ind">電子上游-IC-半導體設備</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>18.4</b><div class="sc-bar"><i style="width:18.4%"></i></div></td>
+<td class="c-pos"><span class="pos-deep">深度回檔</span></td>
+<td class="c-num">79.20</td>
+<td class="c-num v-bad">-22.1%</td>
+<td class="c-num v-bad">-17.4%</td>
+<td class="c-num v-bad">-42.4%</td>
+<td class="c-kd">77<span class="sep">/</span>69</td>
+<td class="c-wk"><div class="wk-cell"><span>23</span><div class="wk-bar"><i class="b-grey" style="width:23.23%"></i></div><small>+52</small></div></td>
+<td class="c-num">34</td>
+<td class="c-num">0.70</td>
+<td class="c-num">9.9%</td>
+<td class="c-gene"><span class="v-bad">-0.4</span> / <span class="v-bad">-0.5</span> / <span class="v-bad"><b>-1.1</b></span></td>
+<td class="c-exit">🏃 5MA勝出 (極短打快進快出</td>
+<td class="c-ai"><span class="ai-b ai0">—</span></td>
+<td class="c-cpt">類EMIB自動化設備 | 2.5D/3D封裝檢測 | G2C聯盟 | AOI光學</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="0" data-pos="pos-deep">
+<td class="c-rank">39</td>
+<td class="c-code">2415</td>
+<td class="c-name">錩新</td>
+<td class="c-ind">電子中游-聲學元件</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>18.1</b><div class="sc-bar"><i style="width:18.1%"></i></div></td>
+<td class="c-pos"><span class="pos-deep">深度回檔</span></td>
+<td class="c-num">22.00</td>
+<td class="c-num v-bad">-21.5%</td>
+<td class="c-num v-bad">-12.8%</td>
+<td class="c-num v-bad">-47.2%</td>
+<td class="c-kd">69<span class="sep">/</span>60</td>
+<td class="c-wk"><div class="wk-cell"><span>17</span><div class="wk-bar"><i class="b-grey" style="width:16.55%"></i></div><small>+58</small></div></td>
+<td class="c-num">24</td>
+<td class="c-num">3.00</td>
+<td class="c-num">9.6%</td>
+<td class="c-gene"><span class="v-good">+0.7</span> / <span class="v-good">+0.4</span> / <span class="v-good"><b>+0.1</b></span></td>
+<td class="c-exit">🏃 5MA勝出 (極短打快進快出</td>
+<td class="c-ai"><span class="ai-b ai0">—</span></td>
+<td class="c-cpt">揚聲器組件 | 導線架 | 車用電子 | 沖壓零組件 | 消費音響</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-above">
+<td class="c-rank">40</td>
+<td class="c-code">3037</td>
+<td class="c-name">欣興</td>
+<td class="c-ind">電子上游-ABF</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>18.1</b><div class="sc-bar"><i style="width:18.1%"></i></div></td>
+<td class="c-pos"><span class="pos-above">年線之上</span></td>
+<td class="c-num">788.00</td>
+<td class="c-num v-good">+5.7%</td>
+<td class="c-num v-bad">-17.0%</td>
+<td class="c-num v-bad">-40.5%</td>
+<td class="c-kd">82<span class="sep">/</span>73</td>
+<td class="c-wk"><div class="wk-cell"><span>21</span><div class="wk-bar"><i class="b-grey" style="width:21.49%"></i></div><small>+54</small></div></td>
+<td class="c-num">52</td>
+<td class="c-num">0.96</td>
+<td class="c-num">8.6%</td>
+<td class="c-gene"><span class="v-good">+3.6</span> / <span class="v-good">+4.1</span> / <span class="v-good"><b>+9.1</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai2">AI×2</span></td>
+<td class="c-cpt">ABF載板龍頭 | IC載板 | 谷歌TPU載板 | 亞馬遜AWS | 微軟 |</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-mild">
+<td class="c-rank">41</td>
+<td class="c-code">3324</td>
+<td class="c-name">雙鴻</td>
+<td class="c-ind">電子中游-散熱零組件</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>18.0</b><div class="sc-bar"><i style="width:18.0%"></i></div></td>
+<td class="c-pos"><span class="pos-mild">輕度回檔</span></td>
+<td class="c-num">920.00</td>
+<td class="c-num v-bad">-14.8%</td>
+<td class="c-num v-bad">-27.8%</td>
+<td class="c-num v-bad">-46.2%</td>
+<td class="c-kd">71<span class="sep">/</span>58</td>
+<td class="c-wk"><div class="wk-cell"><span>18</span><div class="wk-bar"><i class="b-grey" style="width:18.31%"></i></div><small>+57</small></div></td>
+<td class="c-num">38</td>
+<td class="c-num">0.55</td>
+<td class="c-num">20.1%</td>
+<td class="c-gene"><span class="v-good">+0.7</span> / <span class="v-good">+1.2</span> / <span class="v-good"><b>+2.8</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai2">AI×2</span></td>
+<td class="c-cpt">液冷散熱龍頭 | 水冷板ColdPlate | 散熱分配單元CDU | 散熱分歧</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-deep">
+<td class="c-rank">42</td>
+<td class="c-code">2324</td>
+<td class="c-name">仁寶</td>
+<td class="c-ind">電子下游-筆記型電腦</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>17.8</b><div class="sc-bar"><i style="width:17.8%"></i></div></td>
+<td class="c-pos"><span class="pos-deep">深度回檔</span></td>
+<td class="c-num">26.30</td>
+<td class="c-num v-bad">-21.4%</td>
+<td class="c-num v-bad">-21.9%</td>
+<td class="c-num v-bad">-44.1%</td>
+<td class="c-kd">53<span class="sep">/</span>46</td>
+<td class="c-wk"><div class="wk-cell"><span>11</span><div class="wk-bar"><i class="b-grey" style="width:11.24%"></i></div><small>+64</small></div></td>
+<td class="c-num">26</td>
+<td class="c-num">1.03</td>
+<td class="c-num">4.6%</td>
+<td class="c-gene"><span class="v-good">+0.8</span> / <span class="v-good">+0.4</span> / <span class="v-bad"><b>-0.0</b></span></td>
+<td class="c-exit">🏃 5MA勝出 (極短打快進快出</td>
+<td class="c-ai"><span class="ai-b ai1">AI×1</span></td>
+<td class="c-cpt">伺服器代工 | 戴爾伺服器 | 筆電代工大廠 | 工業電腦 | 電子代工</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="0" data-pos="pos-deep">
+<td class="c-rank">43</td>
+<td class="c-code">5014</td>
+<td class="c-name">建錩</td>
+<td class="c-ind">傳產-鋼鐵</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>17.7</b><div class="sc-bar"><i style="width:17.7%"></i></div></td>
+<td class="c-pos"><span class="pos-deep">深度回檔</span></td>
+<td class="c-num">8.14</td>
+<td class="c-num v-bad">-21.3%</td>
+<td class="c-num v-bad">-13.7%</td>
+<td class="c-num v-bad">-31.6%</td>
+<td class="c-kd">67<span class="sep">/</span>52</td>
+<td class="c-wk"><div class="wk-cell"><span>21</span><div class="wk-bar"><i class="b-grey" style="width:20.94%"></i></div><small>+54</small></div></td>
+<td class="c-num">26</td>
+<td class="c-num">1.55</td>
+<td class="c-num">3.8%</td>
+<td class="c-gene"><span class="v-bad">-0.8</span> / <span class="v-bad">-0.4</span> / <span class="v-bad"><b>-0.2</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai0">—</span></td>
+<td class="c-cpt">不鏽鋼加工 | 金屬材料 | 基礎建設 | 冷軋鋼材 | 建材供應</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-deep">
+<td class="c-rank">44</td>
+<td class="c-code">6121</td>
+<td class="c-name">新普</td>
+<td class="c-ind">電子中游-二次電池</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>17.7</b><div class="sc-bar"><i style="width:17.7%"></i></div></td>
+<td class="c-pos"><span class="pos-deep">深度回檔</span></td>
+<td class="c-num">288.00</td>
+<td class="c-num v-bad">-21.3%</td>
+<td class="c-num v-bad">-16.7%</td>
+<td class="c-num v-bad">-38.4%</td>
+<td class="c-kd">57<span class="sep">/</span>48</td>
+<td class="c-wk"><div class="wk-cell"><span>14</span><div class="wk-bar"><i class="b-grey" style="width:13.83%"></i></div><small>+61</small></div></td>
+<td class="c-num">27</td>
+<td class="c-num">1.37</td>
+<td class="c-num">1.3%</td>
+<td class="c-gene"><span class="v-good">+0.2</span> / <span class="v-bad">-0.3</span> / <span class="v-bad"><b>-0.7</b></span></td>
+<td class="c-exit">🏃 5MA勝出 (極短打快進快出</td>
+<td class="c-ai"><span class="ai-b ai2">AI×2</span></td>
+<td class="c-cpt">BBU電池備援模組 | AI伺服器電源 | 鋰電池模組 | 二輪電動車電池 | </td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-deep">
+<td class="c-rank">45</td>
+<td class="c-code">6643</td>
+<td class="c-name">M31</td>
+<td class="c-ind">電子上游-IP/ASIC</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>17.4</b><div class="sc-bar"><i style="width:17.4%"></i></div></td>
+<td class="c-pos"><span class="pos-deep">深度回檔</span></td>
+<td class="c-num">362.50</td>
+<td class="c-num v-bad">-20.9%</td>
+<td class="c-num v-bad">-13.6%</td>
+<td class="c-num v-bad">-48.0%</td>
+<td class="c-kd">67<span class="sep">/</span>55</td>
+<td class="c-wk"><div class="wk-cell"><span>21</span><div class="wk-bar"><i class="b-grey" style="width:20.83%"></i></div><small>+54</small></div></td>
+<td class="c-num">21</td>
+<td class="c-num">1.65</td>
+<td class="c-num">18.4%</td>
+<td class="c-gene"><span class="v-bad">-0.2</span> / <span class="v-bad">-1.0</span> / <span class="v-bad"><b>-1.5</b></span></td>
+<td class="c-exit">🏃 5MA勝出 (極短打快進快出</td>
+<td class="c-ai"><span class="ai-b ai2">AI×3</span></td>
+<td class="c-cpt">矽智財(IP)授權 | 高速傳輸介面 | 3nm先進製程IP | AI高速傳輸 </td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="0" data-pos="pos-mild">
+<td class="c-rank">46</td>
+<td class="c-code">1541</td>
+<td class="c-name">錩泰</td>
+<td class="c-ind">傳產-電機</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>16.0</b><div class="sc-bar"><i style="width:16.0%"></i></div></td>
+<td class="c-pos"><span class="pos-mild">輕度回檔</span></td>
+<td class="c-num">18.35</td>
+<td class="c-num v-bad">-18.1%</td>
+<td class="c-num v-bad">-7.4%</td>
+<td class="c-num v-bad">-37.5%</td>
+<td class="c-kd">44<span class="sep">/</span>38</td>
+<td class="c-wk"><div class="wk-cell"><span>18</span><div class="wk-bar"><i class="b-grey" style="width:18.01%"></i></div><small>+57</small></div></td>
+<td class="c-num">10</td>
+<td class="c-num">1.30</td>
+<td class="c-num">0.5%</td>
+<td class="c-gene"><span class="v-good">+0.2</span> / <span class="v-good">+0.5</span> / <span class="v-good"><b>+0.5</b></span></td>
+<td class="c-exit">⚡ 10MA勝出 (短打落袋更穩</td>
+<td class="c-ai"><span class="ai-b ai0">—</span></td>
+<td class="c-cpt">電動工具 | 木工機械 | 傳動組件 | 戶外修繕設備 | DIY產品</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="0" data-pos="pos-mild">
+<td class="c-rank">47</td>
+<td class="c-code">6877</td>
+<td class="c-name">鏵友益</td>
+<td class="c-ind">電子中游-儀器設備工程</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>15.9</b><div class="sc-bar"><i style="width:15.9%"></i></div></td>
+<td class="c-pos"><span class="pos-mild">輕度回檔</span></td>
+<td class="c-num">98.00</td>
+<td class="c-num v-bad">-19.0%</td>
+<td class="c-num v-bad">-20.3%</td>
+<td class="c-num v-bad">-47.3%</td>
+<td class="c-kd">59<span class="sep">/</span>60</td>
+<td class="c-wk"><div class="wk-cell"><span>23</span><div class="wk-bar"><i class="b-grey" style="width:23.12%"></i></div><small>+52</small></div></td>
+<td class="c-num">28</td>
+<td class="c-num">7.22</td>
+<td class="c-num">82.3%</td>
+<td class="c-gene"><span class="v-good">+0.7</span> / <span class="v-good">+0.2</span> / <span class="v-bad"><b>-1.2</b></span></td>
+<td class="c-exit">🏃 5MA勝出 (極短打快進快出</td>
+<td class="c-ai"><span class="ai-b ai0">—</span></td>
+<td class="c-cpt">AOI檢測設備 | 半導體設備 | 智慧製造 | 晶圓包裝自動化 | 台積電供應</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-mild">
+<td class="c-rank">48</td>
+<td class="c-code">2421</td>
+<td class="c-name">建準</td>
+<td class="c-ind">電子中游-散熱零組件</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>14.5</b><div class="sc-bar"><i style="width:14.5%"></i></div></td>
+<td class="c-pos"><span class="pos-mild">輕度回檔</span></td>
+<td class="c-num">124.50</td>
+<td class="c-num v-bad">-15.7%</td>
+<td class="c-num v-bad">-16.5%</td>
+<td class="c-num v-bad">-30.6%</td>
+<td class="c-kd">62<span class="sep">/</span>61</td>
+<td class="c-wk"><div class="wk-cell"><span>20</span><div class="wk-bar"><i class="b-grey" style="width:20.08%"></i></div><small>+55</small></div></td>
+<td class="c-num">35</td>
+<td class="c-num">1.03</td>
+<td class="c-num">5.3%</td>
+<td class="c-gene"><span class="">-0.0</span> / <span class="v-good">+1.0</span> / <span class="v-good"><b>+0.7</b></span></td>
+<td class="c-exit">⚡ 10MA勝出 (短打落袋更穩</td>
+<td class="c-ai"><span class="ai-b ai2">AI×3</span></td>
+<td class="c-cpt">伺服器風扇龍頭 | 散熱風扇 | 谷歌TPU風扇 | 亞馬遜AWS | 輝達GP</td>
+</tr><tr data-lamp="🟠" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-mild">
+<td class="c-rank">49</td>
+<td class="c-code">3529</td>
+<td class="c-name">力旺</td>
+<td class="c-ind">電子上游-IP/ASIC</td>
+<td class="c-lamp"><span class="lamp lamp-orange">🟠 週線回升初期</span></td>
+<td class="c-score"><b>13.8</b><div class="sc-bar"><i style="width:13.8%"></i></div></td>
+<td class="c-pos"><span class="pos-mild">輕度回檔</span></td>
+<td class="c-num">2595.00</td>
+<td class="c-num v-bad">-1.4%</td>
+<td class="c-num v-good">+2.2%</td>
+<td class="c-num v-bad">-44.8%</td>
+<td class="c-kd">83<span class="sep">/</span>66</td>
+<td class="c-wk"><div class="wk-cell"><span>29</span><div class="wk-bar"><i class="b-orange" style="width:28.74%"></i></div><small>+46</small></div></td>
+<td class="c-num">30</td>
+<td class="c-num">0.21</td>
+<td class="c-num">7.8%</td>
+<td class="c-gene"><span class="v-bad">-0.5</span> / <span class="v-bad">-0.8</span> / <span class="v-good"><b>+6.3</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai1">AI×1</span></td>
+<td class="c-cpt">矽智財(IP)授權 | 嵌入式記憶體IP | 台積電核心夥伴 | 邏輯製程記憶體</td>
+</tr><tr data-lamp="🟠" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-mild">
+<td class="c-rank">50</td>
+<td class="c-code">3533</td>
+<td class="c-name">嘉澤</td>
+<td class="c-ind">電子上游-連接元件</td>
+<td class="c-lamp"><span class="lamp lamp-orange">🟠 週線回升初期</span></td>
+<td class="c-score"><b>13.8</b><div class="sc-bar"><i style="width:13.8%"></i></div></td>
+<td class="c-pos"><span class="pos-mild">輕度回檔</span></td>
+<td class="c-num">1640.00</td>
+<td class="c-num v-bad">-12.6%</td>
+<td class="c-num v-bad">-4.4%</td>
+<td class="c-num v-bad">-42.5%</td>
+<td class="c-kd">68<span class="sep">/</span>61</td>
+<td class="c-wk"><div class="wk-cell"><span>39</span><div class="wk-bar"><i class="b-orange" style="width:38.72%"></i></div><small>+36</small></div></td>
+<td class="c-num">28</td>
+<td class="c-num">0.72</td>
+<td class="c-num">3.8%</td>
+<td class="c-gene"><span class="v-bad">-0.3</span> / <span class="v-good">+0.5</span> / <span class="v-good"><b>+1.6</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai1">AI×1</span></td>
+<td class="c-cpt">CPU插槽Socket龍頭 | 高頻高速連接器 | 谷歌TPU插槽 | 亞馬遜A</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-mild">
+<td class="c-rank">51</td>
+<td class="c-code">2382</td>
+<td class="c-name">廣達</td>
+<td class="c-ind">電子下游-筆記型電腦</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>13.3</b><div class="sc-bar"><i style="width:13.3%"></i></div></td>
+<td class="c-pos"><span class="pos-mild">輕度回檔</span></td>
+<td class="c-num">270.00</td>
+<td class="c-num v-bad">-13.9%</td>
+<td class="c-num v-bad">-12.9%</td>
+<td class="c-num v-bad">-35.3%</td>
+<td class="c-kd">67<span class="sep">/</span>68</td>
+<td class="c-wk"><div class="wk-cell"><span>23</span><div class="wk-bar"><i class="b-grey" style="width:22.97%"></i></div><small>+52</small></div></td>
+<td class="c-num">29</td>
+<td class="c-num">1.09</td>
+<td class="c-num">1.4%</td>
+<td class="c-gene"><span class="v-good">+0.9</span> / <span class="v-good">+1.4</span> / <span class="v-good"><b>+0.8</b></span></td>
+<td class="c-exit">⚡ 10MA勝出 (短打落袋更穩</td>
+<td class="c-ai"><span class="ai-b ai2">AI×5</span></td>
+<td class="c-cpt">AI伺服器ODM龍頭 | 輝達GPU伺服器 | 谷歌TPU代工 | 亞馬遜AWS</td>
+</tr><tr data-lamp="🟠" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-above">
+<td class="c-rank">52</td>
+<td class="c-code">3653</td>
+<td class="c-name">健策</td>
+<td class="c-ind">電子中游-散熱零組件</td>
+<td class="c-lamp"><span class="lamp lamp-orange">🟠 週線回升初期</span></td>
+<td class="c-score"><b>13.0</b><div class="sc-bar"><i style="width:13.0%"></i></div></td>
+<td class="c-pos"><span class="pos-above">年線之上</span></td>
+<td class="c-num">5100.00</td>
+<td class="c-num v-good">+20.9%</td>
+<td class="c-num v-bad">-12.4%</td>
+<td class="c-num v-bad">-29.2%</td>
+<td class="c-kd">77<span class="sep">/</span>71</td>
+<td class="c-wk"><div class="wk-cell"><span>33</span><div class="wk-bar"><i class="b-orange" style="width:32.73%"></i></div><small>+42</small></div></td>
+<td class="c-num">62</td>
+<td class="c-num">1.85</td>
+<td class="c-num">9.8%</td>
+<td class="c-gene"><span class="v-good">+0.8</span> / <span class="v-good">+6.5</span> / <span class="v-good"><b>+6.5</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai2">AI×2</span></td>
+<td class="c-cpt">均熱片絕對龍頭 | 散熱片HeatSpreader | 伺服器均熱片 | 高階半</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-above">
+<td class="c-rank">53</td>
+<td class="c-code">3189</td>
+<td class="c-name">景碩</td>
+<td class="c-ind">電子上游-ABF</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>8.7</b><div class="sc-bar"><i style="width:8.7%"></i></div></td>
+<td class="c-pos"><span class="pos-above">年線之上</span></td>
+<td class="c-num">577.00</td>
+<td class="c-num v-good">+0.4%</td>
+<td class="c-num v-bad">-28.8%</td>
+<td class="c-num v-bad">-47.5%</td>
+<td class="c-kd">73<span class="sep">/</span>65</td>
+<td class="c-wk"><div class="wk-cell"><span>19</span><div class="wk-bar"><i class="b-grey" style="width:18.75%"></i></div><small>+56</small></div></td>
+<td class="c-num">56</td>
+<td class="c-num">0.82</td>
+<td class="c-num">9.5%</td>
+<td class="c-gene"><span class="v-good">+4.4</span> / <span class="v-good">+7.2</span> / <span class="v-good"><b>+4.4</b></span></td>
+<td class="c-exit">⚡ 10MA勝出 (短打落袋更穩</td>
+<td class="c-ai"><span class="ai-b ai2">AI×2</span></td>
+<td class="c-cpt">ABF/BT載板 | 特斯拉Dojo | 伺服器載板 | 隱形載板大廠</td>
+</tr><tr data-lamp="🟠" data-crash="0" data-gene="0" data-ai="0" data-pos="pos-mild">
+<td class="c-rank">54</td>
+<td class="c-code">6115</td>
+<td class="c-name">鎰勝</td>
+<td class="c-ind">電子上游-連接元件</td>
+<td class="c-lamp"><span class="lamp lamp-orange">🟠 週線回升初期</span></td>
+<td class="c-score"><b>8.5</b><div class="sc-bar"><i style="width:8.5%"></i></div></td>
+<td class="c-pos"><span class="pos-mild">輕度回檔</span></td>
+<td class="c-num">41.30</td>
+<td class="c-num v-bad">-10.2%</td>
+<td class="c-num v-bad">-4.6%</td>
+<td class="c-num v-bad">-17.2%</td>
+<td class="c-kd">34<span class="sep">/</span>40</td>
+<td class="c-wk"><div class="wk-cell"><span>28</span><div class="wk-bar"><i class="b-orange" style="width:27.79%"></i></div><small>+47</small></div></td>
+<td class="c-num">23</td>
+<td class="c-num">1.28</td>
+<td class="c-num">0.0%</td>
+<td class="c-gene"><span class="v-bad">-0.5</span> / <span class="v-bad">-0.5</span> / <span class="v-bad"><b>-0.6</b></span></td>
+<td class="c-exit">⚡ 10MA勝出 (短打落袋更穩</td>
+<td class="c-ai"><span class="ai-b ai0">—</span></td>
+<td class="c-cpt">電源線 | 連接器 | 消費性電子 | 電器零組件 | 國際電源規格</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="0" data-pos="pos-mild">
+<td class="c-rank">55</td>
+<td class="c-code">3481</td>
+<td class="c-name">群創</td>
+<td class="c-ind">電子中游-LCD-TFT面板</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>8.3</b><div class="sc-bar"><i style="width:8.3%"></i></div></td>
+<td class="c-pos"><span class="pos-mild">輕度回檔</span></td>
+<td class="c-num">35.75</td>
+<td class="c-num v-bad">-6.1%</td>
+<td class="c-num v-bad">-18.5%</td>
+<td class="c-num v-bad">-49.6%</td>
+<td class="c-kd">73<span class="sep">/</span>62</td>
+<td class="c-wk"><div class="wk-cell"><span>18</span><div class="wk-bar"><i class="b-grey" style="width:18.12%"></i></div><small>+57</small></div></td>
+<td class="c-num">41</td>
+<td class="c-num">1.27</td>
+<td class="c-num">13.3%</td>
+<td class="c-gene"><span class="v-good">+6.3</span> / <span class="v-good">+6.8</span> / <span class="v-good"><b>+1.6</b></span></td>
+<td class="c-exit">⚡ 10MA勝出 (短打落袋更穩</td>
+<td class="c-ai"><span class="ai-b ai0">—</span></td>
+<td class="c-cpt">FOPLP面板級封裝 | 車用面板改裝 | 半導體先進封裝 | 微型LED技術 </td>
+</tr><tr data-lamp="🟠" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-above">
+<td class="c-rank">56</td>
+<td class="c-code">6213</td>
+<td class="c-name">聯茂</td>
+<td class="c-ind">電子上游-PCB-材料設備</td>
+<td class="c-lamp"><span class="lamp lamp-orange">🟠 週線回升初期</span></td>
+<td class="c-score"><b>8.2</b><div class="sc-bar"><i style="width:8.2%"></i></div></td>
+<td class="c-pos"><span class="pos-above">年線之上</span></td>
+<td class="c-num">586.00</td>
+<td class="c-num v-good">+76.2%</td>
+<td class="c-num v-bad">-1.1%</td>
+<td class="c-num v-bad">-31.5%</td>
+<td class="c-kd">86<span class="sep">/</span>75</td>
+<td class="c-wk"><div class="wk-cell"><span>30</span><div class="wk-bar"><i class="b-orange" style="width:30.34%"></i></div><small>+45</small></div></td>
+<td class="c-num">65</td>
+<td class="c-num">2.06</td>
+<td class="c-num">17.2%</td>
+<td class="c-gene"><span class="v-good">+4.3</span> / <span class="v-good">+5.5</span> / <span class="v-good"><b>+4.1</b></span></td>
+<td class="c-exit">⚡ 10MA勝出 (短打落袋更穩</td>
+<td class="c-ai"><span class="ai-b ai2">AI×2</span></td>
+<td class="c-cpt">高頻高速CCL | 銅箔基板 | 谷歌TPU | 亞馬遜AWS | 輝達GPU </td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-above">
+<td class="c-rank">57</td>
+<td class="c-code">2301</td>
+<td class="c-name">光寶科</td>
+<td class="c-ind">電子中游-電源供應器</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>8.1</b><div class="sc-bar"><i style="width:8.1%"></i></div></td>
+<td class="c-pos"><span class="pos-above">年線之上</span></td>
+<td class="c-num">218.00</td>
+<td class="c-num v-good">+3.6%</td>
+<td class="c-num v-bad">-13.1%</td>
+<td class="c-num v-bad">-31.3%</td>
+<td class="c-kd">74<span class="sep">/</span>66</td>
+<td class="c-wk"><div class="wk-cell"><span>24</span><div class="wk-bar"><i class="b-grey" style="width:23.8%"></i></div><small>+51</small></div></td>
+<td class="c-num">52</td>
+<td class="c-num">0.75</td>
+<td class="c-num">2.0%</td>
+<td class="c-gene"><span class="v-good">+0.9</span> / <span class="v-good">+0.5</span> / <span class="v-good"><b>+4.1</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai2">AI×3</span></td>
+<td class="c-cpt">高階伺服器電源 | BBU備用電池 | 亞馬遜AWS | 特斯拉Dojo | 戴</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-above">
+<td class="c-rank">58</td>
+<td class="c-code">2059</td>
+<td class="c-name">川湖</td>
+<td class="c-ind">電子中游-金屬製品</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>8.0</b><div class="sc-bar"><i style="width:8.0%"></i></div></td>
+<td class="c-pos"><span class="pos-above">年線之上</span></td>
+<td class="c-num">7210.00</td>
+<td class="c-num v-good">+6.0%</td>
+<td class="c-num v-bad">-26.3%</td>
+<td class="c-num v-bad">-50.3%</td>
+<td class="c-kd">72<span class="sep">/</span>70</td>
+<td class="c-wk"><div class="wk-cell"><span>18</span><div class="wk-bar"><i class="b-grey" style="width:17.78%"></i></div><small>+57</small></div></td>
+<td class="c-num">52</td>
+<td class="c-num">1.01</td>
+<td class="c-num">2.0%</td>
+<td class="c-gene"><span class="v-good">+3.0</span> / <span class="v-good">+4.7</span> / <span class="v-good"><b>+4.0</b></span></td>
+<td class="c-exit">⚡ 10MA勝出 (短打落袋更穩</td>
+<td class="c-ai"><span class="ai-b ai2">AI×2</span></td>
+<td class="c-cpt">伺服器導軌絕對霸主 | 谷歌TPU導軌 | 亞馬遜AWS | 微軟 | 特斯拉D</td>
+</tr><tr data-lamp="🟠" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-above">
+<td class="c-rank">59</td>
+<td class="c-code">8996</td>
+<td class="c-name">高力</td>
+<td class="c-ind">傳產-電機</td>
+<td class="c-lamp"><span class="lamp lamp-orange">🟠 週線回升初期</span></td>
+<td class="c-score"><b>7.0</b><div class="sc-bar"><i style="width:7.0%"></i></div></td>
+<td class="c-pos"><span class="pos-above">年線之上</span></td>
+<td class="c-num">1305.00</td>
+<td class="c-num v-good">+20.4%</td>
+<td class="c-num v-bad">-4.9%</td>
+<td class="c-num v-bad">-24.1%</td>
+<td class="c-kd">82<span class="sep">/</span>63</td>
+<td class="c-wk"><div class="wk-cell"><span>31</span><div class="wk-bar"><i class="b-orange" style="width:31.45%"></i></div><small>+44</small></div></td>
+<td class="c-num">56</td>
+<td class="c-num">0.83</td>
+<td class="c-num">25.9%</td>
+<td class="c-gene"><span class="v-good">+3.3</span> / <span class="v-good">+5.9</span> / <span class="v-good"><b>+3.5</b></span></td>
+<td class="c-exit">⚡ 10MA勝出 (短打落袋更穩</td>
+<td class="c-ai"><span class="ai-b ai2">AI×2</span></td>
+<td class="c-cpt">散熱分歧管CDM | 熱交換器 | 液冷散熱模組 | 氫能源</td>
+</tr><tr data-lamp="🟠" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-above">
+<td class="c-rank">60</td>
+<td class="c-code">3044</td>
+<td class="c-name">健鼎</td>
+<td class="c-ind">電子上游-PCB-製造</td>
+<td class="c-lamp"><span class="lamp lamp-orange">🟠 週線回升初期</span></td>
+<td class="c-score"><b>6.5</b><div class="sc-bar"><i style="width:6.5%"></i></div></td>
+<td class="c-pos"><span class="pos-above">年線之上</span></td>
+<td class="c-num">515.00</td>
+<td class="c-num v-good">+16.9%</td>
+<td class="c-num v-bad">-0.2%</td>
+<td class="c-num v-bad">-14.6%</td>
+<td class="c-kd">77<span class="sep">/</span>73</td>
+<td class="c-wk"><div class="wk-cell"><span>45</span><div class="wk-bar"><i class="b-orange" style="width:44.78%"></i></div><small>+30</small></div></td>
+<td class="c-num">68</td>
+<td class="c-num">0.80</td>
+<td class="c-num">4.4%</td>
+<td class="c-gene"><span class="v-good">+1.0</span> / <span class="v-good">+2.3</span> / <span class="v-good"><b>+3.3</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai2">AI×2</span></td>
+<td class="c-cpt">伺服器PCB大廠 | 記憶體PCB | 高密度HDI | 汽車板</td>
+</tr><tr data-lamp="🟠" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-mild">
+<td class="c-rank">61</td>
+<td class="c-code">2317</td>
+<td class="c-name">鴻海</td>
+<td class="c-ind">電子中游-EMS</td>
+<td class="c-lamp"><span class="lamp lamp-orange">🟠 週線回升初期</span></td>
+<td class="c-score"><b>6.3</b><div class="sc-bar"><i style="width:6.3%"></i></div></td>
+<td class="c-pos"><span class="pos-mild">輕度回檔</span></td>
+<td class="c-num">223.00</td>
+<td class="c-num v-bad">-6.0%</td>
+<td class="c-num v-bad">-7.1%</td>
+<td class="c-num v-bad">-27.8%</td>
+<td class="c-kd">68<span class="sep">/</span>63</td>
+<td class="c-wk"><div class="wk-cell"><span>27</span><div class="wk-bar"><i class="b-orange" style="width:26.7%"></i></div><small>+48</small></div></td>
+<td class="c-num">44</td>
+<td class="c-num">0.89</td>
+<td class="c-num">1.5%</td>
+<td class="c-gene"><span class="v-good">+1.0</span> / <span class="v-good">+1.6</span> / <span class="v-good"><b>+0.7</b></span></td>
+<td class="c-exit">⚡ 10MA勝出 (短打落袋更穩</td>
+<td class="c-ai"><span class="ai-b ai2">AI×4</span></td>
+<td class="c-cpt">全球EMS代工龍頭 | GB200伺服器機櫃 | 輝達GPU組裝 | 谷歌TPU</td>
+</tr><tr data-lamp="🟠" data-crash="0" data-gene="0" data-ai="0" data-pos="pos-mild">
+<td class="c-rank">62</td>
+<td class="c-code">7718</td>
+<td class="c-name">友鋮</td>
+<td class="c-ind">傳產-電機</td>
+<td class="c-lamp"><span class="lamp lamp-orange">🟠 週線回升初期</span></td>
+<td class="c-score"><b>6.2</b><div class="sc-bar"><i style="width:6.2%"></i></div></td>
+<td class="c-pos"><span class="pos-mild">輕度回檔</span></td>
+<td class="c-num">43.00</td>
+<td class="c-num v-bad">-7.5%</td>
+<td class="c-num v-bad">-5.2%</td>
+<td class="c-num v-bad">-21.8%</td>
+<td class="c-kd">20<span class="sep">/</span>26</td>
+<td class="c-wk"><div class="wk-cell"><span>27</span><div class="wk-bar"><i class="b-orange" style="width:27.02%"></i></div><small>+48</small></div></td>
+<td class="c-num">26</td>
+<td class="c-num">5.75</td>
+<td class="c-num">0.8%</td>
+<td class="c-gene"><span class="v-bad">-1.1</span> / <span class="v-bad">-1.3</span> / <span class="v-bad"><b>-1.1</b></span></td>
+<td class="c-exit">🏃 5MA勝出 (極短打快進快出</td>
+<td class="c-ai"><span class="ai-b ai0">—</span></td>
+<td class="c-cpt">螺絲螺帽 | 汽車零件 | 基礎建設</td>
+</tr><tr data-lamp="🟠" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-above">
+<td class="c-rank">63</td>
+<td class="c-code">2330</td>
+<td class="c-name">台積電</td>
+<td class="c-ind">電子上游-IC-代工</td>
+<td class="c-lamp"><span class="lamp lamp-orange">🟠 週線回升初期</span></td>
+<td class="c-score"><b>3.7</b><div class="sc-bar"><i style="width:3.7%"></i></div></td>
+<td class="c-pos"><span class="pos-above">年線之上</span></td>
+<td class="c-num">2260.00</td>
+<td class="c-num v-good">+5.4%</td>
+<td class="c-num v-bad">-4.4%</td>
+<td class="c-num v-bad">-12.6%</td>
+<td class="c-kd">79<span class="sep">/</span>73</td>
+<td class="c-wk"><div class="wk-cell"><span>36</span><div class="wk-bar"><i class="b-orange" style="width:35.54%"></i></div><small>+40</small></div></td>
+<td class="c-num">72</td>
+<td class="c-num">1.12</td>
+<td class="c-num">0.5%</td>
+<td class="c-gene"><span class="v-good">+0.6</span> / <span class="v-good">+1.4</span> / <span class="v-good"><b>+1.8</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai2">AI×2</span></td>
+<td class="c-cpt">晶圓代工全球龍頭 | CoWoS先進封測 | 谷歌TPU | 輝達GPU | 超</td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="0" data-pos="pos-above">
+<td class="c-rank">64</td>
+<td class="c-code">2069</td>
+<td class="c-name">運錩</td>
+<td class="c-ind">傳產-鋼鐵</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>3.4</b><div class="sc-bar"><i style="width:3.4%"></i></div></td>
+<td class="c-pos"><span class="pos-above">年線之上</span></td>
+<td class="c-num">22.80</td>
+<td class="c-num v-good">+12.1%</td>
+<td class="c-num v-bad">-6.6%</td>
+<td class="c-num v-bad">-21.2%</td>
+<td class="c-kd">70<span class="sep">/</span>58</td>
+<td class="c-wk"><div class="wk-cell"><span>24</span><div class="wk-bar"><i class="b-grey" style="width:24.41%"></i></div><small>+51</small></div></td>
+<td class="c-num">59</td>
+<td class="c-num">2.45</td>
+<td class="c-num">4.3%</td>
+<td class="c-gene"><span class="v-bad">-0.2</span> / <span class="v-good">+0.1</span> / <span class="v-good"><b>+1.7</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai0">—</span></td>
+<td class="c-cpt">不鏽鋼裁剪 | 金屬材料 | 車用零件 | 鋼捲加工 | 基礎建設</td>
+</tr><tr data-lamp="🟠" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-above">
+<td class="c-rank">65</td>
+<td class="c-code">3231</td>
+<td class="c-name">緯創</td>
+<td class="c-ind">電子下游-筆記型電腦</td>
+<td class="c-lamp"><span class="lamp lamp-orange">🟠 週線回升初期</span></td>
+<td class="c-score"><b>2.8</b><div class="sc-bar"><i style="width:2.8%"></i></div></td>
+<td class="c-pos"><span class="pos-above">年線之上</span></td>
+<td class="c-num">164.00</td>
+<td class="c-num v-good">+4.6%</td>
+<td class="c-num v-bad">-7.6%</td>
+<td class="c-num v-bad">-17.2%</td>
+<td class="c-kd">75<span class="sep">/</span>72</td>
+<td class="c-wk"><div class="wk-cell"><span>32</span><div class="wk-bar"><i class="b-orange" style="width:31.75%"></i></div><small>+43</small></div></td>
+<td class="c-num">61</td>
+<td class="c-num">0.79</td>
+<td class="c-num">4.8%</td>
+<td class="c-gene"><span class="v-good">+1.0</span> / <span class="v-good">+1.1</span> / <span class="v-good"><b>+1.4</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai2">AI×4</span></td>
+<td class="c-cpt">AI伺服器基板龍頭 | 特斯拉Dojo主板 | 輝達GPU基板 | 超微AMD伺</td>
+</tr><tr data-lamp="🟠" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-above">
+<td class="c-rank">66</td>
+<td class="c-code">3443</td>
+<td class="c-name">創意</td>
+<td class="c-ind">電子上游-IP/ASIC</td>
+<td class="c-lamp"><span class="lamp lamp-orange">🟠 週線回升初期</span></td>
+<td class="c-score"><b>2.7</b><div class="sc-bar"><i style="width:2.7%"></i></div></td>
+<td class="c-pos"><span class="pos-above">年線之上</span></td>
+<td class="c-num">6730.00</td>
+<td class="c-num v-good">+48.7%</td>
+<td class="c-num v-bad">-5.0%</td>
+<td class="c-num v-bad">-21.8%</td>
+<td class="c-kd">70<span class="sep">/</span>54</td>
+<td class="c-wk"><div class="wk-cell"><span>37</span><div class="wk-bar"><i class="b-orange" style="width:37.39%"></i></div><small>+38</small></div></td>
+<td class="c-num">71</td>
+<td class="c-num">1.40</td>
+<td class="c-num">11.6%</td>
+<td class="c-gene"><span class="v-good">+3.0</span> / <span class="v-good">+2.5</span> / <span class="v-good"><b>+1.4</b></span></td>
+<td class="c-exit">🏃 5MA勝出 (極短打快進快出</td>
+<td class="c-ai"><span class="ai-b ai1">AI×1</span></td>
+<td class="c-cpt">ASIC設計大廠 | 谷歌TPU晶片 | 微軟自研晶片 | 特斯拉Dojo | </td>
+</tr><tr data-lamp="⚪" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-mild">
+<td class="c-rank">67</td>
+<td class="c-code">3580</td>
+<td class="c-name">友威科</td>
+<td class="c-ind">電子中游-儀器設備工程</td>
+<td class="c-lamp"><span class="lamp lamp-grey">⚪ 底部盤整</span></td>
+<td class="c-score"><b>2.2</b><div class="sc-bar"><i style="width:2.2%"></i></div></td>
+<td class="c-pos"><span class="pos-mild">輕度回檔</span></td>
+<td class="c-num">81.60</td>
+<td class="c-num v-bad">-2.6%</td>
+<td class="c-num v-bad">-13.5%</td>
+<td class="c-num v-bad">-32.8%</td>
+<td class="c-kd">78<span class="sep">/</span>67</td>
+<td class="c-wk"><div class="wk-cell"><span>25</span><div class="wk-bar"><i class="b-grey" style="width:24.87%"></i></div><small>+50</small></div></td>
+<td class="c-num">44</td>
+<td class="c-num">1.06</td>
+<td class="c-num">29.8%</td>
+<td class="c-gene"><span class="v-bad">-1.0</span> / <span class="v-bad">-0.5</span> / <span class="v-bad"><b>-0.1</b></span></td>
+<td class="c-exit">🔥 20MA勝出 (抱波段利潤最</td>
+<td class="c-ai"><span class="ai-b ai1">AI×1</span></td>
+<td class="c-cpt">FOPLP設備 | 先進封裝濺鍍設備 | 半導體設備 | CoWoS相關 | 鍍</td>
+</tr><tr data-lamp="🟠" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-above">
+<td class="c-rank">68</td>
+<td class="c-code">3711</td>
+<td class="c-name">日月光投控</td>
+<td class="c-ind">電子上游-IC-封測</td>
+<td class="c-lamp"><span class="lamp lamp-orange">🟠 週線回升初期</span></td>
+<td class="c-score"><b>1.1</b><div class="sc-bar"><i style="width:1.1%"></i></div></td>
+<td class="c-pos"><span class="pos-above">年線之上</span></td>
+<td class="c-num">579.00</td>
+<td class="c-num v-good">+15.1%</td>
+<td class="c-num v-bad">-7.7%</td>
+<td class="c-num v-bad">-24.0%</td>
+<td class="c-kd">77<span class="sep">/</span>68</td>
+<td class="c-wk"><div class="wk-cell"><span>30</span><div class="wk-bar"><i class="b-orange" style="width:29.71%"></i></div><small>+45</small></div></td>
+<td class="c-num">68</td>
+<td class="c-num">1.58</td>
+<td class="c-num">1.1%</td>
+<td class="c-gene"><span class="v-good">+2.2</span> / <span class="v-good">+2.7</span> / <span class="v-good"><b>+0.6</b></span></td>
+<td class="c-exit">⚡ 10MA勝出 (短打落袋更穩</td>
+<td class="c-ai"><span class="ai-b ai2">AI×2</span></td>
+<td class="c-cpt">半導體封測全球龍頭 | CoWoS後段封測 | 谷歌TPU | 輝達GPU | </td>
+</tr><tr data-lamp="🟠" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-above">
+<td class="c-rank">69</td>
+<td class="c-code">2454</td>
+<td class="c-name">聯發科</td>
+<td class="c-ind">電子上游-IC-設計</td>
+<td class="c-lamp"><span class="lamp lamp-orange">🟠 週線回升初期</span></td>
+<td class="c-score"><b>0.0</b><div class="sc-bar"><i style="width:0.0%"></i></div></td>
+<td class="c-pos"><span class="pos-above">年線之上</span></td>
+<td class="c-num">3850.00</td>
+<td class="c-num v-good">+22.0%</td>
+<td class="c-num v-bad">-9.7%</td>
+<td class="c-num v-bad">-27.2%</td>
+<td class="c-kd">57<span class="sep">/</span>62</td>
+<td class="c-wk"><div class="wk-cell"><span>29</span><div class="wk-bar"><i class="b-orange" style="width:28.72%"></i></div><small>+46</small></div></td>
+<td class="c-num">66</td>
+<td class="c-num">1.26</td>
+<td class="c-num">3.0%</td>
+<td class="c-gene"><span class="v-good">+3.4</span> / <span class="v-good">+2.1</span> / <span class="v-bad"><b>-0.2</b></span></td>
+<td class="c-exit">🏃 5MA勝出 (極短打快進快出</td>
+<td class="c-ai"><span class="ai-b ai2">AI×2</span></td>
+<td class="c-cpt">晶片設計龍頭 | 谷歌TPU邊緣AI | 邊緣AI處理器 | 5G/6G通訊晶片</td>
+</tr><tr data-lamp="🟠" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-above">
+<td class="c-rank">70</td>
+<td class="c-code">3035</td>
+<td class="c-name">智原</td>
+<td class="c-ind">電子上游-IP/ASIC</td>
+<td class="c-lamp"><span class="lamp lamp-orange">🟠 週線回升初期</span></td>
+<td class="c-score"><b>0.0</b><div class="sc-bar"><i style="width:0.0%"></i></div></td>
+<td class="c-pos"><span class="pos-above">年線之上</span></td>
+<td class="c-num">186.50</td>
+<td class="c-num v-good">+3.5%</td>
+<td class="c-num v-bad">-1.3%</td>
+<td class="c-num v-bad">-20.0%</td>
+<td class="c-kd">67<span class="sep">/</span>59</td>
+<td class="c-wk"><div class="wk-cell"><span>35</span><div class="wk-bar"><i class="b-orange" style="width:35.04%"></i></div><small>+40</small></div></td>
+<td class="c-num">47</td>
+<td class="c-num">7.23</td>
+<td class="c-num">13.9%</td>
+<td class="c-gene"><span class="v-bad">-0.4</span> / <span class="v-bad">-0.2</span> / <span class="v-bad"><b>-0.7</b></span></td>
+<td class="c-exit">⚡ 10MA勝出 (短打落袋更穩</td>
+<td class="c-ai"><span class="ai-b ai2">AI×4</span></td>
+<td class="c-cpt">ASIC設計服務 | 矽智財(IP) | 邊緣運算晶片 | 網通系統SOC | </td>
+</tr><tr data-lamp="🟡" data-crash="0" data-gene="0" data-ai="0" data-pos="pos-above">
+<td class="c-rank">71</td>
+<td class="c-code">3293</td>
+<td class="c-name">鈊象</td>
+<td class="c-ind">軟體-遊戲</td>
+<td class="c-lamp"><span class="lamp lamp-yellow">🟡 週線翻上中</span></td>
+<td class="c-score"><b>0.0</b><div class="sc-bar"><i style="width:0.0%"></i></div></td>
+<td class="c-pos"><span class="pos-above">年線之上</span></td>
+<td class="c-num">801.00</td>
+<td class="c-num v-good">+7.3%</td>
+<td class="c-num v-good">+3.9%</td>
+<td class="c-num v-bad">-2.2%</td>
+<td class="c-kd">73<span class="sep">/</span>73</td>
+<td class="c-wk"><div class="wk-cell"><span>69</span><div class="wk-bar"><i class="b-yellow" style="width:69.03%"></i></div><small>+6</small></div></td>
+<td class="c-num">83</td>
+<td class="c-num">1.19</td>
+<td class="c-num">2.3%</td>
+<td class="c-gene"><span class="v-bad">-0.5</span> / <span class="v-bad">-0.2</span> / <span class="v-bad"><b>-0.9</b></span></td>
+<td class="c-exit">⚡ 10MA勝出 (短打落袋更穩</td>
+<td class="c-ai"><span class="ai-b ai0">—</span></td>
+<td class="c-cpt">遊戲產業龍頭 | 文化創意 | 數位內容 | 高獲利高配息 | 數位博弈平台</td>
+</tr><tr data-lamp="🟡" data-crash="0" data-gene="0" data-ai="1" data-pos="pos-above">
+<td class="c-rank">72</td>
+<td class="c-code">3661</td>
+<td class="c-name">世芯-KY</td>
+<td class="c-ind">電子上游-IP/ASIC</td>
+<td class="c-lamp"><span class="lamp lamp-yellow">🟡 週線翻上中</span></td>
+<td class="c-score"><b>0.0</b><div class="sc-bar"><i style="width:0.0%"></i></div></td>
+<td class="c-pos"><span class="pos-above">年線之上</span></td>
+<td class="c-num">4220.00</td>
+<td class="c-num v-good">+13.5%</td>
+<td class="c-num v-good">+13.8%</td>
+<td class="c-num v-bad">-21.5%</td>
+<td class="c-kd">71<span class="sep">/</span>69</td>
+<td class="c-wk"><div class="wk-cell"><span>56</span><div class="wk-bar"><i class="b-yellow" style="width:55.55%"></i></div><small>+20</small></div></td>
+<td class="c-num">46</td>
+<td class="c-num">2.24</td>
+<td class="c-num">23.7%</td>
+<td class="c-gene"><span class="v-bad">-0.1</span> / <span class="v-good">+1.9</span> / <span class="v-bad"><b>-0.3</b></span></td>
+<td class="c-exit">⚡ 10MA勝出 (短打落袋更穩</td>
+<td class="c-ai"><span class="ai-b ai2">AI×2</span></td>
+<td class="c-cpt">ASIC設計龍頭 | 特斯拉Dojo晶片 | 亞馬遜AWS自研晶片 | 7nm以</td>
+</tr><tr data-lamp="🟡" data-crash="0" data-gene="0" data-ai="0" data-pos="pos-above">
+<td class="c-rank">73</td>
+<td class="c-code">4106</td>
+<td class="c-name">雃博</td>
+<td class="c-ind">傳產-生技</td>
+<td class="c-lamp"><span class="lamp lamp-yellow">🟡 週線翻上中</span></td>
+<td class="c-score"><b>0.0</b><div class="sc-bar"><i style="width:0.0%"></i></div></td>
+<td class="c-pos"><span class="pos-above">年線之上</span></td>
+<td class="c-num">24.40</td>
+<td class="c-num v-good">+4.1%</td>
+<td class="c-num v-good">+0.8%</td>
+<td class="c-num v-bad">-3.7%</td>
+<td class="c-kd">56<span class="sep">/</span>68</td>
+<td class="c-wk"><div class="wk-cell"><span>60</span><div class="wk-bar"><i class="b-yellow" style="width:60.35%"></i></div><small>+15</small></div></td>
+<td class="c-num">72</td>
+<td class="c-num">0.30</td>
+<td class="c-num">2.0%</td>
+<td class="c-gene"><span class="v-bad">-0.5</span> / <span class="v-bad">-0.4</span> / <span class="v-bad"><b>-0.7</b></span></td>
+<td class="c-exit">⚡ 10MA勝出 (短打落袋更穩</td>
+<td class="c-ai"><span class="ai-b ai0">—</span></td>
+<td class="c-cpt">醫療器材 | 呼吸治療 | 居家長照 | 防疫設備 | 睡眠呼吸機</td>
+</tr><tr data-lamp="🟡" data-crash="0" data-gene="0" data-ai="0" data-pos="pos-above">
+<td class="c-rank">74</td>
+<td class="c-code">4163</td>
+<td class="c-name">鐿鈦</td>
+<td class="c-ind">傳產-生技</td>
+<td class="c-lamp"><span class="lamp lamp-yellow">🟡 週線翻上中</span></td>
+<td class="c-score"><b>0.0</b><div class="sc-bar"><i style="width:0.0%"></i></div></td>
+<td class="c-pos"><span class="pos-above">年線之上</span></td>
+<td class="c-num">131.50</td>
+<td class="c-num v-good">+13.6%</td>
+<td class="c-num v-good">+2.3%</td>
+<td class="c-num v-bad">-12.3%</td>
+<td class="c-kd">87<span class="sep">/</span>83</td>
+<td class="c-wk"><div class="wk-cell"><span>50</span><div class="wk-bar"><i class="b-yellow" style="width:50.07%"></i></div><small>+25</small></div></td>
+<td class="c-num">62</td>
+<td class="c-num">0.06</td>
+<td class="c-num">0.8%</td>
+<td class="c-gene"><span class="v-bad">-0.2</span> / <span class="v-bad">-0.6</span> / <span class="v-bad"><b>-2.1</b></span></td>
+<td class="c-exit">🏃 5MA勝出 (極短打快進快出</td>
+<td class="c-ai"><span class="ai-b ai0">—</span></td>
+<td class="c-cpt">醫療器材 | 骨科植入物 | 航太零件 | 牙科器械 | 精密微創手術</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<div class="legend">
+<b>📐 潛力分公式（0~100）</b><br>
+　<code>深跌分 50</code> = min(50, 距年線跌幅 × 0.833)　→ 距年線 -60% 拿滿分<br>
+　<code>基因分 50</code> = min(50, 20MA期望報酬 × 2.0)　→ 20MA 期望 +25% 拿滿分<br>
+<br>
+<b>🚦 時機燈號（回測依據：411 天 / 747,226 筆）</b><br>
+　<code>🟢 可進場</code>　週K ≥ 75 且 日K ≥ 75　→ 歷史 5日 +0.74% / 勝率 45.4% / <b>20日 +2.59%</b><br>
+　<code>🟡 翻上中</code>　週K 50~75　→ 週線正在轉，準備扣扳機<br>
+　<code>🟠 回升初期</code>　週K 25~50　→ 週線剛離開底部<br>
+　<code>⚪ 底部盤整</code>　週K &lt; 25　→ 還在打底，只看不碰<br>
+　<span style="color:#f87171">⚠️ 週K 低 + 日K 高 = 逃命波</span>　回測 日K&gt;75+週K&lt;25 為 <b>-0.46%</b>／勝率 35.7%，越嚴格越差<br>
+<br>
+<b>💡 使用邏輯</b><br>
+　1. 先看<b>潛力分</b>排序 → 找出「跌最深 × 基因最強」的佈局名單<br>
+　2. 再看<b>時機燈號</b> → 只有亮 🟢 才是進場點；🟡 是準備、🟠⚪ 是觀察<br>
+　3. 「重挫 × 基因強」是最有價值的組合：跌幅已反映、歷史上抱得住<br>
+　4. AI 欄位：<code>AI×2+</code> 純 AI 股波動大、<code>AI×1</code> 沾 AI 但未過熱（回測最佳 +1.75%）、<code>—</code> 無 AI 題材（回測最弱 +0.62%）
+</div>
+
+</div>
+<script>
+const tb=document.getElementById('tb').tBodies[0];
+const rows=[...tb.rows];
+let curF='all';
+function apply(){
+  const q=document.getElementById('q').value.trim().toLowerCase();
+  rows.forEach(r=>{
+    let ok=true;
+    if(curF==='green') ok = r.dataset.lamp==='🟢';
+    else if(curF==='yellow') ok = r.dataset.lamp==='🟡';
+    else if(curF==='crash') ok = r.dataset.crash==='1';
+    else if(curF==='gene') ok = r.dataset.gene==='1';
+    else if(curF==='both') ok = r.dataset.crash==='1' && r.dataset.gene==='1';
+    else if(curF==='ai') ok = r.dataset.ai==='1';
+    if(ok && q) ok = r.innerText.toLowerCase().includes(q);
+    r.style.display = ok?'':'none';
+  });
+}
+document.querySelectorAll('.filters button').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.filters button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on'); curF=b.dataset.f; apply();
+  };
+});
+document.getElementById('q').oninput=apply;
+</script>
+</body>
+</html>

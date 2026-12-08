@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-TW"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>排程任務健康 - 2026-12-08</title>
+<style>
+:root{--bg:#080d18;--card:#111c2e;--line:#243247;--txt:#cbd5e1;--dim:#7f8ea3;
+--g:#4ade80;--y:#fbbf24;--r:#f87171;--b:#38bdf8;--p:#c084fc}
+*{box-sizing:border-box}
+body{background:radial-gradient(circle at 20% 0%,#132033 0%,#080d18 55%);color:var(--txt);
+font-family:'Segoe UI','Microsoft JhengHei',sans-serif;margin:0;padding:20px;min-height:100vh}
+.wrap{max-width:1680px;margin:0 auto}
+.hd{background:linear-gradient(135deg,#16263d,#0a1220);border-radius:16px;padding:22px 26px;
+border:1px solid var(--line);margin-bottom:16px;box-shadow:0 12px 40px rgba(0,0,0,.6);position:relative;overflow:hidden}
+.hd::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+background:linear-gradient(90deg,#fb923c,#fbbf24,#4ade80)}
+.hd h1{font-size:1.5rem;font-weight:800;margin:0 0 6px;
+background:linear-gradient(90deg,#fdba74,#fcd34d,#86efac);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hd .sub{color:var(--dim);font-size:.86rem}
+.hd .meta{display:flex;gap:22px;margin-top:12px;flex-wrap:wrap;font-size:.8rem;color:var(--dim)}
+.hd .meta i{color:#7dd3fc;font-style:normal;font-weight:700}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:16px}
+.chip{background:linear-gradient(160deg,#12203a,#0d1727);border:1px solid var(--line);
+border-radius:12px;padding:12px 14px;text-align:center}
+.chip b{display:block;font-size:1.5rem;font-family:Consolas,monospace;line-height:1.1}
+.chip span{font-size:.72rem;color:var(--dim);display:block;margin-top:4px}
+.al{display:flex;gap:8px;align-items:center;padding:10px 15px;border-radius:10px;margin-bottom:7px;
+font-size:.83rem;border:1px solid}
+.al b{color:#fff;font-weight:700}
+.al.g{background:rgba(74,222,128,.07);border-color:rgba(74,222,128,.3);color:#86efac}
+.al.y{background:rgba(251,191,36,.07);border-color:rgba(251,191,36,.32);color:#fcd34d}
+.al.r{background:rgba(248,113,113,.08);border-color:rgba(248,113,113,.35);color:#fca5a5}
+.tb{width:100%;border-collapse:collapse;background:linear-gradient(160deg,#12203a,#0d1727);
+border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:.8rem}
+.tb th{background:#0d1727;color:#94a3b8;font-weight:600;text-align:left;padding:10px 12px;
+border-bottom:1px solid var(--line);white-space:nowrap;font-size:.76rem}
+.tb td{padding:9px 12px;border-bottom:1px solid #1a2537;vertical-align:middle}
+.tb tr:last-child td{border-bottom:none}
+.tb tr:hover td{background:rgba(56,189,248,.05)}
+.nm{color:#e2e8f0;font-weight:600;max-width:280px}
+.mono{font-family:Consolas,monospace;font-size:.76rem}
+.dim{color:var(--dim)}
+.ctr{text-align:center}
+.act{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bd{display:inline-block;padding:2px 9px;border-radius:20px;font-size:.7rem;font-weight:700;white-space:nowrap}
+.bd-g{background:rgba(74,222,128,.14);color:#86efac;border:1px solid rgba(74,222,128,.35)}
+.bd-y{background:rgba(251,191,36,.14);color:#fcd34d;border:1px solid rgba(251,191,36,.38)}
+.bd-r{background:rgba(248,113,113,.14);color:#fca5a5;border:1px solid rgba(248,113,113,.4)}
+.bd-n{background:rgba(100,116,139,.18);color:#94a3b8;border:1px solid rgba(100,116,139,.4)}
+.bd-s{background:rgba(56,189,248,.10);color:#7dd3fc;border:1px solid rgba(56,189,248,.28)}
+.c-g{color:var(--g)} .c-y{color:var(--y)} .c-r{color:var(--r)} .c-dim{color:#64748b}
+.r-error td:first-child{box-shadow:inset 3px 0 0 var(--r)}
+.r-warn td:first-child{box-shadow:inset 3px 0 0 var(--y)}
+.r-disabled td{opacity:.55}
+.ft{margin-top:14px;font-size:.74rem;color:#5b6b80;line-height:1.8}
+</style></head><body><div class="wrap">
+
+<div class="hd">
+  <h1>⏱ 排程任務健康</h1>
+  <div class="sub">工作排程器根目錄 <b>\</b> 全部任務 ｜ 下次執行：ZenAI_每日盤後衍生品採集 <span class="dim">@ 2026-12-08 16:30:00</span></div>
+  <div class="meta">
+    <span>任務 <i>27</i></span>
+    <span>失敗 <i style="color:#f87171">2</i></span>
+    <span>未開補跑 <i style="color:#4ade80">0</i></span>
+    <span>已停用 <i>3</i></span>
+    <span>採集時間 <i>2026-12-08 15:50</i></span>
+    <span>主機 <i>PC048000110</i></span>
+  </div>
+</div>
+
+<div class="chips">
+  <div class="chip"><b class="c-g">16</b><span>正常</span></div>
+  <div class="chip"><b class="c-y">0</b><span>未開漏跑補跑</span></div>
+  <div class="chip"><b class="c-r">2</b><span>上次執行失敗</span></div>
+  <div class="chip"><b class="c-dim">3</b><span>已停用</span></div>
+  <div class="chip"><b style="color:#7dd3fc">6</b><span>系統內建</span></div>
+</div>
+
+<div class="al r"><b>分價量表每日更新</b> 上次結果 0xC000013A （2026-12-07 22:40:39）</div><div class="al r"><b>36類股比率更新</b> 上次結果 0xC000013A （2026-12-08 09:15:00）</div>
+
+<table class="tb">
+<thead><tr>
+  <th>任務名稱</th><th>判定</th><th>狀態</th><th>補跑</th><th>登入類型</th>
+  <th>上次執行</th><th>上次結果</th><th>下次執行</th><th>執行程式</th>
+</tr></thead>
+<tbody>
+<tr class="r-error">
+  <td class="nm">分價量表每日更新</td>
+  <td><span class="bd bd-r">失敗</span></td>
+  <td class="mono">Ready</td>
+  <td class="ctr"><span class="c-g">✓</span></td>
+  <td class="mono dim">Interactive</td>
+  <td class="mono dim">2026-12-07 22:40:39</td>
+  <td class="mono c-y">0XC000013A 中斷</td>
+  <td class="mono">2026-12-08 16:35:00</td>
+  <td class="mono dim act" title="C:\Users\zen29\OneDrive\桌面\bat\run_sync_daily_pv分價量表.bat ; C:\Users\zen29\OneDrive\桌面\bat\玩股網etf.bat ; C:\Users\zen29\OneDrive\桌面\bat\玩股網三大法人.bat ; C:\Users\zen29\OneDrive\桌面\bat\戰情二室圖形更新.bat">run_sync_daily_pv分價量表.bat</td>
+</tr><tr class="r-error">
+  <td class="nm">36類股比率更新</td>
+  <td><span class="bd bd-r">失敗</span></td>
+  <td class="mono">Ready</td>
+  <td class="ctr"><span class="c-dim">—</span></td>
+  <td class="mono dim">Interactive</td>
+  <td class="mono dim">2026-12-08 09:15:00</td>
+  <td class="mono c-y">0XC000013A 中斷</td>
+  <td class="mono">2026-12-09 09:15:00</td>
+  <td class="mono dim act" title="C:\Users\zen29\OneDrive\桌面\bat\36類股比率更新.bat">36類股比率更新.bat</td>
+</tr><tr class="r-disabled">
+  <td class="nm">GMSRamFolder</td>
+  <td><span class="bd bd-n">已停用</span></td>
+  <td class="mono">Disabled</td>
+  <td class="ctr"><span class="c-dim">—</span></td>
+  <td class="mono dim">Interactive</td>
+  <td class="mono dim">2025-01-20 07:28:44</td>
+  <td class="mono c-g">0x0</td>
+  <td class="mono">—</td>
+  <td class="mono dim act" title=""C:\Program Files (x86)\GiMeSpace RAMFolder\RAMFolder.exe"">RAMFolder.exe"</td>
+</tr><tr class="r-disabled">
+  <td class="nm">NVIDIA App SelfUpdate_{B2FE1952-0186-46C3-BAEC-A80AA35AC5B8}</td>
+  <td><span class="bd bd-n">已停用</span></td>
+  <td class="mono">Disabled</td>
+  <td class="ctr"><span class="c-g">✓</span></td>
+  <td class="mono dim">Group</td>
+  <td class="mono dim">1999-11-30 00:00:00</td>
+  <td class="mono c-dim">0X41303</td>
+  <td class="mono">—</td>
+  <td class="mono dim act" title=""C:\Program Files\NVIDIA Corporation\NVIDIA App\CEF\NVIDIA App.exe"">NVIDIA App.exe"</td>
+</tr><tr class="r-disabled">
+  <td class="nm">iGoAudioTaskSession</td>
+  <td><span class="bd bd-n">已停用</span></td>
+  <td class="mono">Disabled</td>
+  <td class="ctr"><span class="c-g">✓</span></td>
+  <td class="mono dim">Group</td>
+  <td class="mono dim">2025-05-21 07:20:44</td>
+  <td class="mono c-r">0X40010004</td>
+  <td class="mono">—</td>
+  <td class="mono dim act" title="C:\Windows\System32\DriverStore\FileRepository\igoaudioservice.inf_amd64_a65bb309c527455c\iGoSwServer.exe">iGoSwServer.exe</td>
+</tr><tr class="r-ok">
+  <td class="nm">ZenAI_每日盤後衍生品採集</td>
+  <td><span class="bd bd-g">正常</span></td>
+  <td class="mono">Ready</td>
+  <td class="ctr"><span class="c-g">✓</span></td>
+  <td class="mono dim">Interactive</td>
+  <td class="mono dim">2026-11-11 16:30:00</td>
+  <td class="mono c-g">0x0</td>
+  <td class="mono">2026-12-08 16:30:00</td>
+  <td class="mono dim act" title="C:\test_c\auto_aftermarket_derivatives.bat">auto_aftermarket_derivatives.bat</td>
+</tr><tr class="r-ok">
+  <td class="nm">圖形選股</td>
+  <td><span class="bd bd-g">正常</span></td>
+  <td class="mono">Ready</td>
+  <td class="ctr"><span class="c-g">✓</span></td>
+  <td class="mono dim">Interactive</td>
+  <td class="mono dim">2026-12-07 22:40:02</td>
+  <td class="mono c-g">0x0</td>
+  <td class="mono">2026-12-08 16:40:00</td>
+  <td class="mono dim act" title="C:\Users\zen29\OneDrive\桌面\bat\圖形選股.bat">圖形選股.bat</td>
+</tr><tr class="r-ok">
+  <td class="nm">60大核武量化真實波段回測巡航艦</td>
+  <td><span class="bd bd-g">正常</span></td>
+  <td class="mono">Ready</td>
+  <td class="ctr"><span class="c-dim">—</span></td>
+  <td class="mono dim">Interactive</td>
+  <td class="mono dim">2026-12-07 23:30:00</td>
+  <td class="mono c-g">0x0</td>
+  <td class="mono">2026-12-08 19:30:00</td>
+  <td class="mono dim act" title="C:\Users\zen29\OneDrive\桌面\bat\30大核武量化真實波段回測巡航艦.bat">30大核武量化真實波段回測巡航艦.bat</td>
+</tr><tr class="r-ok">
+  <td class="nm">zenai動能共振榜.bat</td>
+  <td><span class="bd bd-g">正常</span></td>
+  <td class="mono">Ready</td>
+  <td class="ctr"><span class="c-g">✓</span></td>
+  <td class="mono dim">Interactive</td>
+  <td class="mono dim">2026-12-07 23:40:00</td>
+  <td class="mono c-g">0x0</td>
+  <td class="mono">2026-12-08 19:40:00</td>
+  <td class="mono dim act" title="C:\Users\zen29\OneDrive\桌面\bat\zenai動能共振榜.bat">zenai動能共振榜.bat</td>
+</tr><tr class="r-ok">
+  <td class="nm">Zen_Warroom4_1950</td>
+  <td><span class="bd bd-g">正常</span></td>
+  <td class="mono">Ready</td>
+  <td class="ctr"><span class="c-g">✓</span></td>
+  <td class="mono dim">Interactive</td>
+  <td class="mono dim">1999-11-30 00:00:00</td>
+  <td class="mono c-dim">0X41303</td>
+  <td class="mono">2026-12-08 19:50:00</td>
+  <td class="mono dim act" title="C:\Users\zen29\OneDrive\桌面\bat\run_warroom4_1950.bat">run_warroom4_1950.bat</td>
+</tr><tr class="r-ok">
+  <td class="nm">overnight_us_sentiment_radar</td>
+  <td><span class="bd bd-g">正常</span></td>
+  <td class="mono">Ready</td>
+  <td class="ctr"><span class="c-dim">—</span></td>
+  <td class="mono dim">Password</td>
+  <td class="mono dim">2026-12-07 20:15:00</td>
+  <td class="mono c-g">0x0</td>
+  <td class="mono">2026-12-08 20:15:00</td>
+  <td class="mono dim act" title="C:\Users\zen29\OneDrive\桌面\bat\overnight_us_sentiment_radar.bat">overnight_us_sentiment_radar.bat</td>
+</tr><tr class="r-ok">
+  <td class="nm">ZenAI_SQL_Auto_Backup</td>
+  <td><span class="bd bd-g">正常</span></td>
+  <td class="mono">Ready</td>
+  <td class="ctr"><span class="c-g">✓</span></td>
+  <td class="mono dim">Interactive</td>
+  <td class="mono dim">2026-12-07 23:50:00</td>
+  <td class="mono c-g">0x0</td>
+  <td class="mono">2026-12-08 23:50:00</td>
+  <td class="mono dim act" title="C:\Users\zen29\OneDrive\桌面\bat\sql_backup_to_nas.bat">sql_backup_to_nas.bat</td>
+</tr><tr class="r-ok">
+  <td class="nm">自動定時關機</td>
+  <td><span class="bd bd-g">正常</span></td>
+  <td class="mono">Ready</td>
+  <td class="ctr"><span class="c-dim">—</span></td>
+  <td class="mono dim">Interactive</td>
+  <td class="mono dim">2026-12-08 02:30:31</td>
+  <td class="mono c-g">0x0</td>
+  <td class="mono">2026-12-09 02:30:30</td>
+  <td class="mono dim act" title="C:\Windows\System32\shutdown.exe">shutdown.exe</td>
+</tr><tr class="r-ok">
+  <td class="nm">ZenAI_00_Overnight_ADR_Playbook</td>
+  <td><span class="bd bd-g">正常</span></td>
+  <td class="mono">Ready</td>
+  <td class="ctr"><span class="c-g">✓</span></td>
+  <td class="mono dim">Password</td>
+  <td class="mono dim">2026-12-08 08:00:01</td>
+  <td class="mono c-g">0x0</td>
+  <td class="mono">2026-12-09 08:00:00</td>
+  <td class="mono dim act" title="C:\Users\zen29\OneDrive\桌面\bat\財經科技日報.bat">財經科技日報.bat</td>
+</tr><tr class="r-ok">
+  <td class="nm">ZenAI_0830_盤前晨會作戰晨報</td>
+  <td><span class="bd bd-g">正常</span></td>
+  <td class="mono">Ready</td>
+  <td class="ctr"><span class="c-g">✓</span></td>
+  <td class="mono dim">Password</td>
+  <td class="mono dim">2026-12-08 08:30:00</td>
+  <td class="mono c-g">0x0</td>
+  <td class="mono">2026-12-09 08:30:00</td>
+  <td class="mono dim act" title="C:\Users\zen29\OneDrive\桌面\bat\run_morning_brief.bat">run_morning_brief.bat</td>
+</tr><tr class="r-ok">
+  <td class="nm">ZenAI_01_Chief_Morning_Briefing</td>
+  <td><span class="bd bd-g">正常</span></td>
+  <td class="mono">Ready</td>
+  <td class="ctr"><span class="c-g">✓</span></td>
+  <td class="mono dim">Password</td>
+  <td class="mono dim">2026-12-08 08:40:01</td>
+  <td class="mono c-g">0x0</td>
+  <td class="mono">2026-12-09 08:40:00</td>
+  <td class="mono dim act" title="C:\Users\zen29\OneDrive\桌面\bat\總參謀長侯選股票解盤.bat">總參謀長侯選股票解盤.bat</td>
+</tr><tr class="r-ok">
+  <td class="nm">zenai_開盤劇本</td>
+  <td><span class="bd bd-g">正常</span></td>
+  <td class="mono">Ready</td>
+  <td class="ctr"><span class="c-g">✓</span></td>
+  <td class="mono dim">Password</td>
+  <td class="mono dim">2026-12-08 08:50:00</td>
+  <td class="mono c-g">0x0</td>
+  <td class="mono">2026-12-09 08:50:00</td>
+  <td class="mono dim act" title=""C:\Users\zen29\OneDrive\桌面\bat\美股隔夜對映及ADR 沙盤推演.bat"">美股隔夜對映及ADR 沙盤推演.bat"</td>
+</tr><tr class="r-ok">
+  <td class="nm">run_yahoo1龍頭</td>
+  <td><span class="bd bd-g">正常</span></td>
+  <td class="mono">Ready</td>
+  <td class="ctr"><span class="c-dim">—</span></td>
+  <td class="mono dim">Interactive</td>
+  <td class="mono dim">2026-12-08 14:20:00</td>
+  <td class="mono c-g">0x0</td>
+  <td class="mono">2026-12-09 09:20:00</td>
+  <td class="mono dim act" title="C:\Users\zen29\OneDrive\桌面\bat\run_yahoo1龍頭.bat">run_yahoo1龍頭.bat</td>
+</tr><tr class="r-ok">
+  <td class="nm">run_yahoo2自選股10至29</td>
+  <td><span class="bd bd-g">正常</span></td>
+  <td class="mono">Ready</td>
+  <td class="ctr"><span class="c-dim">—</span></td>
+  <td class="mono dim">Interactive</td>
+  <td class="mono dim">2026-12-08 14:30:00</td>
+  <td class="mono c-g">0x0</td>
+  <td class="mono">2026-12-09 09:30:00</td>
+  <td class="mono dim act" title="C:\Users\zen29\OneDrive\桌面\bat\run_yahoo2自選股10至29.bat">run_yahoo2自選股10至29.bat</td>
+</tr><tr class="r-ok">
+  <td class="nm">ZenAI_02_Chief_Portfolio_Audit</td>
+  <td><span class="bd bd-g">正常</span></td>
+  <td class="mono">Ready</td>
+  <td class="ctr"><span class="c-g">✓</span></td>
+  <td class="mono dim">Password</td>
+  <td class="mono dim">2026-12-08 13:45:01</td>
+  <td class="mono c-g">0x0</td>
+  <td class="mono">2026-12-09 13:45:00</td>
+  <td class="mono dim act" title="C:\Users\zen29\OneDrive\桌面\bat\參謀長虛擬操盤帳本.bat">參謀長虛擬操盤帳本.bat</td>
+</tr><tr class="r-ok">
+  <td class="nm">autorunyahoo</td>
+  <td><span class="bd bd-g">正常</span></td>
+  <td class="mono">Running</td>
+  <td class="ctr"><span class="c-dim">—</span></td>
+  <td class="mono dim">Interactive</td>
+  <td class="mono dim">2026-12-08 14:40:00</td>
+  <td class="mono c-dim">0X41301</td>
+  <td class="mono">2026-12-09 14:40:00</td>
+  <td class="mono dim act" title="C:\test_c\run_yahoo全部.bat">run_yahoo全部.bat</td>
+</tr><tr class="r-sys">
+  <td class="nm">User_Feed_Synchronization-{095E599F-F32D-41D4-8444-F150C1BE43AB}</td>
+  <td><span class="bd bd-s">系統</span></td>
+  <td class="mono">Ready</td>
+  <td class="ctr"><span class="c-g">✓</span></td>
+  <td class="mono dim">Interactive</td>
+  <td class="mono dim">2026-12-05 21:35:04</td>
+  <td class="mono c-g">0x0</td>
+  <td class="mono">2026-12-09 04:11:24</td>
+  <td class="mono dim act" title="C:\Windows\system32\msfeedssync.exe">msfeedssync.exe</td>
+</tr><tr class="r-sys">
+  <td class="nm">OneDrive Reporting Task-S-1-5-21-2485971836-1229015033-2397544340-1001</td>
+  <td><span class="bd bd-s">系統</span></td>
+  <td class="mono">Ready</td>
+  <td class="ctr"><span class="c-g">✓</span></td>
+  <td class="mono dim">Interactive</td>
+  <td class="mono dim">2026-12-08 13:32:12</td>
+  <td class="mono c-g">0x0</td>
+  <td class="mono">2026-12-09 13:32:11</td>
+  <td class="mono dim act" title="C:\Program Files\Microsoft OneDrive\OneDriveStandaloneUpdater.exe">OneDriveStandaloneUpdater.exe</td>
+</tr><tr class="r-sys">
+  <td class="nm">OneDrive Per-Machine Standalone Update Task</td>
+  <td><span class="bd bd-s">系統</span></td>
+  <td class="mono">Ready</td>
+  <td class="ctr"><span class="c-g">✓</span></td>
+  <td class="mono dim">ServiceAccount</td>
+  <td class="mono dim">2026-12-08 12:26:37</td>
+  <td class="mono c-r">0X8004EE04</td>
+  <td class="mono">2026-12-09 14:21:14</td>
+  <td class="mono dim act" title="C:\Program Files\Microsoft OneDrive\OneDriveStandaloneUpdater.exe">OneDriveStandaloneUpdater.exe</td>
+</tr><tr class="r-sys">
+  <td class="nm">GlaryInitialize</td>
+  <td><span class="bd bd-s">系統</span></td>
+  <td class="mono">Ready</td>
+  <td class="ctr"><span class="c-dim">—</span></td>
+  <td class="mono dim">Group</td>
+  <td class="mono dim">2026-12-08 08:39:46</td>
+  <td class="mono c-g">0x0</td>
+  <td class="mono">—</td>
+  <td class="mono dim act" title="C:\Program Files (x86)\Glary Utilities\Initialize.exe">Initialize.exe</td>
+</tr><tr class="r-sys">
+  <td class="nm">OneDrive Startup Task-S-1-5-21-2485971836-1229015033-2397544340-1001</td>
+  <td><span class="bd bd-s">系統</span></td>
+  <td class="mono">Disabled</td>
+  <td class="ctr"><span class="c-g">✓</span></td>
+  <td class="mono dim">Interactive</td>
+  <td class="mono dim">2026-12-07 07:59:37</td>
+  <td class="mono c-g">0x0</td>
+  <td class="mono">—</td>
+  <td class="mono dim act" title="C:\Program Files\Microsoft OneDrive\26.218.1108.0006\OneDriveLauncher.exe">OneDriveLauncher.exe</td>
+</tr><tr class="r-sys">
+  <td class="nm">WindowsUpdate</td>
+  <td><span class="bd bd-s">系統</span></td>
+  <td class="mono">Ready</td>
+  <td class="ctr"><span class="c-g">✓</span></td>
+  <td class="mono dim">Interactive</td>
+  <td class="mono dim">2026-12-08 08:39:46</td>
+  <td class="mono c-r">0X80070002</td>
+  <td class="mono">—</td>
+  <td class="mono dim act" title="C:\Program Files (x86)\i4Tools_v7.98.79_Setup\i4Tools_v7.98.79_Setup\dzaisizs_.exe">dzaisizs_.exe</td>
+</tr>
+</tbody></table>
+
+<div class="ft">
+  判定規則：<b>失敗</b> = LastResult 非 0x0（排除 0x41303 尚未執行／0x41301 執行中／系統內建任務）；
+  <b>未開補跑</b> = StartWhenAvailable=False 且非刻意排除清單；
+  <b>0xC000013A</b> = 被關視窗或系統關機打斷，不是腳本邏輯錯。<br>
+  資料來源：<code>collect_task_health.ps1</code> → <code>task_health_raw.json</code> → 本頁。
+  重跑：<code>powershell -ExecutionPolicy Bypass -File C:\test_c\collect_task_health.ps1</code>
+  再 <code>python C:\test_c\make_task_health.py</code>
+</div>
+
+</div></body></html>
