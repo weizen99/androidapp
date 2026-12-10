@@ -1,0 +1,1234 @@
+{
+ "updated": "2026-12-10 21:54",
+ "source": "TWSE OpenAPI TWT48U_ALL",
+ "stats": {
+  "total": 61,
+  "byCode": 61,
+  "stocks4": 19,
+  "range": "2026/12/08 ~ 2026/12/30"
+ },
+ "byCode": {
+  "00400A": {
+   "code": "00400A",
+   "name": "主動國泰動能高息",
+   "date": "2026/12/08",
+   "type": "息",
+   "cash": 0.06,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00401A": {
+   "code": "00401A",
+   "name": "主動摩根台灣鑫收",
+   "date": "2026/12/14",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00404A": {
+   "code": "00404A",
+   "name": "主動聯博動能50",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00710B": {
+   "code": "00710B",
+   "name": "復華彭博非投等債",
+   "date": "2026/12/17",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00711B": {
+   "code": "00711B",
+   "name": "復華彭博新興債",
+   "date": "2026/12/17",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00712": {
+   "code": "00712",
+   "name": "復華富時不動產",
+   "date": "2026/12/17",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00713": {
+   "code": "00713",
+   "name": "元大台灣高息低波",
+   "date": "2026/12/21",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00728": {
+   "code": "00728",
+   "name": "第一金工業30",
+   "date": "2026/12/18",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00730": {
+   "code": "00730",
+   "name": "富邦臺灣優質高息",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00881": {
+   "code": "00881",
+   "name": "國泰台灣科技龍頭",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00896": {
+   "code": "00896",
+   "name": "中信綠能及電動車",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00900": {
+   "code": "00900",
+   "name": "富邦特選高股息30",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00907": {
+   "code": "00907",
+   "name": "永豐優息存股",
+   "date": "2026/12/23",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00915": {
+   "code": "00915",
+   "name": "凱基優選高股息30",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00918": {
+   "code": "00918",
+   "name": "大華優利高填息30",
+   "date": "2026/12/18",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00919": {
+   "code": "00919",
+   "name": "群益台灣精選高息",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00921": {
+   "code": "00921",
+   "name": "兆豐龍頭等權重",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": 0.8,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00926": {
+   "code": "00926",
+   "name": "凱基全球菁英55",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00929": {
+   "code": "00929",
+   "name": "復華台灣科技優息",
+   "date": "2026/12/17",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00934": {
+   "code": "00934",
+   "name": "中信成長高股息",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00936": {
+   "code": "00936",
+   "name": "台新永續高息中小",
+   "date": "2026/12/15",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00940": {
+   "code": "00940",
+   "name": "元大台灣價值高息",
+   "date": "2026/12/10",
+   "type": "息",
+   "cash": 0.06,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00943": {
+   "code": "00943",
+   "name": "兆豐電子高息等權",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": 0.22,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00944": {
+   "code": "00944",
+   "name": "野村趨勢動能高息",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00945B": {
+   "code": "00945B",
+   "name": "凱基美國非投等債",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00952": {
+   "code": "00952",
+   "name": "凱基台灣AI50",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00961": {
+   "code": "00961",
+   "name": "FT臺灣永續高息",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00962": {
+   "code": "00962",
+   "name": "台新AI優息動能",
+   "date": "2026/12/15",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00963": {
+   "code": "00963",
+   "name": "中信全球高股息",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00964": {
+   "code": "00964",
+   "name": "中信亞太高股息",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00971": {
+   "code": "00971",
+   "name": "野村美國研發龍頭",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00972": {
+   "code": "00972",
+   "name": "野村日本動能高息",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "009802": {
+   "code": "009802",
+   "name": "富邦旗艦50",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "009803": {
+   "code": "009803",
+   "name": "玉山市值動能50",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "009809": {
+   "code": "009809",
+   "name": "富邦淨零ESG50",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00981A": {
+   "code": "00981A",
+   "name": "主動統一台股增長",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00981T": {
+   "code": "00981T",
+   "name": "平衡凱基雙核收息",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00982D": {
+   "code": "00982D",
+   "name": "主動富邦動態入息",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00983D": {
+   "code": "00983D",
+   "name": "主動富邦複合收益",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00991B": {
+   "code": "00991B",
+   "name": "貝萊德A級公司債",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "00999A": {
+   "code": "00999A",
+   "name": "主動野村臺灣高息",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "01010T": {
+   "code": "01010T",
+   "name": "京城樂富R1",
+   "date": "2026/12/17",
+   "type": "息",
+   "cash": 0.0901,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "1707": {
+   "code": "1707",
+   "name": "葡萄王",
+   "date": "2026/12/30",
+   "type": "息",
+   "cash": 1.9,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "1727": {
+   "code": "1727",
+   "name": "中華化",
+   "date": "2026/12/22",
+   "type": "權",
+   "cash": 0.0,
+   "stockRatio": null,
+   "subscribeRatio": 0.1078,
+   "subscribePrice": null
+  },
+  "1817": {
+   "code": "1817",
+   "name": "凱撒衛",
+   "date": "2026/12/21",
+   "type": "息",
+   "cash": 1.8,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "2236": {
+   "code": "2236",
+   "name": "百達-KY",
+   "date": "2026/12/11",
+   "type": "權息",
+   "cash": 0.3867,
+   "stockRatio": 0.0242,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "2330": {
+   "code": "2330",
+   "name": "台積電",
+   "date": "2026/12/10",
+   "type": "息",
+   "cash": 7.0,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "2474": {
+   "code": "2474",
+   "name": "可成",
+   "date": "2026/12/23",
+   "type": "息",
+   "cash": 3.3214,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "2753": {
+   "code": "2753",
+   "name": "八方雲集",
+   "date": "2026/12/23",
+   "type": "息",
+   "cash": 4.9524,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "3040": {
+   "code": "3040",
+   "name": "遠見",
+   "date": "2026/12/17",
+   "type": "息",
+   "cash": 3.5,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "4414": {
+   "code": "4414",
+   "name": "如興",
+   "date": "2026/12/08",
+   "type": "息",
+   "cash": 0.0092,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "4562": {
+   "code": "4562",
+   "name": "穎漢",
+   "date": "2026/12/22",
+   "type": "權",
+   "cash": 0.0,
+   "stockRatio": null,
+   "subscribeRatio": 0.1491,
+   "subscribePrice": null
+  },
+  "4912": {
+   "code": "4912",
+   "name": "聯德控股-KY",
+   "date": "2026/12/08",
+   "type": "息",
+   "cash": 1.0,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "5306": {
+   "code": "5306",
+   "name": "桂盟",
+   "date": "2026/12/21",
+   "type": "息",
+   "cash": 1.2478,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "5434": {
+   "code": "5434",
+   "name": "崇越",
+   "date": "2026/12/23",
+   "type": "權",
+   "cash": 0.0,
+   "stockRatio": null,
+   "subscribeRatio": 0.0129,
+   "subscribePrice": null
+  },
+  "6277": {
+   "code": "6277",
+   "name": "宏正",
+   "date": "2026/12/08",
+   "type": "息",
+   "cash": 2.3,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "6438": {
+   "code": "6438",
+   "name": "迅得",
+   "date": "2026/12/10",
+   "type": "息",
+   "cash": 3.0,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "6657": {
+   "code": "6657",
+   "name": "華安",
+   "date": "2026/12/10",
+   "type": "權",
+   "cash": 0.0,
+   "stockRatio": null,
+   "subscribeRatio": 0.1126,
+   "subscribePrice": 30.0
+  },
+  "6924": {
+   "code": "6924",
+   "name": "榮惠-KY創",
+   "date": "2026/12/22",
+   "type": "權",
+   "cash": 0.0,
+   "stockRatio": null,
+   "subscribeRatio": 0.079,
+   "subscribePrice": null
+  },
+  "6994": {
+   "code": "6994",
+   "name": "富威電力",
+   "date": "2026/12/11",
+   "type": "息",
+   "cash": 0.6067,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  "8070": {
+   "code": "8070",
+   "name": "長華*",
+   "date": "2026/12/17",
+   "type": "息",
+   "cash": 0.8,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  }
+ },
+ "all": [
+  {
+   "code": "00400A",
+   "name": "主動國泰動能高息",
+   "date": "2026/12/08",
+   "type": "息",
+   "cash": 0.06,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "4414",
+   "name": "如興",
+   "date": "2026/12/08",
+   "type": "息",
+   "cash": 0.0092,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "4912",
+   "name": "聯德控股-KY",
+   "date": "2026/12/08",
+   "type": "息",
+   "cash": 1.0,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "6277",
+   "name": "宏正",
+   "date": "2026/12/08",
+   "type": "息",
+   "cash": 2.3,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00940",
+   "name": "元大台灣價值高息",
+   "date": "2026/12/10",
+   "type": "息",
+   "cash": 0.06,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "2330",
+   "name": "台積電",
+   "date": "2026/12/10",
+   "type": "息",
+   "cash": 7.0,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "6438",
+   "name": "迅得",
+   "date": "2026/12/10",
+   "type": "息",
+   "cash": 3.0,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "6657",
+   "name": "華安",
+   "date": "2026/12/10",
+   "type": "權",
+   "cash": 0.0,
+   "stockRatio": null,
+   "subscribeRatio": 0.1126,
+   "subscribePrice": 30.0
+  },
+  {
+   "code": "2236",
+   "name": "百達-KY",
+   "date": "2026/12/11",
+   "type": "權息",
+   "cash": 0.3867,
+   "stockRatio": 0.0242,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "6994",
+   "name": "富威電力",
+   "date": "2026/12/11",
+   "type": "息",
+   "cash": 0.6067,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00401A",
+   "name": "主動摩根台灣鑫收",
+   "date": "2026/12/14",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00936",
+   "name": "台新永續高息中小",
+   "date": "2026/12/15",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00962",
+   "name": "台新AI優息動能",
+   "date": "2026/12/15",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00404A",
+   "name": "主動聯博動能50",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00730",
+   "name": "富邦臺灣優質高息",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00881",
+   "name": "國泰台灣科技龍頭",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00896",
+   "name": "中信綠能及電動車",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00900",
+   "name": "富邦特選高股息30",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00915",
+   "name": "凱基優選高股息30",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00919",
+   "name": "群益台灣精選高息",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00921",
+   "name": "兆豐龍頭等權重",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": 0.8,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00926",
+   "name": "凱基全球菁英55",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00934",
+   "name": "中信成長高股息",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00943",
+   "name": "兆豐電子高息等權",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": 0.22,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00944",
+   "name": "野村趨勢動能高息",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00945B",
+   "name": "凱基美國非投等債",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00952",
+   "name": "凱基台灣AI50",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00961",
+   "name": "FT臺灣永續高息",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00963",
+   "name": "中信全球高股息",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00964",
+   "name": "中信亞太高股息",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00971",
+   "name": "野村美國研發龍頭",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00972",
+   "name": "野村日本動能高息",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "009802",
+   "name": "富邦旗艦50",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "009803",
+   "name": "玉山市值動能50",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "009809",
+   "name": "富邦淨零ESG50",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00981A",
+   "name": "主動統一台股增長",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00981T",
+   "name": "平衡凱基雙核收息",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00982D",
+   "name": "主動富邦動態入息",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00983D",
+   "name": "主動富邦複合收益",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00991B",
+   "name": "貝萊德A級公司債",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00999A",
+   "name": "主動野村臺灣高息",
+   "date": "2026/12/16",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00710B",
+   "name": "復華彭博非投等債",
+   "date": "2026/12/17",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00711B",
+   "name": "復華彭博新興債",
+   "date": "2026/12/17",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00712",
+   "name": "復華富時不動產",
+   "date": "2026/12/17",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00929",
+   "name": "復華台灣科技優息",
+   "date": "2026/12/17",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "01010T",
+   "name": "京城樂富R1",
+   "date": "2026/12/17",
+   "type": "息",
+   "cash": 0.0901,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "3040",
+   "name": "遠見",
+   "date": "2026/12/17",
+   "type": "息",
+   "cash": 3.5,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "8070",
+   "name": "長華*",
+   "date": "2026/12/17",
+   "type": "息",
+   "cash": 0.8,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00728",
+   "name": "第一金工業30",
+   "date": "2026/12/18",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00918",
+   "name": "大華優利高填息30",
+   "date": "2026/12/18",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "00713",
+   "name": "元大台灣高息低波",
+   "date": "2026/12/21",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "1817",
+   "name": "凱撒衛",
+   "date": "2026/12/21",
+   "type": "息",
+   "cash": 1.8,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "5306",
+   "name": "桂盟",
+   "date": "2026/12/21",
+   "type": "息",
+   "cash": 1.2478,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "1727",
+   "name": "中華化",
+   "date": "2026/12/22",
+   "type": "權",
+   "cash": 0.0,
+   "stockRatio": null,
+   "subscribeRatio": 0.1078,
+   "subscribePrice": null
+  },
+  {
+   "code": "4562",
+   "name": "穎漢",
+   "date": "2026/12/22",
+   "type": "權",
+   "cash": 0.0,
+   "stockRatio": null,
+   "subscribeRatio": 0.1491,
+   "subscribePrice": null
+  },
+  {
+   "code": "6924",
+   "name": "榮惠-KY創",
+   "date": "2026/12/22",
+   "type": "權",
+   "cash": 0.0,
+   "stockRatio": null,
+   "subscribeRatio": 0.079,
+   "subscribePrice": null
+  },
+  {
+   "code": "00907",
+   "name": "永豐優息存股",
+   "date": "2026/12/23",
+   "type": "息",
+   "cash": null,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "2474",
+   "name": "可成",
+   "date": "2026/12/23",
+   "type": "息",
+   "cash": 3.3214,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "2753",
+   "name": "八方雲集",
+   "date": "2026/12/23",
+   "type": "息",
+   "cash": 4.9524,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "5434",
+   "name": "崇越",
+   "date": "2026/12/23",
+   "type": "權",
+   "cash": 0.0,
+   "stockRatio": null,
+   "subscribeRatio": 0.0129,
+   "subscribePrice": null
+  },
+  {
+   "code": "1707",
+   "name": "葡萄王",
+   "date": "2026/12/30",
+   "type": "息",
+   "cash": 1.9,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  }
+ ]
+}

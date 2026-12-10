@@ -222,6 +222,14 @@ table.peer tr.me td:nth-child(2){color:#fcd34d;font-weight:700}
 .chips .x{margin-left:5px;font-style:normal;opacity:.5;font-weight:700}
 .chips .x:hover{opacity:1;color:#f87171}
 .chips span.wempty{background:transparent;border:1px dashed var(--line);color:#64748b;cursor:default}
+.chips span.recent{background:rgba(192,132,252,.08);border-color:rgba(192,132,252,.28);color:#c4b5fd}
+.chips span.recent:hover{background:rgba(192,132,252,.2);color:#fff}
+.riskin{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;color:var(--dim);
+  background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:9px;padding:5px 9px}
+.riskin input{width:62px;padding:4px 6px;border-radius:6px;border:1px solid var(--line);
+  background:#0a1220;color:#e2e8f0;font-size:.78rem;font-family:inherit;text-align:right;outline:none}
+.riskin input:focus{border-color:#38bdf8}
+.riskin input::-webkit-inner-spin-button{opacity:.35}
 
 /* 空狀態 */
 .empty{text-align:center;padding:70px 20px;color:var(--dim)}
@@ -243,6 +251,8 @@ table.peer tr.me td:nth-child(2){color:#fcd34d;font-weight:700}
   .hd h1{font-size:1.2rem}
   .search input{width:100%}
   .search button{width:100%}
+  .riskin{padding:4px 8px}
+  .riskin input{width:52px}
   .idcard{padding:16px}
   .id-top .code{font-size:1.5rem}
   .id-top .name{font-size:1.2rem}
@@ -271,7 +281,7 @@ table.peer tr.me td:nth-child(2){color:#fcd34d;font-weight:700}
 
   <div class="hd">
     <h1>🎯 Zen AI 單股雷達</h1>
-    <div class="sub">One-Stock Radar v2 ｜ 決策總分 ✕ 族群 PK ✕ 動能軌跡 ✕ 籌碼 ✕ 營收 EPS ✕ 法人 ✕ 四聯動圖表 ｜ 資料源 <b>stockchange / stockchangedate</b></div>
+    <div class="sub">One-Stock Radar v2.1 ｜ 決策總分 ✕ 族群 PK ✕ 動能軌跡 ✕ 籌碼 ✕ 營收 EPS ✕ 法人 ✕ 四聯動圖表 ✕ 自訂資金風控 ｜ 資料源 <b>stockchange / stockchangedate</b></div>
     <div class="nav">
       <a href="https://zen2965.duckdns.org:8888/androidapp/warroom_cockpit.html" target="_blank">📲 第一戰情室</a>
       <a href="https://zen2965.duckdns.org:8888/androidapp/warroom_cockpit_v2.html" target="_blank">📲 第二戰情室</a>
@@ -286,9 +296,14 @@ table.peer tr.me td:nth-child(2){color:#fcd34d;font-weight:700}
       <input id="q" placeholder="輸入代號或名稱（例：2330 / 台積電）" value="2330" autocomplete="off">
       <button id="go">🔍 掃描</button>
       <button id="share" class="ghost" title="複製這一檔的深連結">🔗 複製連結</button>
+      <label class="riskin" title="部位試算用的本金；修改後決策橫幅即刻重算">本金
+        <input id="cap" type="number" min="1" max="10000" step="10" value="100"> 萬</label>
+      <label class="riskin" title="單筆可接受最大虧損佔本金的比例；修改後決策橫幅即刻重算">單筆風險
+        <input id="risk" type="number" min="0.1" max="20" step="0.5" value="2"> %</label>
       <span id="stat" style="font-size:.75rem;color:var(--dim)"></span>
     </div>
     <div class="chips" id="watch"></div>
+    <div class="chips" id="recent"></div>
     <div class="chips" id="chips"></div>
   </div>
 
@@ -317,7 +332,7 @@ table.peer tr.me td:nth-child(2){color:#fcd34d;font-weight:700}
     <code>Foreigner</code>（外資持股／連買）、<code>basicinfo</code>（即時價量）、
     <code>MasterStockAnalysis</code> 歷史（動能軌跡／族群排名）、<code>台灣高價股清單</code>（產業地位備援）、
     <code>GetCombinedChartData1</code>（四聯動圖表）。
-    <br><b>註</b>：本頁為唯讀查詢（權限 2157），不會寫入任何資料表。漲跌配色採台股慣例（紅漲綠跌）。
+    <br><b>註</b>：本頁為唯讀查詢（權限 2157），不會寫入任何資料表。本金／風險參數、自選股與最近掃描只存在本機瀏覽器（localStorage），不會上傳。漲跌配色採台股慣例（紅漲綠跌）。
   </div>
 </div>
 
@@ -340,6 +355,7 @@ const QUICK = [
 
 let charts = [];
 let curRange = 400;   // 預設抓 400 天（約一年半的交易日）
+let lastData = null;  // 最近一次掃描的原始資料（改資金參數時只重算畫面，不重查 SQL）
 
 /* ---------- 工具 ---------- */
 const $ = id => document.getElementById(id);
@@ -352,6 +368,52 @@ const big = v => { const n = num(v); if (n === null) return '—';
   if (Math.abs(n) >= 1e4) return (n / 1e4).toFixed(1) + ' 萬';
   return n.toLocaleString(); };
 
+/* ---------- 資金參數 / 最近掃描（localStorage） ----------
+   決策橫幅的「建議張數」不該永遠寫死 100 萬 / 2%，
+   這裡讓使用者自己設本金與單筆風險，並記在瀏覽器裡。 */
+const RKEY = 'zen_radar_risk_v1';
+const HKEY = 'zen_radar_recent_v1';
+function getRisk() {
+  let c = 100, r = 2;
+  try {
+    const o = JSON.parse(localStorage.getItem(RKEY) || 'null');
+    if (o) { c = num(o.c) ?? 100; r = num(o.r) ?? 2; }
+  } catch (e) { }
+  c = Math.max(1, Math.min(10000, c));
+  r = Math.max(0.1, Math.min(20, r));
+  return { cap: c, risk: r, amt: c * 10000 * r / 100 };
+}
+function saveRisk() {
+  const c = num(($('cap') || {}).value) ?? 100;
+  const r = num(($('risk') || {}).value) ?? 2;
+  try { localStorage.setItem(RKEY, JSON.stringify({ c, r })); } catch (e) { }
+}
+function applyRisk() {
+  saveRisk();
+  if (lastData) render(lastData);   // 只重算畫面，不重打 17 個資料源
+}
+function getRecent() {
+  try { const a = JSON.parse(localStorage.getItem(HKEY) || '[]'); return Array.isArray(a) ? a : []; }
+  catch (e) { return []; }
+}
+function setRecent(a) {
+  try { localStorage.setItem(HKEY, JSON.stringify(a.slice(0, 12))); } catch (e) { }
+  renderRecent();
+}
+function pushRecent(code, name) {
+  const c = String(code).trim();
+  if (!c) return;
+  const a = getRecent().filter(x => String(x.c) !== c);
+  a.unshift({ c, n: String(name || '').trim() });
+  setRecent(a);
+}
+function renderRecent() {
+  const el = $('recent'); if (!el) return;
+  const a = getRecent();
+  if (!a.length) { el.innerHTML = ''; return; }
+  el.innerHTML = a.map(x => `<span class="recent" data-c="${x.c}">🕘 ${x.c} ${x.n || ''}<i class="x" data-del="${x.c}">✕</i></span>`).join('');
+}
+
 /* ---------- API ---------- */
 async function sqlRun(db, sql) {
   const r = await fetch(API + 'ExecuteSQL', {
@@ -362,8 +424,12 @@ async function sqlRun(db, sql) {
   const d = j.d;
   if (typeof d === 'string' && d.indexOf('錯誤') === 0) throw new Error(d);
   if (typeof d === 'string' && d.indexOf('SUCCESS:') === 0) return [];
-  const rows = JSON.parse(d);
-  return Array.isArray(rows) ? rows : [];
+  try {
+    const rows = typeof d === 'string' ? JSON.parse(d) : d;
+    return Array.isArray(rows) ? rows : [];
+  } catch (e) {
+    throw new Error('資料解析失敗：' + String(d).slice(0, 120));
+  }
 }
 
 async function chartData(code, startDate) {
@@ -372,8 +438,10 @@ async function chartData(code, startDate) {
     body: JSON.stringify({ stockCode: code, startDate: String(startDate) })
   });
   const j = await r.json();
-  const res = JSON.parse(j.d);
-  if (res.status !== 'success') throw new Error(res.message || '圖表資料讀取失敗');
+  let res;
+  try { res = typeof j.d === 'string' ? JSON.parse(j.d) : j.d; }
+  catch (e) { throw new Error('圖表資料解析失敗：' + String(j.d).slice(0, 120)); }
+  if (!res || res.status !== 'success') throw new Error((res && res.message) || '圖表資料讀取失敗');
   return res;
 }
 
@@ -435,10 +503,13 @@ async function scan(input) {
       if (!hit.length) throw new Error('查無此股票「' + q + '」 —— 可能不是上市櫃個股（ETF 另開專案），或名稱有錯字。');
       code = String(hit[0]['代號']).trim();
     }
+    // 代號只留英數字，避免名稱反查結果夾帶奇怪字元進 SQL
+    code = String(code).replace(/[^\dA-Za-z]/g, '');
+    if (!code) throw new Error('股票代號格式異常，請重新輸入。');
 
     // 2) 平行撈 11 個資料源（唯讀）
     const sd = startDateStr(curRange);
-    const [basic, foreign, ma, chips, audit, pk, reso, fin, val, tm, rev, intra, funda, top, peer, hist, chart] = await Promise.all([
+    const [basic, foreign, ma, chips, audit, pk, reso, fin, val, tm, rev, intra, funda, top, peer, hist, momB, gemB, boardH, finb, shark, cal, twse, exd, chart] = await Promise.all([
       sqlRun('stockchange', `SELECT TOP 1 * FROM dbo.basicinfo WHERE 代號='${code}'`),
       sqlRun('stockchange', `SELECT TOP 1 持股成本,持股比率,連買天,連買張,連買轉賣天,買賣超億元1日,買賣超億元5日,買賣超億元10日,買賣超億元20日,買賣超億元60日,成交價 FROM dbo.Foreigner WHERE 代號='${code}'`),
       sqlRun('stockchangedate', `SELECT TOP 1 * FROM dbo.MasterStockAnalysis WHERE 代號='${code}' ORDER BY 日期 DESC`),
@@ -468,14 +539,55 @@ async function scan(input) {
       // 動能軌跡：近 120 個交易日的總分／集中度／站均
       sqlRun('stockchangedate', `SELECT TOP 120 日期,專家實戰總分,集中度5日,集中度20日,站均,量倍數,盤中現價
         FROM dbo.MasterStockAnalysis WHERE 代號='${code}' ORDER BY 日期 DESC`).catch(() => []),
+      // 雙榜：動能共振榜（最新一筆）
+      sqlRun('stockchange', `SELECT TOP 1 TradeDate,Rank,TotalScore,TotalHits,LegacyHits,DeepSeekHits,ResonanceTag,TriggeredTactics
+        FROM dbo.Daily_Quant_Resonance_Leaderboard WHERE StockCode='${code}' ORDER BY TradeDate DESC`).catch(() => []),
+      // 雙榜：潛力珍珠榜（最新一筆）
+      sqlRun('stockchange', `SELECT TOP 1 TradeDate,Rank,GemsScore,TotalHits,DrawdownPct,RevGrowthYoY,PE,YieldPercent,ROE,TargetSpacePct,GemsTag,TriggeredTactics
+        FROM dbo.Daily_Quant_Potential_Gems WHERE StockCode='${code}' ORDER BY TradeDate DESC`).catch(() => []),
+      // 雙榜：近 20 個基準日上榜軌跡
+      sqlRun('stockchange', `WITH cut AS (SELECT MIN(TradeDate) AS d FROM (SELECT DISTINCT TOP 20 TradeDate FROM dbo.Daily_Quant_Resonance_Leaderboard ORDER BY TradeDate DESC) x)
+        SELECT (SELECT COUNT(*) FROM dbo.Daily_Quant_Resonance_Leaderboard r, cut WHERE r.StockCode='${code}' AND r.TradeDate>=cut.d) AS 動能上榜,
+               (SELECT MIN(r.Rank) FROM dbo.Daily_Quant_Resonance_Leaderboard r, cut WHERE r.StockCode='${code}' AND r.TradeDate>=cut.d) AS 動能最佳,
+               (SELECT COUNT(*) FROM dbo.Daily_Quant_Potential_Gems g, cut WHERE g.StockCode='${code}' AND g.TradeDate>=cut.d) AS 珍珠上榜,
+               (SELECT MIN(g.Rank) FROM dbo.Daily_Quant_Potential_Gems g, cut WHERE g.StockCode='${code}' AND g.TradeDate>=cut.d) AS 珍珠最佳,
+               (SELECT MAX(TradeDate) FROM dbo.Daily_Quant_Resonance_Leaderboard) AS 基準日`).catch(() => []),
+      // 融資券：維持率／券資比／資券增減（紅綠燈用）
+      sqlRun('stockchangedate', `SELECT TOP 1 券資比,資使用率,券使用率,融資維持率,資增減近3日,券增減近3日,日期
+        FROM dbo.Financingbills WHERE 代號='${code}' ORDER BY 日期 DESC`).catch(() => []),
+      // 集保股權分散：大戶（千張以上）vs 散戶（10 張以下）近 12 期剪刀口
+      sqlRun('stockprice', `SELECT TOP 12 資料日期,
+          CAST(SUM(CASE WHEN 持股分級=15 THEN 股數 ELSE 0 END)*100.0
+               /NULLIF(SUM(CASE WHEN 持股分級 BETWEEN 1 AND 15 THEN 股數 ELSE 0 END),0) AS DECIMAL(6,2)) AS 大戶比,
+          CAST(SUM(CASE WHEN 持股分級 BETWEEN 1 AND 3 THEN 股數 ELSE 0 END)*100.0
+               /NULLIF(SUM(CASE WHEN 持股分級 BETWEEN 1 AND 15 THEN 股數 ELSE 0 END),0) AS DECIMAL(6,2)) AS 散戶比,
+          SUM(CASE WHEN 持股分級=15 THEN 人數 ELSE 0 END) AS 大戶人數,
+          SUM(CASE WHEN 持股分級 BETWEEN 1 AND 3 THEN 人數 ELSE 0 END) AS 散戶人數
+        FROM stockprice.dbo.equity
+        WHERE 證券代號='${code}' AND 持股分級 BETWEEN 1 AND 15
+        GROUP BY 資料日期 ORDER BY 資料日期 DESC`).catch(() => []),
+      // 未來 30 日重要總經事件（MacroEconomicCalendar）
+      sqlRun('stockchangedate', `SELECT TOP 6 公布日期,公布時間,國家區域,指標名稱,重要性,前值,預測值
+        FROM dbo.MacroEconomicCalendar
+        WHERE 公布日期 >= ${startDateStr(0)} AND 公布日期 <= ${futureDateStr(30)}
+        ORDER BY 公布日期, 公布時間`).catch(() => []),
+      // 證交所處置股／注意股（由 sync_disposition.py 落地成同源 JSON，避免 CORS）
+      fetch('data/twse_watch.json?t=' + Date.now())
+        .then(r => r.ok ? r.json() : null).catch(() => null),
+      // 證交所除權息日程（sync_exdividend.py 落地）
+      fetch('data/twse_exdividend.json?t=' + Date.now())
+        .then(r => r.ok ? r.json() : null).catch(() => null),
       chartData(code, sd).catch(e => ({ status: 'error', message: e.message })),
     ]);
 
     if (!basic.length) throw new Error('查無此股票代號「' + code + '」 —— 可能是 ETF（另開專案）、興櫃／已下市，或 6 碼 TDR 需完整輸入。');
 
-    render({ code, basic: basic[0], foreign: foreign[0], ma: ma[0], chips: chips[0],
+    pushRecent(code, basic[0]['名稱']);
+    lastData = { code, basic: basic[0], foreign: foreign[0], ma: ma[0], chips: chips[0],
              audit: audit[0], pk: pk[0], reso: reso[0], fin, val: val[0], tm: tm[0],
-             rev: rev[0], funda: funda[0], intra: intra[0], top: top[0], peer, hist, chart });
+             rev: rev[0], funda: funda[0], intra: intra[0], top: top[0], peer, hist, chart,
+             momB: momB[0], gemB: gemB[0], boardH: boardH[0], finb: finb[0], shark, cal, twse, exd };
+    render(lastData);
 
     const ms = Math.round(performance.now() - t0);
     $('b-state').textContent = '✅ 完成';
@@ -498,10 +610,455 @@ function startDateStr(days) {
   d.setDate(d.getDate() - days);
   return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
 }
+/* 往後推 N 天（startDateStr 是往前推，方向相反，不可混用） */
+function futureDateStr(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+}
 
 /* ============================================================
    渲染
    ============================================================ */
+/* ============================================================
+   雙榜戰情卡：這檔股票在「量化共振雙榜」上的位置
+   ============================================================ */
+/* ============================================================
+   下單決策：兩平檔數 / 漲跌停距離 / 交易紅綠燈 / 分數拆解 / 資料新鮮度
+   ============================================================ */
+const TICK_STEPS = [[10, 0.01], [50, 0.05], [100, 0.1], [500, 0.5], [1000, 1], [Infinity, 5]];
+function tickOf(p) {
+  const n = num(p);
+  if (!n || n <= 0) return 0.01;
+  for (let i = 0; i < TICK_STEPS.length; i++) if (n < TICK_STEPS[i][0]) return TICK_STEPS[i][1];
+  return 5;
+}
+const FEE_RATE = 0.001425 * 0.6;          // 手續費 0.1425%，電子下單 6 折
+const COST_CASES = [
+  { k: '現股', tax: 0.003,  note: '證交稅 0.3%' },
+  { k: '當沖', tax: 0.0015, note: '當沖稅減半 0.15%' },
+  { k: 'ETF',  tax: 0.001,  note: 'ETF 稅 0.1%' }
+];
+/* as-of 解析：日資料 yyyymmdd / 月資料 yyyymm / 季資料 yyyyQQ
+   財報的日期欄是「年+季別」（例 202603 = 2026 年第 3 季），不是年月，必須分開處理 */
+function asOfInfo(raw, kind) {
+  const s = String(raw === null || raw === undefined ? '' : raw).replace(/\D/g, '');
+  const now = new Date();
+  const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const dayDiff = t => Math.round((t0 - t) / 86400000);
+
+  if (kind === 'q' && s.length === 6) {
+    const y = +s.slice(0, 4), q = +s.slice(4, 6);
+    if (q >= 1 && q <= 4) {
+      return { label: y + ' Q' + q, lag: dayDiff(new Date(y, q * 3, 0)), kind: 'q' };
+    }
+  }
+  if (s.length === 8) {
+    return { label: s, lag: dayDiff(new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8))), kind: 'd' };
+  }
+  if (s.length === 6) {                       // 月資料：以該月最後一天計
+    const y = +s.slice(0, 4), m = +s.slice(4, 6);
+    if (m >= 1 && m <= 12) {
+      return { label: y + '/' + String(m).padStart(2, '0'), lag: dayDiff(new Date(y, m, 0)), kind: 'm' };
+    }
+  }
+  return { label: '—', lag: null, kind: 'x' };
+}
+/* 新鮮度門檻依資料週期而不同：日資料 1 日、月資料約 1 個月、季資料約 1 季 */
+const LAG_LIMIT = { d: [1, 5], m: [45, 75], q: [135, 200], x: [0, 0] };
+function lagDot(lag, kind) {
+  if (lag === null) return '<span style="color:#64748b">● 無資料</span>';
+  const lim = LAG_LIMIT[kind] || LAG_LIMIT.d;
+  const c = lag <= lim[0] ? '#22c55e' : (lag <= lim[1] ? '#facc15' : '#ef4444');
+  return `<span style="color:${c}">● ${lag <= 0 ? '當日' : lag + ' 日'}</span>`;
+}
+
+function tradePanelHTML(D) {
+  const b = D.basic || {}, ma = D.ma || {}, finb = D.finb || {}, c5 = D.chips || {};
+  const tm = D.tm || {}, v = D.val || {}, f0 = (D.fin && D.fin[0]) || {}, rv = D.rev || {};
+  const price = num(b['成交價']) ?? num(ma['盤中現價']);
+  const chg = num(b['漲跌']);
+  const prev = (price !== null && chg !== null) ? price - chg : null;
+  const tick = tickOf(prev ?? price);
+  const rk = getRisk();
+
+  /* --- 損益兩平三情境 --- */
+  const cases = COST_CASES.map(c => {
+    const pct = FEE_RATE * 2 + c.tax;
+    const amt = price ? price * pct : null;
+    const nT = amt !== null ? Math.ceil(amt / tick - 1e-9) : null;
+    return { k: c.k, note: c.note, pct, amt, nT };
+  });
+  const base = cases[0];
+
+  const caseRows = cases.map((c, i) => `
+    <tr style="${i === 0 ? 'background:#1e293b88' : ''}">
+      <td style="padding:5px 6px;color:${i === 0 ? '#f8fafc' : '#94a3b8'};font-weight:${i === 0 ? '700' : '400'}">${c.k}</td>
+      <td style="padding:5px 6px;text-align:right;color:#94a3b8">${(c.pct * 100).toFixed(3)}%</td>
+      <td style="padding:5px 6px;text-align:right;color:#fbbf24;font-weight:700">${c.nT ?? '—'} 檔</td>
+      <td style="padding:5px 6px;text-align:right;color:#e2e8f0">${c.amt === null ? '—' : c.amt.toFixed(2)} 元</td>
+    </tr>`).join('');
+
+  /* --- 漲跌停距離 --- */
+  let lu = null, ld = null, toUp = null, toDn = null;
+  if (prev && prev > 0) {
+    const t2 = tickOf(prev);
+    lu = Math.floor(prev * 1.1 / t2 + 1e-9) * t2;
+    ld = Math.ceil(prev * 0.9 / t2 - 1e-9) * t2;
+    if (price !== null) {
+      toUp = Math.round((lu - price) / t2);
+      toDn = Math.round((price - ld) / t2);
+    }
+  }
+
+  /* --- 交易紅綠燈 --- */
+  const vol = num(b['總量']);
+  const hasMargin = num(finb['券資比']) !== null || num(finb['資使用率']) !== null;
+  const liqOk = vol !== null && vol >= 1000;
+  const maintain = num(finb['融資維持率']);
+  // 證交所名單（sync_disposition.py 落地）
+  const tw = D.twse || null;
+  const punish = (tw && tw.punish) ? tw.punish[D.code] : null;
+  const notice = (tw && tw.notice) ? tw.notice[D.code] : null;
+  const twKnown = !!(tw && (tw.punish || tw.notice));
+  const canDT = hasMargin && liqOk && !punish;
+  // 維持率是風險指標，用固定色階而非台股紅漲綠跌，避免誤讀
+  const mtColor = maintain === null ? '#64748b'
+    : (maintain >= 166 ? '#e2e8f0' : (maintain >= 140 ? '#facc15' : (maintain >= 130 ? '#f97316' : '#ef4444')));
+  const mtNote = maintain === null ? ''
+    : (maintain < 130 ? ' ⛔追繳' : (maintain < 140 ? ' ⚠️警戒' : (maintain < 166 ? ' 偏低' : ' 安全')));
+
+  const lights = [
+    { k: '融資券', ok: hasMargin ? 1 : 0, txt: hasMargin ? '可' : '無資料' },
+    { k: '當沖', ok: punish ? 0 : (canDT ? 1 : 0), txt: punish ? '不可(處置)' : (canDT ? '推定可' : '需確認') },
+    { k: '處置', ok: punish ? 0 : (twKnown ? 1 : -1), txt: punish ? '處置中' : (twKnown ? '非處置' : '未取得') },
+    { k: '注意', ok: notice ? 0 : (twKnown ? 1 : -1), txt: notice ? '注意 ' + (notice['count'] || '') + ' 次' : (twKnown ? '非注意' : '未取得') },
+    { k: '流動性', ok: liqOk ? 1 : 0, txt: vol === null ? '無資料' : vol.toLocaleString() + ' 張' }
+  ];
+  const lightHTML = lights.map(l => {
+    const c = l.ok === 1 ? '#22c55e' : (l.ok === 0 ? '#facc15' : '#64748b');
+    const icon = l.ok === 1 ? '✅' : (l.ok === 0 ? '⚠️' : '⬜');
+    return `<div style="background:#0f172a;border:1px solid ${c}44;border-radius:6px;padding:6px 8px;text-align:center">
+      <div style="font-size:1rem">${icon}</div>
+      <div style="font-size:.68rem;color:#94a3b8;margin-top:2px">${l.k}</div>
+      <div style="font-size:.72rem;color:${c};font-weight:700">${l.txt}</div>
+    </div>`;
+  }).join('');
+
+  /* --- 分數拆解 --- */
+  const parts = [
+    ['技術分', ma['技術分']], ['籌碼分', ma['籌碼分']], ['量能分', ma['量能分']],
+    ['價均分', ma['價均分']], ['OBV分', ma['OBV分']]
+  ].map(p => [p[0], num(p[1])]);
+  const mx = Math.max(1, ...parts.map(p => Math.abs(p[1] || 0)));
+  const total = num(ma['專家實戰總分']);
+  const barHTML = parts.map(p => {
+    const val = p[1];
+    const w = val === null ? 0 : Math.abs(val) / mx * 50;
+    const pos = val === null ? false : val >= 0;
+    const color = pos ? '#ef4444' : '#22c55e';
+    return `<div style="display:grid;grid-template-columns:52px 1fr 46px;gap:6px;align-items:center;margin:3px 0">
+      <span style="font-size:.72rem;color:#94a3b8">${p[0]}</span>
+      <div style="position:relative;height:7px;background:#1e293b;border-radius:4px">
+        <div style="position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#475569"></div>
+        <div style="position:absolute;top:0;bottom:0;border-radius:4px;background:${color};
+          ${pos ? 'left:50%' : 'right:50%'};width:${w}%"></div>
+      </div>
+      <span style="font-size:.72rem;text-align:right;font-weight:700;color:${val === null ? '#64748b' : color}">${val === null ? '—' : sg(val, 1)}</span>
+    </div>`;
+  }).join('');
+
+  /* --- 資料新鮮度 --- */
+  const fresh = [
+    ['實戰總分', ma['日期'], 'd'], ['籌碼集中度', c5['日期'], 'd'], ['三大法人', tm['日期'], 'd'],
+    ['估值', v['日期'], 'd'], ['財報', f0['日期'], 'q'], ['融資券', finb['日期'], 'd']
+  ].map(f => {
+    const a = asOfInfo(f[1], f[2]);
+    return `<div style="display:flex;justify-content:space-between;gap:8px;font-size:.72rem;padding:2px 0">
+      <span style="color:#94a3b8">${f[0]}</span>
+      <span style="color:#64748b">${a.label}</span>
+      ${lagDot(a.lag, a.kind)}</div>`;
+  }).join('');
+
+  /* --- 未來總經事件 --- */
+  const evs = (D.cal || []).map(e => {
+    const s = String(e['公布日期'] || '').replace(/\D/g, '');
+    if (s.length !== 8) return null;
+    const now = new Date();
+    const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const days = Math.round((new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)) - t0) / 86400000);
+    return { md: s.slice(4, 6) + '/' + s.slice(6, 8), days, name: e['指標名稱'] || '',
+             time: e['公布時間'] || '', imp: String(e['重要性'] || ''), region: e['國家區域'] || '' };
+  }).filter(Boolean);
+  const evHTML = evs.length ? `
+    <div style="margin-top:10px;border-top:1px solid #1e293b;padding-top:8px">
+      <div style="font-size:.76rem;color:#94a3b8;margin-bottom:5px">📅 未來 30 日重要總經事件</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        ${evs.map(e => {
+          const hot = e.imp.indexOf('極') >= 0;
+          return `<span style="background:${hot ? 'rgba(127,29,29,.35)' : '#0f172a'};border:1px solid ${hot ? 'rgba(239,68,68,.35)' : '#334155'};border-radius:5px;padding:3px 8px;font-size:.72rem;color:#cbd5e1">
+            <b style="color:${e.days <= 7 ? '#f87171' : '#94a3b8'}">${e.md}</b>
+            <span style="color:#64748b">${e.time}</span> ${e.region} ${e.name}
+            <span style="color:#64748b">(${e.days <= 0 ? '今日' : e.days + ' 天後'})</span></span>`;
+        }).join('')}
+      </div>
+    </div>` : '';
+
+  /* --- 除權息（近期／即將）--- */
+  const ex = (D.exd && D.exd.byCode) ? D.exd.byCode[D.code] : null;
+  let exHTML = '';
+  if (ex) {
+    const m = /(\d{4})\/(\d{2})\/(\d{2})/.exec(String(ex['date'] || ''));
+    if (m) {
+      const now0 = new Date();
+      const t0 = new Date(now0.getFullYear(), now0.getMonth(), now0.getDate());
+      const dd = Math.round((new Date(+m[1], +m[2] - 1, +m[3]) - t0) / 86400000);
+      const cash = num(ex['cash']);
+      const kindTxt = ex['type'] || '息';
+      const when = dd > 0 ? dd + ' 天後' : (dd === 0 ? '今日' : Math.abs(dd) + ' 天前');
+      const done = dd <= 0 && dd >= -30;      // 今天或近 30 日內已除權息 → 指標已失真
+      const soon = dd > 0 && dd <= 14;
+      if (done || soon) {
+        const c1 = dd < 0 ? '#f87171' : (dd === 0 ? '#fbbf24' : '#38bdf8');
+        const bg = dd < 0 ? 'rgba(239,68,68,.10)' : (dd === 0 ? 'rgba(251,191,36,.10)' : 'rgba(56,189,248,.10)');
+        const bd = dd < 0 ? 'rgba(239,68,68,.35)' : (dd === 0 ? 'rgba(251,191,36,.35)' : 'rgba(56,189,248,.35)');
+        exHTML = `<div style="margin-top:8px;padding:7px 10px;border-radius:6px;background:${bg};border:1px solid ${bd}">
+          <span style="color:${c1};font-weight:700">${done ? '⚠️' : '📅'} ${when}除${kindTxt}${cash ? ' ' + cash + ' 元' : ''}</span>
+          <span style="color:#cbd5e1;font-size:.76rem"> — ${ex['date']}${num(ex['stockRatio']) ? '　配股 ' + ex['stockRatio'] : ''}</span>
+          ${done ? '<div style="color:#94a3b8;font-size:.7rem;margin-top:2px">除權息後價格出現斷點，KD／均線／乖離等技術指標若未還原權值會失真，判讀請留意。</div>' : ''}
+        </div>`;
+      }
+    }
+  }
+
+  return `
+  <div class="card" style="--ac:#34d399">
+    <h3>🎯 下單決策 <span class="tag">兩平檔數 · 漲跌停距離 · 交易紅綠燈</span></h3>
+
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:14px">
+      <div>
+        <div style="font-size:.78rem;color:#94a3b8;margin-bottom:4px">損益兩平（含手續費 6 折）</div>
+        <table style="width:100%;border-collapse:collapse;font-size:.75rem">
+          <thead><tr style="color:#64748b;font-size:.68rem">
+            <th style="text-align:left;padding:2px 6px">情境</th>
+            <th style="text-align:right;padding:2px 6px">總成本</th>
+            <th style="text-align:right;padding:2px 6px">兩平</th>
+            <th style="text-align:right;padding:2px 6px">金額</th>
+          </tr></thead>
+          <tbody>${caseRows}</tbody>
+        </table>
+        <div class="hint" style="margin-top:6px">
+          現股要賺 <b style="color:#fbbf24">${base.nT ?? '—'} 檔</b>才不虧；
+          以本金 ${rk.cap} 萬計算，來回成本約 <b style="color:#fbbf24">${base.pct ? (rk.cap * 10000 * base.pct).toFixed(0) : '—'} 元</b>。
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size:.78rem;color:#94a3b8;margin-bottom:4px">漲跌停距離（tick ${tick} 元）</div>
+        ${line('昨收', prev, 2)}
+        <div class="row"><span class="k">距漲停</span><span class="v up">${toUp === null ? '—' : toUp + ' 檔 / ' + (lu - price).toFixed(2) + ' 元'}</span></div>
+        <div class="row"><span class="k">距跌停</span><span class="v dn">${toDn === null ? '—' : toDn + ' 檔 / ' + (price - ld).toFixed(2) + ' 元'}</span></div>
+        <div class="row"><span class="k">1 檔價值</span><span class="v">${(tick * 1000).toFixed(0)} 元/張</span></div>
+        ${maintain !== null ? `<div class="row"><span class="k">融資維持率</span><span class="v" style="color:${mtColor};font-weight:700">${fx(maintain, 1)}%${mtNote}</span></div>` : ''}
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px">${lightHTML}</div>
+
+    ${punish ? `<div style="margin-top:8px;padding:7px 10px;border-radius:6px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4)">
+      <span style="color:#f87171;font-weight:700">⛔ 處置中</span>
+      <span style="color:#cbd5e1;font-size:.76rem"> — ${punish['period'] || ''}　${punish['measure'] || ''}　原因：${punish['reason'] || '—'}</span>
+      <div style="color:#94a3b8;font-size:.7rem;margin-top:2px">處置期間改為分盤撮合，流動性大幅下降、不可當沖，分數再高也不宜重倉。</div>
+    </div>` : ''}
+    ${notice && !punish ? `<div style="margin-top:8px;padding:7px 10px;border-radius:6px;background:rgba(250,204,21,.10);border:1px solid rgba(250,204,21,.35)">
+      <span style="color:#facc15;font-weight:700">⚠️ 注意股（累計 ${notice['count'] || '?'} 次）</span>
+      <span style="color:#cbd5e1;font-size:.76rem"> — ${notice['info'] || ''}</span>
+      <div style="color:#94a3b8;font-size:.7rem;margin-top:2px">連續達注意標準可能進一步被列為處置股。</div>
+    </div>` : ''}
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px">
+      <div>
+        <div style="font-size:.78rem;color:#94a3b8;margin-bottom:4px">總分拆解 <span style="color:#64748b">（合計 ${total === null ? '—' : sg(total, 2)}）</span></div>
+        ${barHTML}
+      </div>
+      <div>
+        <div style="font-size:.78rem;color:#94a3b8;margin-bottom:4px">資料新鮮度</div>
+        ${fresh}
+      </div>
+    </div>
+
+    ${evHTML}
+    ${exHTML}
+
+    <div class="hint">紅漲綠跌為台股慣例。兩平檔數＝股價 × 總成本 ÷ tick 級距無條件進位。
+      處置／注意名單來自證交所每日公告（由 <code>sync_disposition.py</code> 落地，資料時間 ${tw ? tw.updated : '未同步'}）；
+      當沖資格仍為推定值（有融資券＋流動性足且非處置），非官方名單。</div>
+  </div>`;
+}
+
+/* ============================================================
+   集保大戶 vs 散戶剪刀口（stockprice.dbo.equity 原始級距）
+   ============================================================ */
+function sharkHTML(D) {
+  const rows = D.shark || [];
+  if (!rows.length) return '';
+  const old = rows[rows.length - 1], cur = rows[0];      // rows 為新→舊
+  const bNow = num(cur['大戶比']), sNow = num(cur['散戶比']);
+  const bOld = num(old['大戶比']), sOld = num(old['散戶比']);
+  const pNow = num(cur['散戶人數']), pOld = num(old['散戶人數']);
+  const bCnt = num(cur['大戶人數']);
+  if (bNow === null || sNow === null) return '';
+
+  const dB = (bOld !== null) ? bNow - bOld : null;
+  const dS = (sOld !== null) ? sNow - sOld : null;
+  const dP = (pNow !== null && pOld !== null) ? pNow - pOld : null;
+
+  let verdict, vColor, vNote;
+  if (dB !== null && dS !== null && dB > 0 && dS < 0) {
+    verdict = '籌碼趨於集中'; vColor = '#22c55e';
+    vNote = '大戶持股上升、散戶持股下降，剪刀口張開，主力在吃貨。';
+  } else if (dB !== null && dS !== null && dB < 0 && dS > 0) {
+    verdict = '籌碼趨於渙散'; vColor = '#ef4444';
+    vNote = '大戶持股下降、散戶持股上升，籌碼由強手流向弱手，追高風險高。';
+  } else {
+    verdict = '籌碼中性'; vColor = '#facc15';
+    vNote = '大戶與散戶持股變化方向未出現明顯分歧。';
+  }
+
+  const delta = (v, d, unit, dg) => {
+    if (v === null) return '—';
+    const s = d === null ? '' : `<span style="color:${d > 0 ? '#ef4444' : (d < 0 ? '#22c55e' : '#94a3b8')};font-size:.7rem">
+      (${d > 0 ? '+' : ''}${d.toFixed(dg)}${unit})</span>`;
+    return v.toFixed(dg) + unit + ' ' + s;
+  };
+
+  return `
+  <div class="card" style="--ac:#22d3ee">
+    <h3>🦈 大戶散戶剪刀口 <span class="tag">集保股權分散 · 週資料 ${cur['資料日期'] || ''}</span></h3>
+    <div id="shark" style="height:200px;margin:-4px 0 6px"></div>
+    <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:10px">
+      <div><div style="font-size:.7rem;color:#94a3b8">千張大戶持股比</div>
+        <div style="font-size:1rem;font-weight:800;color:#ef4444">${delta(bNow, dB, '%', 2)}</div>
+        <div style="font-size:.68rem;color:#64748b">人數 ${bCnt === null ? '—' : bCnt.toLocaleString()}</div></div>
+      <div><div style="font-size:.7rem;color:#94a3b8">散戶持股比（10 張以下）</div>
+        <div style="font-size:1rem;font-weight:800;color:#38bdf8">${delta(sNow, dS, '%', 2)}</div>
+        <div style="font-size:.68rem;color:#64748b">人數 ${pNow === null ? '—' : Math.round(pNow / 10000).toLocaleString() + ' 萬'}</div></div>
+      <div><div style="font-size:.7rem;color:#94a3b8">散戶人數變化</div>
+        <div style="font-size:1rem;font-weight:800;color:${dP === null ? '#94a3b8' : (dP > 0 ? '#ef4444' : '#22c55e')}">
+          ${dP === null ? '—' : (dP > 0 ? '+' : '') + Math.round(dP / 1000).toLocaleString() + ' 千人'}</div>
+        <div style="font-size:.68rem;color:#64748b">近 ${rows.length} 期累計</div></div>
+    </div>
+    <div style="margin-top:8px;padding:7px 10px;border-radius:6px;background:${vColor}18;border:1px solid ${vColor}44">
+      <span style="color:${vColor};font-weight:700">${verdict}</span>
+      <span style="color:#cbd5e1;font-size:.76rem"> — ${vNote}</span>
+    </div>
+    <div class="hint">資料源：TDCC 集保股權分散（每週公布）。持股分級 15＝1,000 張以上，1–3＝10 張以下；占比以集保庫存總股數為分母。
+      左右兩軸各自縮放，兩線「交叉」僅代表趨勢分歧，<b>不代表數值相等</b>（大戶 84% 與散戶 6% 不在同一量級）。
+      剪刀口張開＝籌碼集中，收斂＝籌碼渙散。</div>
+  </div>`;
+}
+
+function drawShark(rows) {
+  const el = $('shark');
+  if (!el || !rows || !rows.length) return;
+  const rs = rows.slice().reverse();                      // 舊 → 新
+  const labels = rs.map(r => { const s = String(r['資料日期'] || ''); return s.slice(4, 6) + '/' + s.slice(6, 8); });
+  const big = rs.map(r => num(r['大戶比']));
+  const small = rs.map(r => num(r['散戶比']));
+
+  const prev = echarts.getInstanceByDom(el);
+  if (prev) prev.dispose();
+  const c = echarts.init(el);
+  c.setOption({
+    backgroundColor: 'transparent',
+    animation: false,
+    tooltip: {
+      trigger: 'axis', backgroundColor: 'rgba(10,18,32,.95)', borderColor: '#243247',
+      textStyle: { color: '#cbd5e1', fontSize: 11 },
+    },
+    legend: { data: ['千張大戶', '散戶(≤10張)'], top: 0, textStyle: { color: '#7f8ea3', fontSize: 10 },
+      itemWidth: 12, itemHeight: 8 },
+    grid: { left: 46, right: 46, top: 26, bottom: 22 },
+    xAxis: { type: 'category', data: labels, boundaryGap: false,
+      axisLine: { lineStyle: { color: '#243247' } },
+      axisLabel: { color: '#7f8ea3', fontSize: 9 } },
+    yAxis: [
+      { type: 'value', scale: true, name: '大戶%', nameTextStyle: { color: '#ef4444', fontSize: 9 },
+        axisLine: { show: false }, axisLabel: { color: '#ef4444', fontSize: 9 },
+        splitLine: { lineStyle: { color: 'rgba(36,50,71,.55)' } } },
+      { type: 'value', scale: true, name: '散戶%', nameTextStyle: { color: '#38bdf8', fontSize: 9 },
+        axisLine: { show: false }, axisLabel: { color: '#38bdf8', fontSize: 9 }, splitLine: { show: false } },
+    ],
+    series: [
+      { name: '千張大戶', type: 'line', yAxisIndex: 0, data: big, smooth: true, showSymbol: true,
+        symbolSize: 3, lineStyle: { width: 1.8, color: '#ef4444' }, itemStyle: { color: '#ef4444' },
+        areaStyle: { color: 'rgba(239,68,68,.10)' } },
+      { name: '散戶(≤10張)', type: 'line', yAxisIndex: 1, data: small, smooth: true, showSymbol: true,
+        symbolSize: 3, lineStyle: { width: 1.8, color: '#38bdf8' }, itemStyle: { color: '#38bdf8' },
+        areaStyle: { color: 'rgba(56,189,248,.10)' } },
+    ],
+  });
+  window.addEventListener('resize', () => c.resize());
+}
+
+function boardHTML(D) {
+  const mb = D.momB || {}, gb = D.gemB || {}, bh = D.boardH || {};
+  const mRank = num(mb['Rank']), gRank = num(gb['Rank']);
+  const mTimes = num(bh['動能上榜']), gTimes = num(bh['珍珠上榜']);
+  const mBest = num(bh['動能最佳']), gBest = num(bh['珍珠最佳']);
+  const baseDate = bh['基準日'] || mb['TradeDate'] || gb['TradeDate'] || '';
+
+  const pill = (t, c) => `<span style="display:inline-block;background:${c}22;border:1px solid ${c}55;color:${c};border-radius:5px;padding:2px 7px;font-size:.72rem;margin:2px 3px 2px 0">${t}</span>`;
+
+  const tactics = String(mb['TriggeredTactics'] || gb['TriggeredTactics'] || '')
+    .split(';').map(s => s.trim()).filter(Boolean);
+
+  // 血統：TemplateID>=258 記為現代核武，其餘經典傳承
+  const legacy = num(mb['LegacyHits']), modern = num(mb['DeepSeekHits']);
+
+  const momBlock = mRank !== null ? `
+    <div class="row"><span class="k">動能共振榜</span><span class="v up">第 ${mRank} 名</span></div>
+    ${line('總積分', mb['TotalScore'], 1)}
+    ${line('得票數', mb['TotalHits'], 0)}
+    <div class="row"><span class="k">血統</span><span class="v">經典 ${legacy ?? 0} · 現代 ${modern ?? 0}</span></div>
+    <div class="row"><span class="k">共振等級</span><span class="v">${mb['ResonanceTag'] || '—'}</span></div>
+    <div class="row"><span class="k">近 20 日</span><span class="v">上榜 ${mTimes ?? 0} 次${mBest !== null ? ' · 最佳 #' + mBest : ''}</span></div>`
+    : `<div class="row"><span class="k">動能共振榜</span><span class="v" style="color:#64748b">未上榜</span></div>
+       <div class="hint">此檔未被足夠策略同時選中（需進入各策略前 30 名才計票）。</div>`;
+
+  const gemBlock = gRank !== null ? `
+    <div class="row"><span class="k">潛力珍珠榜</span><span class="v up">第 ${gRank} 名</span></div>
+    ${line('潛力評分', gb['GemsScore'], 1)}
+    <div class="row"><span class="k">珍珠標籤</span><span class="v">${gb['GemsTag'] || '—'}</span></div>
+    ${line('距高點跌幅', gb['DrawdownPct'], 1)}
+    ${line('營收年增', gb['RevGrowthYoY'], 1)}
+    ${line('本益比', gb['PE'], 2)}
+    ${line('殖利率', gb['YieldPercent'], 2)}
+    ${line('ROE', gb['ROE'], 2)}
+    <div class="row"><span class="k">近 20 日</span><span class="v">上榜 ${gTimes ?? 0} 次${gBest !== null ? ' · 最佳 #' + gBest : ''}</span></div>`
+    : `<div class="row"><span class="k">潛力珍珠榜</span><span class="v" style="color:#64748b">未上榜</span></div>
+       <div class="hint">珍珠榜針對「腰斬整理 ✕ 營收爆發 ✕ 高息防禦」型標的，強勢股通常不在此榜。</div>`;
+
+  const tacticsBlock = tactics.length ? `
+    <div style="margin-top:10px">
+      <div style="font-size:.78rem;color:#94a3b8;margin-bottom:4px">命中戰術 ${tactics.length} 條</div>
+      <div style="max-height:96px;overflow-y:auto;background:#0f172a;border:1px solid #1e293b;border-radius:6px;padding:6px">
+        ${tactics.map(t => pill(t, t.includes('現代核武') ? '#38bdf8' : '#a78bfa')).join('')}
+      </div>
+    </div>` : '';
+
+  return `
+  <div class="card" style="--ac:#f472b6">
+    <h3>🏆 雙榜戰情 <span class="tag">量化共振雙榜 · 基準日 ${baseDate || '—'}</span></h3>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:14px;margin-top:4px">
+      <div>${momBlock}</div>
+      <div>${gemBlock}</div>
+    </div>
+    ${tacticsBlock}
+    <div class="hint">雙榜由全庫策略同時掃描投票產生：每支策略取前 30 名，前 5 名 1.5 分、6–15 名 1.2 分、其餘 1.0 分。票數越多代表越多策略同時認同。</div>
+  </div>`;
+}
+
 function render(D) {
   const b = D.basic || {}, ma = D.ma || {}, c5 = D.chips || {}, au = D.audit || {};
   const pk = D.pk || {}, rs = D.reso || {}, v = D.val || {}, tm = D.tm || {};
@@ -568,6 +1125,15 @@ function render(D) {
   </div>`);
   /* ---- 決策橫幅：這一檔「現在能不能買」 ---- */
   html.push(verdictHTML(decide(D), D));
+
+  /* ---- 雙榜戰情：全市場策略投票結果 ---- */
+  html.push(boardHTML(D));
+
+  /* ---- 下單決策：兩平檔數 / 漲跌停距離 / 紅綠燈 / 分數拆解 ---- */
+  html.push(tradePanelHTML(D));
+
+  /* ---- 集保大戶散戶剪刀口 ---- */
+  html.push(sharkHTML(D));
 
   /* ---- 第一排：實戰總分 / 籌碼集中度 / 多維因子 ---- */
   html.push(`<div class="sec-t"><span class="bar-l"></span>核心三視角<span class="cnt">實戰總分 ✕ 主力籌碼 ✕ 因子共振</span></div>`);
@@ -803,9 +1369,9 @@ function render(D) {
     <div class="chart-hd">
       <span>📈 ${D.code} ${name} — 日 K 與均線結構</span>
       <span class="rng">
-        <button data-d="180">半年</button>
-        <button data-d="400" class="on">一年</button>
-        <button data-d="800">兩年</button>
+        <button data-d="180" class="${curRange === 180 ? 'on' : ''}">半年</button>
+        <button data-d="400" class="${curRange === 400 ? 'on' : ''}">一年</button>
+        <button data-d="800" class="${curRange === 800 ? 'on' : ''}">兩年</button>
       </span>
     </div>
     <div id="c1" class="chart"></div>
@@ -852,6 +1418,7 @@ function render(D) {
   });
 
   drawCharts(D.chart, name);
+  drawShark(D.shark);
   drawTrend(H);
 }
 
@@ -958,6 +1525,7 @@ function decide(D) {
   const eps = num(fin0['EPS累計']);
 
   const w20 = num(pk['WinRate_20MA']), r20 = num(pk['Return_20MA']);
+  const riskCfg = getRisk();
 
   const R = [];   // {ok, w, t}
   const add = (ok, w, t) => R.push({ ok: !!ok, w: w, t: t });
@@ -1029,12 +1597,13 @@ function decide(D) {
     const risk = price - stop;
     if (risk > 0) {
       rr = (res - price) / risk;
-      shares = Math.floor(20000 / risk / 10) * 10;   // 100 萬本金、單筆風險 2% → 股數（取 10 股整）
+      shares = Math.floor(riskCfg.amt / risk / 10) * 10;   // 本金 × 單筆風險% → 股數（取 10 股整）
     }
   }
 
   return { score, maxScore, pct, act, color, emoji, lead, R, price,
-           sup, res, stop, rr, shares, eps, stale: String(ma['日期'] || '') };
+           sup, res, stop, rr, shares, eps, stale: String(ma['日期'] || ''),
+           capital: riskCfg.cap, riskPct: riskCfg.risk, riskAmt: riskCfg.amt };
 }
 
 function verdictHTML(V, D) {
@@ -1077,7 +1646,7 @@ function verdictHTML(V, D) {
           ${kb('壓力', V.res === null ? '—' : fx(V.res), 'up')}
           ${kb('停損（支撐 -3%）', V.stop === null ? '—' : fx(V.stop), 'dn')}
           ${kb('風險報酬比', V.rr === null ? '—' : fx(V.rr, 2) + ' : 1', V.rr >= 2 ? 'up' : 'fl')}
-          ${kb('建議張數（風險 2%）', V.shares === null ? '—'
+          ${kb(`建議張數（風險 ${fx(V.riskPct, 1)}%）`, V.shares === null ? '—'
               : `${(V.shares / 1000).toFixed(2)} 張（${V.shares} 股）`, V.shares > 0 ? 'up' : 'fl')}
         </div>
       </div>
@@ -1085,8 +1654,8 @@ function verdictHTML(V, D) {
 
     <div class="v-note">
       ⚠️ 這是「規則加權」的機械判定，不是投資建議。顏色沿用台股慣例：<b style="color:#f87171">紅＝做多</b>、
-      <b style="color:#4ade80">綠＝做空</b>。建議張數以 100 萬本金、單筆最大虧損 2 萬（2%）推算，
-      實際請依自身資金與風險承受度調整。${staleNote}
+      <b style="color:#4ade80">綠＝做空</b>。      建議張數以 ${fx(V.capital, 0)} 萬本金、單筆最大虧損 ${fx(V.riskAmt / 1e4, 1)} 萬（${fx(V.riskPct, 1)}%）推算，
+      可在上方直接改本金／風險，實際請依自身資金與風險承受度調整。${staleNote}
     </div>
   </div>`;
 }
@@ -1172,8 +1741,8 @@ function drawCharts(chart, name) {
       axisLabel: { show: false } },
     yAxis: { ...yAxisCommon },
     dataZoom: [
-      { type: 'inside', xAxisIndex: [0, 1, 2, 3], start: 55, end: 100 },
-      { type: 'slider', xAxisIndex: [0, 1, 2, 3], bottom: 6, height: 14,
+      { type: 'inside', xAxisIndex: [0], start: 55, end: 100 },
+      { type: 'slider', xAxisIndex: [0], bottom: 6, height: 14,
         backgroundColor: 'rgba(255,255,255,.03)', borderColor: '#243247',
         fillerColor: 'rgba(56,189,248,.10)',
         dataBackground: { lineStyle: { color: '#31445f' }, areaStyle: { color: 'rgba(49,68,95,.45)' } },
@@ -1203,6 +1772,7 @@ function drawCharts(chart, name) {
         (p[0].value === null ? '—' : Number(p[0].value).toLocaleString()) },
     grid: { left: 52, right: 16, top: 10, bottom: 20 },
     xAxis: { type: 'category', data: dates, ...axisCommon, axisLabel: { show: false } },
+    dataZoom: [{ type: 'inside', xAxisIndex: [0], start: 55, end: 100 }],
     yAxis: { ...yAxisCommon, axisLabel: { color: '#7f8ea3', fontSize: 10,
       formatter: v => v >= 1e4 ? (v / 1e4).toFixed(0) + '萬' : v } },
     series: [{
@@ -1223,6 +1793,7 @@ function drawCharts(chart, name) {
       textStyle: { color: '#7f8ea3', fontSize: 10 }, itemWidth: 12, itemHeight: 8 },
     grid: { left: 52, right: 16, top: 30, bottom: 20 },
     xAxis: { type: 'category', data: dates, ...axisCommon, axisLabel: { show: false } },
+    dataZoom: [{ type: 'inside', xAxisIndex: [0], start: 55, end: 100 }],
     yAxis: { ...yAxisCommon, axisLabel: { color: '#7f8ea3', fontSize: 10,
       formatter: v => Math.abs(v) >= 1e4 ? (v / 1e4).toFixed(0) + '萬' : v } },
     series: [
@@ -1248,6 +1819,7 @@ function drawCharts(chart, name) {
       textStyle: { color: '#7f8ea3', fontSize: 10 }, itemWidth: 12, itemHeight: 8 },
     grid: { left: 52, right: 16, top: 30, bottom: 20 },
     xAxis: { type: 'category', data: dates, ...axisCommon, axisLabel: { color: '#7f8ea3', fontSize: 10 } },
+    dataZoom: [{ type: 'inside', xAxisIndex: [0], start: 55, end: 100 }],
     yAxis: { ...yAxisCommon, axisLabel: { color: '#7f8ea3', fontSize: 10,
       formatter: v => Math.abs(v) >= 1e4 ? (v / 1e4).toFixed(0) + '萬' : v } },
     series: [
@@ -1366,11 +1938,30 @@ function syncFavBtn(code) {
     if (c) { $('q').value = c; scan(c); }
   };
 
+  // 資金參數：帶回上次設定，改完直接重算決策橫幅
+  const rk = getRisk();
+  $('cap').value = rk.cap;
+  $('risk').value = rk.risk;
+  ['cap', 'risk'].forEach(id => $(id).addEventListener('change', applyRisk));
+
   // 自選股列：點代號掃描、點 ✕ 移除
   renderWatch();
   $('watch').onclick = e => {
     const del = e.target.dataset.del;
     if (del) { e.stopPropagation(); toggleFav(del, ''); return; }
+    const sp = e.target.closest('span[data-c]');
+    if (sp) { const c = sp.dataset.c; $('q').value = c; scan(c); }
+  };
+
+  // 最近掃描：點代號重扫、點 ✕ 移除
+  renderRecent();
+  $('recent').onclick = e => {
+    const del = e.target.dataset.del;
+    if (del) {
+      e.stopPropagation();
+      setRecent(getRecent().filter(x => String(x.c) !== String(del)));
+      return;
+    }
     const sp = e.target.closest('span[data-c]');
     if (sp) { const c = sp.dataset.c; $('q').value = c; scan(c); }
   };
@@ -1381,7 +1972,7 @@ function syncFavBtn(code) {
   // 複製深連結（給手機／書籤／丟群組用）
   $('share').onclick = async () => {
     const code = ($('q').value || '2330').trim();
-    const url = location.origin + location.pathname + '?code=' + encodeURIComponent(code);
+    const url = location.origin + location.pathname + '?code=' + encodeURIComponent(code) + '&d=' + curRange;
     let ok = false;
     try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { ok = false; }
     if (!ok) { window.prompt('複製這個連結：', url); }
@@ -1394,9 +1985,11 @@ function syncFavBtn(code) {
     charts.forEach(c => { try { if (c && !c.isDisposed()) c.resize(); } catch (e) { } });
   });
 
-  // 支援 ?code=2330 直接開檔（讓其他頁面／書籤可以深連結）
-  const p = new URLSearchParams(location.search).get('code');
-  scan(p || '2330');
+  // 支援 ?code=2330&d=800 直接開檔（讓其他頁面／書籤可以深連結並指定圖表區間）
+  const p = new URLSearchParams(location.search);
+  const d = Number(p.get('d'));
+  if ([180, 400, 800].includes(d)) curRange = d;
+  scan(p.get('code') || '2330');
 })();
 </script>
 </body>
