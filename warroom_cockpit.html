@@ -572,6 +572,10 @@
             <a id="btn-v3-link" href="warroom_cockpit_v3.html?2330" target="_blank" class="btn btn-outline-info btn-sm ms-2" style="border-radius: 6px; font-weight: bold;">
                 <i class="fa-solid fa-chart-candlestick"></i> 🛸 第三戰區 (TradingView)
             </a>
+            <!-- 🏛 直通第四戰區 戰情四室總控台 -->
+            <a href="https://zen2965.duckdns.org:8888/androidapp/warroom_cockpit_v4.html" target="_blank" class="btn btn-outline-warning btn-sm ms-2" style="border-radius: 6px; font-weight: bold;">
+                <i class="fa-solid fa-crown"></i> 🏛 第四戰情室
+            </a>
             <a href="https://zen2965.duckdns.org:8888/androidapp/chat_search.html" target="_blank" class="btn btn-outline-info btn-sm ms-2" style="border-radius: 6px; font-weight: bold;">
                 <i class="fa-solid fa-industry"></i> 📚 傳承庫查詢
             </a>
@@ -599,6 +603,9 @@
         <div style="padding: 14px 20px; border-top: 1px solid var(--border-color); background: rgba(15, 23, 42, 0.95);">
             <button class="btn-action" style="width:100%; padding:10px; font-size:0.95rem;" id="drawer-btn-chart">
                 📊 載入該股四大聯動圖表
+            </button>
+            <button class="btn-action" style="width:100%; padding:9px; font-size:0.9rem; margin-top:8px; background:linear-gradient(135deg,#0ea5e9,#7c3aed);" id="drawer-btn-radar">
+                🎯 開單股雷達（全維度＋買賣判定）
             </button>
         </div>
     </div>
@@ -1340,6 +1347,12 @@
                         $("#drawer-btn-chart").off('click').on('click', function () {
                             closeStockDrawer();
                             magicClickStock(code, name);
+                        });
+
+                        // 🎯 無縫轉進「單股雷達」：帶代號深連結，雷達會自動掃描這一檔
+                        $("#drawer-btn-radar").off('click').on('click', function () {
+                            window.open('https://zen2965.duckdns.org:8888/androidapp/stock_radar.html?code='
+                                + encodeURIComponent(code), '_blank');
                         });
                     } catch (e) {
                         $("#drawer-body-content").html('<div style="text-align:center; padding:30px; color:var(--accent-red);">解析失敗: ' + e.message + '</div>');
