@@ -10,5 +10,5 @@
 # 忽略照片快取
 photos/*.jpg
 charts/*.*
-charts\w_bottom\*.*
+charts/w_bottom/*.*
 zen_secrets.py
