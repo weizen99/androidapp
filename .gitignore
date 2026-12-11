@@ -9,6 +9,8 @@
 
 # 忽略照片快取
 photos/*.jpg
-charts/*.*
-charts/w_bottom/*.*
+
+# 圖表是每日重新產生的衍生物（W底／型態截圖，一天數百張、約 50MB）
+# 用目錄層級忽略，才涵蓋得到 charts/w_bottom/{日期}/ 這種子資料夾
+charts/
 zen_secrets.py
