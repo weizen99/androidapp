@@ -103,6 +103,28 @@ body{background:radial-gradient(circle at 20% 0%,#132033 0%,#080d18 55%);color:v
 .idintra .k{color:#7dd3fc;flex:none}
 .idintra b{font-variant-numeric:tabular-nums}
 
+/* 圖形型態雷達（W 底） */
+.wbot{margin-top:8px;padding:11px 14px;border-radius:11px;display:flex;flex-wrap:wrap;
+  align-items:center;gap:10px 14px;font-size:.76rem;
+  background:linear-gradient(90deg,rgba(34,211,238,.11),rgba(34,211,238,.02));
+  border:1px solid rgba(34,211,238,.30)}
+.wbot.miss{background:rgba(148,163,184,.05);border-color:rgba(148,163,184,.20)}
+.wbot .wb-k{font-size:.68rem;color:#67e8f9;flex:none;letter-spacing:.3px}
+.wbot .wb-main{font-weight:800;font-size:.86rem;color:var(--wc,#e2e8f0)}
+.wbot .wb-main em{font-style:normal;font-weight:700;font-size:.78rem;margin-left:6px}
+.wbot .wb-meta{color:#94a3b8;font-size:.72rem;display:flex;flex-wrap:wrap;gap:4px 12px}
+.wbot .wb-meta b{color:#cbd5e1;font-weight:700;font-variant-numeric:tabular-nums}
+.wbot .wb-go{margin-left:auto;flex:none;text-decoration:none;font-weight:700;font-size:.72rem;
+  color:#0b1220;background:var(--wc,#22d3ee);padding:5px 12px;border-radius:999px;white-space:nowrap}
+.wbot .wb-go:hover{filter:brightness(1.12)}
+.wbot.miss .wb-go{background:rgba(148,163,184,.22);color:#cbd5e1}
+.wbot .wb-stale{font-size:.66rem;color:#fbbf24}
+@media(max-width:760px){
+  .wbot{padding:10px 12px;gap:8px 10px}
+  .wbot .wb-main{font-size:.82rem}
+  .wbot .wb-go{margin-left:0;width:100%;text-align:center;padding:7px 12px}
+}
+
 /* ---------- 決策橫幅 ---------- */
 .verdict{margin-top:14px;border-radius:16px;padding:18px 22px;position:relative;overflow:hidden;
   border:1px solid var(--line);background:linear-gradient(135deg,#12203a,#0a1220)}
@@ -509,7 +531,7 @@ async function scan(input) {
 
     // 2) 平行撈 11 個資料源（唯讀）
     const sd = startDateStr(curRange);
-    const [basic, foreign, ma, chips, audit, pk, reso, fin, val, tm, rev, intra, funda, top, peer, hist, momB, gemB, boardH, finb, shark, cal, twse, exd, chart] = await Promise.all([
+    const [basic, foreign, ma, chips, audit, pk, reso, fin, val, tm, rev, intra, funda, top, peer, hist, momB, gemB, boardH, finb, shark, cal, twse, exd, flags, wbot, chart] = await Promise.all([
       sqlRun('stockchange', `SELECT TOP 1 * FROM dbo.basicinfo WHERE 代號='${code}'`),
       sqlRun('stockchange', `SELECT TOP 1 持股成本,持股比率,連買天,連買張,連買轉賣天,買賣超億元1日,買賣超億元5日,買賣超億元10日,買賣超億元20日,買賣超億元60日,成交價 FROM dbo.Foreigner WHERE 代號='${code}'`),
       sqlRun('stockchangedate', `SELECT TOP 1 * FROM dbo.MasterStockAnalysis WHERE 代號='${code}' ORDER BY 日期 DESC`),
@@ -577,6 +599,22 @@ async function scan(input) {
       // 證交所除權息日程（sync_exdividend.py 落地）
       fetch('data/twse_exdividend.json?t=' + Date.now())
         .then(r => r.ok ? r.json() : null).catch(() => null),
+      // 證交所交易旗標（sync_twse_flags.py：當沖標的／變更交易／停牌／官方漲跌停）
+      fetch('data/twse_flags.json?t=' + Date.now())
+        .then(r => r.ok ? r.json() : null).catch(() => null),
+      // 圖形型態：W 底量化結果（Pattern_W_Bottom，取該股最近一次掃描）
+      // 用 LEFT JOIN 讓「沒命中」也回一列，順便帶回全庫最新掃描日，前端才能區分「沒型態」與「沒資料」
+      sqlRun('stockchangedate', `SELECT m.最新掃描日, p.[ScanDate], RTRIM(p.[底部級別]) AS 底部級別,
+          RTRIM(p.[型態狀態]) AS 型態狀態, p.[頸線價位], p.[突破幅度%], p.[量測目標%],
+          p.[AI評分], RTRIM(p.[AI引擎]) AS AI引擎, RTRIM(p.[圖檔相對路徑]) AS 圖檔路徑
+        FROM (SELECT MAX([ScanDate]) AS 最新掃描日 FROM dbo.Pattern_W_Bottom) m
+        LEFT JOIN (SELECT TOP 1 * FROM dbo.Pattern_W_Bottom
+                   WHERE RTRIM([代號])='${code}'
+                   ORDER BY [ScanDate] DESC,
+                     CASE RTRIM([型態狀態]) WHEN N'剛突破頸線' THEN 0 WHEN N'突破' THEN 1
+                       WHEN N'已突破' THEN 2 WHEN N'貼線待突破' THEN 3 WHEN N'蓄勢待破' THEN 4
+                       ELSE 5 END,
+                     [AI評分] DESC) p ON 1=1`).catch(() => []),
       chartData(code, sd).catch(e => ({ status: 'error', message: e.message })),
     ]);
 
@@ -586,7 +624,7 @@ async function scan(input) {
     lastData = { code, basic: basic[0], foreign: foreign[0], ma: ma[0], chips: chips[0],
              audit: audit[0], pk: pk[0], reso: reso[0], fin, val: val[0], tm: tm[0],
              rev: rev[0], funda: funda[0], intra: intra[0], top: top[0], peer, hist, chart,
-             momB: momB[0], gemB: gemB[0], boardH: boardH[0], finb: finb[0], shark, cal, twse, exd };
+             momB: momB[0], gemB: gemB[0], boardH: boardH[0], finb: finb[0], shark, cal, twse, exd, flags, wbot: wbot[0] };
     render(lastData);
 
     const ms = Math.round(performance.now() - t0);
@@ -699,16 +737,27 @@ function tradePanelHTML(D) {
       <td style="padding:5px 6px;text-align:right;color:#e2e8f0">${c.amt === null ? '—' : c.amt.toFixed(2)} 元</td>
     </tr>`).join('');
 
-  /* --- 漲跌停距離 --- */
-  let lu = null, ld = null, toUp = null, toDn = null;
-  if (prev && prev > 0) {
+  /* --- 漲跌停距離 ---
+     自己算 ±10% 一定錯：變更交易（全額交割）是 ±5%、上市首五日無漲跌幅、
+     除權息當日要用除息後參考價、ETF／特別股級距各異。
+     證交所 TWT84U 每天直接公布正確答案，優先採用。 */
+  const fl = D.flags || null;
+  const offLim = (fl && fl.limit) ? fl.limit[D.code] : null;
+  let lu = null, ld = null, toUp = null, toDn = null, limitSrc = '自算 ±10%';
+  if (offLim && offLim[0] && offLim[1]) {
+    lu = offLim[0]; ld = offLim[1]; limitSrc = '證交所官方';
+  } else if (prev && prev > 0) {
     const t2 = tickOf(prev);
     lu = Math.floor(prev * 1.1 / t2 + 1e-9) * t2;
     ld = Math.ceil(prev * 0.9 / t2 - 1e-9) * t2;
-    if (price !== null) {
-      toUp = Math.round((lu - price) / t2);
-      toDn = Math.round((price - ld) / t2);
-    }
+  }
+  const refP = (offLim && offLim[2]) ? offLim[2] : prev;   // 除息日＝除息後參考價
+  const offPrev = (offLim && offLim[3]) ? offLim[3] : null; // 官方昨收（除息前）
+  const showPrev = offPrev ?? prev;
+  if (lu !== null && price !== null) {
+    const t3 = tickOf(refP ?? price) || 0.01;
+    toUp = Math.round((lu - price) / t3);
+    toDn = Math.round((price - ld) / t3);
   }
 
   /* --- 交易紅綠燈 --- */
@@ -721,6 +770,12 @@ function tradePanelHTML(D) {
   const punish = (tw && tw.punish) ? tw.punish[D.code] : null;
   const notice = (tw && tw.notice) ? tw.notice[D.code] : null;
   const twKnown = !!(tw && (tw.punish || tw.notice));
+  // 證交所交易旗標（sync_twse_flags.py 落地）：當沖資格改採官方名單
+  const dtKnown = !!(fl && fl.daytrade && fl.daytrade.length);
+  const dtOk = dtKnown ? fl.daytrade.indexOf(D.code) >= 0 : null;
+  const dtHalf = !!(dtOk && fl.dtSusp && fl.dtSusp.indexOf(D.code) >= 0);  // 僅暫停先賣後買
+  const altered = (fl && fl.altered) ? fl.altered[D.code] : null;
+  const halted = (fl && fl.halted) ? fl.halted[D.code] : null;
   const canDT = hasMargin && liqOk && !punish;
   // 維持率是風險指標，用固定色階而非台股紅漲綠跌，避免誤讀
   const mtColor = maintain === null ? '#64748b'
@@ -728,11 +783,17 @@ function tradePanelHTML(D) {
   const mtNote = maintain === null ? ''
     : (maintain < 130 ? ' ⛔追繳' : (maintain < 140 ? ' ⚠️警戒' : (maintain < 166 ? ' 偏低' : ' 安全')));
 
+  const dtTxt = punish ? '不可(處置)'
+    : (dtOk === null ? (canDT ? '推定可' : '需確認')
+      : (dtOk ? (dtHalf ? '可·先買' : '可') : '不可'));
+  const dtLvl = punish ? 0 : (dtOk === null ? (canDT ? 1 : 0) : (dtOk ? 1 : 0));
+
   const lights = [
     { k: '融資券', ok: hasMargin ? 1 : 0, txt: hasMargin ? '可' : '無資料' },
-    { k: '當沖', ok: punish ? 0 : (canDT ? 1 : 0), txt: punish ? '不可(處置)' : (canDT ? '推定可' : '需確認') },
+    { k: '當沖', ok: dtLvl, txt: dtTxt },
     { k: '處置', ok: punish ? 0 : (twKnown ? 1 : -1), txt: punish ? '處置中' : (twKnown ? '非處置' : '未取得') },
     { k: '注意', ok: notice ? 0 : (twKnown ? 1 : -1), txt: notice ? '注意 ' + (notice['count'] || '') + ' 次' : (twKnown ? '非注意' : '未取得') },
+    { k: '交割', ok: altered ? 0 : (fl ? 1 : -1), txt: altered ? '全額交割' : (fl ? '正常' : '未取得') },
     { k: '流動性', ok: liqOk ? 1 : 0, txt: vol === null ? '無資料' : vol.toLocaleString() + ' 張' }
   ];
   const lightHTML = lights.map(l => {
@@ -854,8 +915,10 @@ function tradePanelHTML(D) {
       </div>
 
       <div>
-        <div style="font-size:.78rem;color:#94a3b8;margin-bottom:4px">漲跌停距離（tick ${tick} 元）</div>
-        ${line('昨收', prev, 2)}
+        <div style="font-size:.78rem;color:#94a3b8;margin-bottom:4px">漲跌停距離（tick ${tick} 元 · <span style="color:${limitSrc === '證交所官方' ? '#34d399' : '#f59e0b'}">${limitSrc}</span>）</div>
+        ${line('昨收', showPrev, 2)}
+        ${refP && showPrev && Math.abs(refP - showPrev) > 1e-9 ? line('除息參考價', refP, 2) : ''}
+        <div class="row"><span class="k">漲停 / 跌停</span><span class="v"><span class="up">${lu === null ? '—' : lu.toFixed(2)}</span> / <span class="dn">${ld === null ? '—' : ld.toFixed(2)}</span></span></div>
         <div class="row"><span class="k">距漲停</span><span class="v up">${toUp === null ? '—' : toUp + ' 檔 / ' + (lu - price).toFixed(2) + ' 元'}</span></div>
         <div class="row"><span class="k">距跌停</span><span class="v dn">${toDn === null ? '—' : toDn + ' 檔 / ' + (price - ld).toFixed(2) + ' 元'}</span></div>
         <div class="row"><span class="k">1 檔價值</span><span class="v">${(tick * 1000).toFixed(0)} 元/張</span></div>
@@ -863,7 +926,18 @@ function tradePanelHTML(D) {
       </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px">${lightHTML}</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px;margin-top:12px">${lightHTML}</div>
+
+    ${halted ? `<div style="margin-top:8px;padding:7px 10px;border-radius:6px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4)">
+      <span style="color:#f87171;font-weight:700">🛑 暫停交易</span>
+      <span style="color:#cbd5e1;font-size:.76rem"> — ${halted.halt} 起停止買賣，預計 ${halted.resume} 恢復</span>
+      <div style="color:#94a3b8;font-size:.7rem;margin-top:2px">停牌期間無法成交，任何技術訊號都不成立。</div>
+    </div>` : ''}
+    ${altered ? `<div style="margin-top:8px;padding:7px 10px;border-radius:6px;background:rgba(239,68,68,.10);border:1px solid rgba(239,68,68,.35)">
+      <span style="color:#f87171;font-weight:700">🧾 變更交易（全額交割）</span>
+      <span style="color:#cbd5e1;font-size:.76rem"> — ${altered.note}</span>
+      <div style="color:#94a3b8;font-size:.7rem;margin-top:2px">下單須先預收券款／圈存，不能融資融券、不能當沖，流動性極差。實際漲跌幅仍以證交所公告為準。</div>
+    </div>` : ''}
 
     ${punish ? `<div style="margin-top:8px;padding:7px 10px;border-radius:6px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4)">
       <span style="color:#f87171;font-weight:700">⛔ 處置中</span>
@@ -891,8 +965,9 @@ function tradePanelHTML(D) {
     ${exHTML}
 
     <div class="hint">紅漲綠跌為台股慣例。兩平檔數＝股價 × 總成本 ÷ tick 級距無條件進位。
-      處置／注意名單來自證交所每日公告（由 <code>sync_disposition.py</code> 落地，資料時間 ${tw ? tw.updated : '未同步'}）；
-      當沖資格仍為推定值（有融資券＋流動性足且非處置），非官方名單。</div>
+      處置／注意名單來自證交所每日公告（<code>sync_disposition.py</code>，${tw ? tw.updated : '未同步'}）；
+      當沖資格、變更交易、停牌、漲跌停價取自證交所 OpenAPI（<code>sync_twse_flags.py</code>，${fl ? fl.updated : '未同步'}，基準日 ${fl && fl.date ? fl.date : '—'}）。
+      當沖顯示「可·先買」代表官方暫停先賣後買，只能先買後賣。</div>
   </div>`;
 }
 
@@ -1059,6 +1134,71 @@ function boardHTML(D) {
   </div>`;
 }
 
+/* ---------- 圖形型態雷達（W 底量化結果） ----------
+   資料源：dbo.Pattern_W_Bottom（由 W 底掃描器每日寫入，含 AI 二次審查）
+   命中就亮出突破狀態／AI 評分／頸線；沒命中也要留一行，讓人知道「查過了、真的沒有」。 */
+const WB_UP = '#f87171';   // 台股慣例：突破＝紅
+const WB_WAIT = '#fbbf24';  // 貼線／蓄勢
+const WB_FLAT = '#22d3ee';  // 低點抬高／初階止穩
+
+function wbDate(n) {
+  const s = String(n || '');
+  return s.length === 8 ? s.slice(0, 4) + '/' + s.slice(4, 6) + '/' + s.slice(6) : (s || '—');
+}
+function wbEsc(s) { return String(s == null ? '' : s).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c])); }
+
+function wBottomHTML(code, w) {
+  const latest = w && w['最新掃描日'];
+  const scan = w && w['ScanDate'];
+  // 有沒有圖檔：圖檔只保留最近 20 個交易日，超出窗口的日子點進去會落空，
+  // 這種情況就不帶日期，直接開畫廊（比開到一個空白日期誠實）
+  const hasImg = !!(w && String(w['圖檔路徑'] || '').trim());
+  // 帶上型態日：雷達講的是哪一天的型態，畫廊就開那一天（否則會開到最新日、對不上）
+  const href = 'w_bottom_gallery.html?code=' + encodeURIComponent(code) + (scan && hasImg ? '&date=' + encodeURIComponent(scan) : '');
+
+  // 沒命中（或整張表沒資料）
+  if (!w || scan == null) {
+    return `<div class="wbot miss">
+      <span class="wb-k">📐 圖形型態雷達</span>
+      <span class="wb-main" style="color:#94a3b8;font-weight:700">未命中 W 底型態</span>
+      <span class="wb-meta">${latest ? '全庫最近掃描 <b>' + wbDate(latest) + '</b>' : '型態表尚無資料'}　·　此檔近期未被判定為 W 底結構</span>
+      <a class="wb-go" href="${href}" target="_blank" rel="noopener">看全部 W 底 ↗</a>
+    </div>`;
+  }
+
+  const st = String(w['型態狀態'] || '').trim();
+  const lvl = String(w['底部級別'] || '').trim();
+  const neck = num(w['頸線價位']);
+  const brk = num(w['突破幅度%']);
+  const score = num(w['AI評分']);
+  const tgt = num(w['量測目標%']);
+  const eng = String(w['AI引擎'] || '').trim();
+
+  const broke = /突破/.test(st) && !/待突破/.test(st);
+  const waiting = /待突破|蓄勢/.test(st);
+  const col = broke ? WB_UP : (waiting ? WB_WAIT : WB_FLAT);
+  // 標題避免「W底突破 · 突破」這種疊字；最想看到的「剛突破頸線」給最完整的寫法
+  const title = !st ? 'W底型態'
+    : (st === '剛突破頸線' ? 'W底突破 · 剛突破頸線' : ('W底 · ' + st));
+
+  const brkTxt = brk === null ? '' :
+    `<em style="color:${brk >= 0 ? WB_UP : DN}">${brk >= 0 ? '+' : ''}${brk.toFixed(2)}%</em>`;
+  const stale = latest && scan !== latest;
+
+  return `<div class="wbot" style="--wc:${col}">
+    <span class="wb-k">📐 圖形型態雷達</span>
+    <span class="wb-main" style="color:${col}">${wbEsc(title)}${brkTxt}</span>
+    <span class="wb-meta">
+      ${lvl ? `<span>級別 <b>${wbEsc(lvl)}</b></span>` : ''}
+      <span>AI評分 <b>${score === null ? '—' : score.toFixed(0)}</b> 分${eng ? `（${wbEsc(eng)} 審查）` : ''}</span>
+      <span>頸線 <b>${neck === null ? '—' : fx(neck)}</b> 元</span>
+      ${tgt === null ? '' : `<span>量測目標 <b style="color:${tgt >= 0 ? WB_UP : DN}">${tgt >= 0 ? '+' : ''}${tgt.toFixed(1)}%</b></span>`}
+      <span class="${stale ? 'wb-stale' : ''}">型態日 <b>${wbDate(scan)}</b>${stale ? '（非最新掃描日）' : ''}</span>
+    </span>
+    <a class="wb-go" href="${href}" target="_blank" rel="noopener">${hasImg ? '看圖 ↗' : '看畫廊 ↗'}</a>
+  </div>`;
+}
+
 function render(D) {
   const b = D.basic || {}, ma = D.ma || {}, c5 = D.chips || {}, au = D.audit || {};
   const pk = D.pk || {}, rs = D.reso || {}, v = D.val || {}, tm = D.tm || {};
@@ -1123,6 +1263,10 @@ function render(D) {
     </div>` : ''}
     ${concepts.length ? `<div class="concepts">${concepts.map(c => `<span>${c}</span>`).join('')}</div>` : ''}
   </div>`);
+
+  /* ---- 圖形型態雷達：W 底量化結果（緊貼身份卡下方） ---- */
+  html.push(wBottomHTML(D.code, D.wbot));
+
   /* ---- 決策橫幅：這一檔「現在能不能買」 ---- */
   html.push(verdictHTML(decide(D), D));
 

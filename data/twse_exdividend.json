@@ -1,29 +1,19 @@
 {
- "updated": "2026-12-10 21:54",
+ "updated": "2026-12-11 18:31",
  "source": "TWSE OpenAPI TWT48U_ALL",
  "stats": {
-  "total": 61,
-  "byCode": 61,
-  "stocks4": 19,
-  "range": "2026/12/08 ~ 2026/12/30"
+  "total": 58,
+  "byCode": 58,
+  "stocks4": 17,
+  "range": "2026/12/10 ~ 2026/12/30"
  },
  "byCode": {
-  "00400A": {
-   "code": "00400A",
-   "name": "主動國泰動能高息",
-   "date": "2026/12/08",
-   "type": "息",
-   "cash": 0.06,
-   "stockRatio": null,
-   "subscribeRatio": null,
-   "subscribePrice": null
-  },
   "00401A": {
    "code": "00401A",
    "name": "主動摩根台灣鑫收",
    "date": "2026/12/14",
    "type": "息",
-   "cash": null,
+   "cash": 0.133,
    "stockRatio": null,
    "subscribeRatio": null,
    "subscribePrice": null
@@ -508,16 +498,6 @@
    "subscribeRatio": null,
    "subscribePrice": null
   },
-  "4414": {
-   "code": "4414",
-   "name": "如興",
-   "date": "2026/12/08",
-   "type": "息",
-   "cash": 0.0092,
-   "stockRatio": null,
-   "subscribeRatio": null,
-   "subscribePrice": null
-  },
   "4562": {
    "code": "4562",
    "name": "穎漢",
@@ -526,16 +506,6 @@
    "cash": 0.0,
    "stockRatio": null,
    "subscribeRatio": 0.1491,
-   "subscribePrice": null
-  },
-  "4912": {
-   "code": "4912",
-   "name": "聯德控股-KY",
-   "date": "2026/12/08",
-   "type": "息",
-   "cash": 1.0,
-   "stockRatio": null,
-   "subscribeRatio": null,
    "subscribePrice": null
   },
   "5306": {
@@ -556,16 +526,6 @@
    "cash": 0.0,
    "stockRatio": null,
    "subscribeRatio": 0.0129,
-   "subscribePrice": null
-  },
-  "6277": {
-   "code": "6277",
-   "name": "宏正",
-   "date": "2026/12/08",
-   "type": "息",
-   "cash": 2.3,
-   "stockRatio": null,
-   "subscribeRatio": null,
    "subscribePrice": null
   },
   "6438": {
@@ -608,6 +568,16 @@
    "subscribeRatio": null,
    "subscribePrice": null
   },
+  "7631": {
+   "code": "7631",
+   "name": "聚賢研發-創",
+   "date": "2026/12/30",
+   "type": "息",
+   "cash": 1.9866,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
   "8070": {
    "code": "8070",
    "name": "長華*",
@@ -620,46 +590,6 @@
   }
  },
  "all": [
-  {
-   "code": "00400A",
-   "name": "主動國泰動能高息",
-   "date": "2026/12/08",
-   "type": "息",
-   "cash": 0.06,
-   "stockRatio": null,
-   "subscribeRatio": null,
-   "subscribePrice": null
-  },
-  {
-   "code": "4414",
-   "name": "如興",
-   "date": "2026/12/08",
-   "type": "息",
-   "cash": 0.0092,
-   "stockRatio": null,
-   "subscribeRatio": null,
-   "subscribePrice": null
-  },
-  {
-   "code": "4912",
-   "name": "聯德控股-KY",
-   "date": "2026/12/08",
-   "type": "息",
-   "cash": 1.0,
-   "stockRatio": null,
-   "subscribeRatio": null,
-   "subscribePrice": null
-  },
-  {
-   "code": "6277",
-   "name": "宏正",
-   "date": "2026/12/08",
-   "type": "息",
-   "cash": 2.3,
-   "stockRatio": null,
-   "subscribeRatio": null,
-   "subscribePrice": null
-  },
   {
    "code": "00940",
    "name": "元大台灣價值高息",
@@ -725,7 +655,7 @@
    "name": "主動摩根台灣鑫收",
    "date": "2026/12/14",
    "type": "息",
-   "cash": null,
+   "cash": 0.133,
    "stockRatio": null,
    "subscribeRatio": null,
    "subscribePrice": null
@@ -1226,6 +1156,16 @@
    "date": "2026/12/30",
    "type": "息",
    "cash": 1.9,
+   "stockRatio": null,
+   "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "7631",
+   "name": "聚賢研發-創",
+   "date": "2026/12/30",
+   "type": "息",
+   "cash": 1.9866,
    "stockRatio": null,
    "subscribeRatio": null,
    "subscribePrice": null

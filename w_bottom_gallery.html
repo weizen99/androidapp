@@ -55,6 +55,8 @@
     </div>
 </div>
 
+<div id="imgStat" style="margin:-4px 0 10px; font-size:12px; color:#64748b;"></div>
+
 <div class="layout">
     <div class="list-box" id="stockList">
         <div style="text-align:center; padding:30px; color:#64748b;">載入型態數據中...</div>
@@ -78,6 +80,15 @@
 
         <div class="chart-wrap">
             <img id="mainChartImg" class="chart-img" src="" alt="K線圖載入中...">
+            <div id="noChart" style="display:none; flex-direction:column; align-items:center; gap:10px; color:#64748b; text-align:center; padding:30px;">
+                <div style="font-size:38px;">🗂</div>
+                <div style="font-size:15px; font-weight:700; color:#94a3b8;">此檔本日未產出型態圖檔</div>
+                <div style="font-size:12px; line-height:1.7;">
+                    已依 DB 路徑與慣例命名（<code style="color:#7dd3fc">W底_{代號}.png</code> / <code style="color:#7dd3fc">W底突破_{代號}.png</code>）都試過，檔案不存在。<br>
+                    圖檔保留最近 20 個交易日（約一個月），<b style="color:#94a3b8">更早的圖已清除</b>（數值仍在，可重新產生）。<br>
+                    看最新型態請把左上角日期切回最新日。
+                </div>
+            </div>
         </div>
 
         <div class="nav-actions">
@@ -93,12 +104,53 @@
     let currentFiltered = [];
     let currentIdx = 0;
 
+    // 從單股雷達點「看圖 ↗」會帶 ?code=2330 進來，直接定位到該檔
+    let pendingCode = (new URLSearchParams(location.search).get("code") || "").trim();
+    // 型態日也一起帶（?date=20261203）：雷達顯示的是哪一天的型態，就該開那一天的圖
+    let wantDate = (new URLSearchParams(location.search).get("date") || "").trim();
+
+    // API 回傳的欄位名：今日漲幅% / AI評分 / AI引擎（舊版曾用 今日漲幅 / AI審查評分 / 審查大腦）
+    const pick = (d, ...keys) => { for (const k of keys) { if (d[k] !== undefined && d[k] !== null) return d[k]; } return null; };
+    const chgOf = d => parseFloat(pick(d, "今日漲幅%", "今日漲幅")) || 0;
+    const aiOf = d => { const v = pick(d, "AI評分", "AI審查評分"); return v === null ? null : parseFloat(v); };
+    const brainOf = d => pick(d, "AI引擎", "審查大腦") || "Local";
+
+    /* 圖檔候選清單
+       DB 的「圖檔相對路徑」幾乎全空（只有 20261203 那批有寫），但掃描器其實有產圖，
+       命名規則換過兩次：W底_{代號}.png / W底突破_{代號}.png。
+       所以這裡依序試：DB 路徑 → 兩種慣例命名 → 都失敗才顯示「未產出」。 */
+    function imgCandidates(d) {
+        const code = String(pick(d, "代號") || "").trim();
+        const date = String(pick(d, "ScanDate") || "").trim();
+        const list = [];
+        const p = pick(d, "圖檔路徑", "圖檔相對路徑");
+        if (p) list.push(String(p).replace(/^[\\/]+/, ""));
+        if (code && date) {
+            list.push(`charts/w_bottom/${date}/W底_${code}.png`);
+            list.push(`charts/w_bottom/${date}/W底突破_${code}.png`);
+        }
+        return [...new Set(list)];
+    }
+
     async function loadDates() {
         try {
             const res = await fetch("api_get_w_bottom.aspx?mode=dates");
             const dates = await res.json();
             const sel = document.getElementById("dateSelect");
-            sel.innerHTML = dates.map(d => `<option value="${d}">${d}</option>`).join("");
+            // API 回的是 [{ScanDate, 筆數}]，舊版直接塞物件會變成 [object Object]
+            // 圖檔只保留最近 20 個交易日（對齊 render_w_bottom_charts.py --prune 20），
+            // 更早的日期沒有圖可看，不必列出來讓人白點。
+            const KEEP_DAYS = 20;
+            const opts = dates.map(d => {
+                const v = (d && typeof d === "object") ? (d.ScanDate ?? d.日期 ?? "") : d;
+                const n = (d && typeof d === "object") ? d.筆數 : null;
+                return { v: String(v || ""), n };
+            }).filter(o => o.v).sort((a, b) => Number(b.v) - Number(a.v)).slice(0, KEEP_DAYS);
+            sel.innerHTML = opts.map(o => `<option value="${o.v}">${o.v}${o.n ? "（" + o.n + " 檔）" : ""}</option>`).join("");
+            // 深連結指定日期：確認選項裡有這個日期才套用，否則維持最新日
+            if (wantDate && Array.from(sel.options).some(o => o.value === wantDate)) {
+                sel.value = wantDate;
+            }
         } catch(e) {}
     }
 
@@ -117,17 +169,54 @@
             allData = [];
         }
         renderList();
+        renderImgStat();
+    }
+
+    // 圖檔供給狀況：一眼看出「是 UI 壞了」還是「掃描器根本沒產圖」
+    function renderImgStat() {
+        const el = document.getElementById("imgStat");
+        if (!el) return;
+        if (!allData.length) { el.innerHTML = ""; return; }
+        const withPath = allData.filter(d => {
+            const p = pick(d, "圖檔路徑", "圖檔相對路徑");
+            return p && String(p).trim();
+        }).length;
+        const date = String(pick(allData[0], "ScanDate") || "");
+        const total = allData.length;
+        if (withPath === 0) {
+            el.innerHTML = `<span style="color:#fbbf24">⚠ ${date} 這批 ${total} 筆沒有圖檔路徑</span>`
+                + `　·　可能是尚未產圖，或該日已依保留策略清除（僅留最近 20 個交易日）。`;
+        } else {
+            el.innerHTML = `圖檔路徑已寫入 <b style="color:#86efac">${withPath}</b> / ${total} 筆`
+                + `　·　其餘會用慣例命名自動補探（<code style="color:#7dd3fc">charts/w_bottom/${date}/W底_{代號}.png</code>）。`;
+        }
     }
 
     function renderList() {
-        const lvl = document.getElementById("levelSelect").value;
-        const st = document.getElementById("statusSelect").value;
+        const lvlSel = document.getElementById("levelSelect");
+        const stSel = document.getElementById("statusSelect");
+        let lvl = lvlSel.value, st = stSel.value;
 
-        currentFiltered = allData.filter(d => {
+        const applyFilter = () => allData.filter(d => {
             const okLvl = (lvl === "ALL" || d.底部級別 === lvl);
             const okSt = (st === "ALL" || d.型態狀態 === st);
             return okLvl && okSt;
         });
+
+        currentFiltered = applyFilter();
+
+        // 深連結定位：目標股若被篩選條件濾掉，自動放寬成「全部」，否則點了會看不到人
+        if (pendingCode) {
+            const key = String(pendingCode).trim();
+            const hitIn = arr => arr.findIndex(d => String(d.代號).trim() === key);
+            if (hitIn(currentFiltered) < 0 && hitIn(allData) >= 0) {
+                lvl = "ALL"; st = "ALL";
+                lvlSel.value = "ALL"; stSel.value = "ALL";
+                currentFiltered = applyFilter();
+            }
+            const i = hitIn(currentFiltered);
+            if (i >= 0) { currentIdx = i; pendingCode = ""; }
+        }
 
         const container = document.getElementById("stockList");
         if (currentFiltered.length === 0) {
@@ -137,9 +226,10 @@
         }
 
         container.innerHTML = currentFiltered.map((d, idx) => {
-            const chgVal = parseFloat(d.今日漲幅) || 0;
+            const chgVal = chgOf(d);
             const chgColor = chgVal >= 0 ? "var(--red)" : "var(--green)";
             const chgSign = chgVal >= 0 ? "+" : "";
+            const ai = aiOf(d);
             return `
             <div class="item-card ${idx === currentIdx ? 'active' : ''}" onclick="showStock(${idx})">
                 <div class="item-head">
@@ -148,7 +238,7 @@
                 </div>
                 <div class="item-sub">
                     <span>${d.底部級別} · ${d.型態狀態}</span>
-                    <span style="color:var(--gold);">AI:${d.AI審查評分}分</span>
+                    <span style="color:var(--gold);">AI:${ai === null ? '--' : ai.toFixed(0)}分</span>
                 </div>
             </div>`;
         }).join("");
@@ -164,18 +254,34 @@
         document.getElementById("dCodeName").innerText = `${d.代號} ${d.名稱}`;
         document.getElementById("dIndustry").innerText = d.產業分類 || "電子";
         document.getElementById("dLevel").innerText = `${d.底部級別}(${d.視窗日數}D)`;
-        document.getElementById("dBrain").innerText = `審查:${d.審查大腦 || 'Local'}`;
+        document.getElementById("dBrain").innerText = `審查:${brainOf(d)}`;
         document.getElementById("dStatus").innerText = d.型態狀態;
         document.getElementById("dPrice").innerText = `${d.現價} 元`;
-        document.getElementById("dScore").innerText = `AI: ${d.AI審查評分}分`;
+        const aiNow = aiOf(d);
+        document.getElementById("dScore").innerText = `AI: ${aiNow === null ? '--' : aiNow.toFixed(0)}分`;
         document.getElementById("dComment").innerText = `💬 ${d.特徵說明 || '型態結構完整'}`;
 
-        const chgVal = parseFloat(d.今日漲幅) || 0;
+        const chgVal = chgOf(d);
         const chgEl = document.getElementById("dChange");
         chgEl.innerText = `${chgVal >= 0 ? '+' : ''}${chgVal.toFixed(2)}%`;
         chgEl.style.color = chgVal >= 0 ? "var(--red)" : "var(--green)";
 
-        document.getElementById("mainChartImg").src = d.圖檔路徑;
+        // 圖檔：依候選清單逐一探測，全失敗才給人話，不留破圖
+        const img = document.getElementById("mainChartImg");
+        const noImg = document.getElementById("noChart");
+        const cands = imgCandidates(d);
+        let ci = 0;
+        const giveUp = () => { img.style.display = "none"; img.removeAttribute("src"); noImg.style.display = "flex"; };
+        const tryNext = () => {
+            if (ci >= cands.length) { giveUp(); return; }
+            img.style.display = "";
+            noImg.style.display = "none";
+            img.src = cands[ci++];
+        };
+        img.onerror = tryNext;
+        img.onload = () => { img.style.display = ""; noImg.style.display = "none"; };
+        if (cands.length) tryNext(); else giveUp();
+
         document.getElementById("pageCounter").innerText = `${currentIdx + 1} / ${currentFiltered.length}`;
 
         // 更新左側卡片高亮

@@ -9,5 +9,6 @@
 
 # 忽略照片快取
 photos/*.jpg
+charts/*
 
 zen_secrets.py
