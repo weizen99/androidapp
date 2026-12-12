@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <title>Zen AI 跨帳號最新交接棒 - 跨帳號接力測試</title>
+    <title>Zen AI 跨帳號最新交接棒 - 跨帳號接力_20261212_1800</title>
     <style>
         body { font-family: "Noto Sans TC", Consolas, sans-serif; background: #0b1120; color: #e2e8f0; max-width: 960px; margin: 24px auto; padding: 0 16px; line-height: 1.6; }
         h1 { color: #38bdf8; font-size: 20px; border-bottom: 1px solid #334155; padding-bottom: 8px; }
@@ -17,65 +17,36 @@
     </style>
 </head>
 <body>
-    <h1>👑 Zen AI 跨帳號最新記憶交接棒：跨帳號接力測試</h1>
-    <div class="info">⏰ 封裝時間：2026-12-12 17:57:48 ｜ 保留對話則數：3 則 ｜ 總字數：2084 字</div>
-    <div class="msg model"><div class="meta">[MODEL] 2026-12-12 17:57:48</div><pre>image會不見
-5:44 PM
-這個現象很正常，原因分成兩層：
-為什麼 --clip 只剩 image.png 幾個字？
-因為從瀏覽器反白複製（Ctrl+C）進 Windows 剪貼簿的純文字裡本身就沒有圖片資料，只會留下網頁原本的替代文字 image.png。
-為什麼交接棒故意不塞進實體圖片（Base64）？
-一張截圖轉成 Base64 大約 1~3 MB，塞進 latest_handoff.html 只要 3 張圖就會直接突破瀏覽工具上限，導致新帳號的 AI 讀到一半失敗！
-而且更現實的一點：雲端 AI 用瀏覽工具讀 latest_handoff.html 網址時，本來就只讀得到裡面的「文字」，看不到網頁裡的 &lt;img&gt; 圖片。
-💡 兩招完美解決（看您用哪種情境）
-如果是用「AI Studio 匯出 JSON ➔ --file 匯入」（想讓自己用瀏覽器回看時看得到圖）：
-若圖片是 Google Drive 圖片 (driveImage)，只要加 5 行代碼就能保留 Drive 原圖連結與縮圖（每張只佔 ~150 bytes、完全不肥大），人在瀏覽器點開 latest_handoff.html 就能直接看到截圖！
-(如果總監需要，我馬上幫您把 driveImage 保留補進 sync_chat_to_knowledge.py！)
-如果是用 --clip 快速切換帳號（給下一個 AI 帳號 weizen99 接手）：
-切換到 weizen99 開新對話時，文字歷史交給 https://weizen99.github.io/androidapp/memory/latest_handoff.html；
-若當下還有一張關鍵截圖要讓新帳號看，直接把那張截圖拖進新帳號的對話框，連同接力網址一起送出，新帳號就能同時拿到「完整文字記憶 ＋ 最新畫面」！
-5:45 PM
-·
-31.4s
-把 driveImage 保留補進 sync_chat_to_knowledge.py
-還是加一下,如果有多張也比較清楚
-5:49 PM</pre></div><div class="msg model"><div class="meta">[MODEL] 2026-12-12 17:57:48</div><pre>Model 5:49 PM
-
-Thought
-已經幫您把 driveImage 圖片直連與縮圖保留 加進去了！
-✨ V2.1 升級重點
-支援多張 driveImage（Google Drive 雲端圖）：
-讀取 AI Studio 匯出的 JSON（--file）時，就算該則只有圖片沒有文字也不會被跳過。
-同時把圖片網址寫進資料庫 AI_Studio_ChatLogs 的 ImageUrls 欄位（以後在 chat_search.html 也查得到）。
-在 latest_handoff.html 上自動渲染成可點擊放大原圖的質感縮圖（每張只佔約 150 bytes，絕不爆容量！）。
-安全過濾 inlineImage（Base64 大圖）：
-直接剪貼簿貼上的幾 MB Base64 圖片仍維持自動略過並標註 [含內嵌截圖已省略]，確保交接棒永遠輕巧秒開。
-請用記事本覆蓋 C:\test_c\sync_chat_to_knowledge.py：
-Python
-存好後，以後若有匯出 AI Studio JSON 檔，直接跑：
+    <h1>👑 Zen AI 跨帳號最新記憶交接棒：跨帳號接力_20261212_1800</h1>
+    <div class="info">⏰ 封裝時間：2026-12-12 18:00:34 ｜ 保留對話則數：1 則 ｜ 總字數：4120 字</div>
+    <div class="msg assistant"><div class="meta">[ASSISTANT] 2026-12-12 18:00:34</div><pre>太棒了，2,297 檔（上市 1,399 ＋ 上櫃 898）已經順利落庫，處置股（高力、聯茂、兆赫…）也立刻被精準揪出來了；而且看第 3 張圖您的 dbo.TWSELending 也已經累積到 30,226 筆歷史借券紀錄！👏
+🔍 從這 3 張 SSMS 截圖，我順手幫您抓到 2 個要補齊的小缺口
+第 1 張圖 TWSE_Market_Regime 有欄位沒對到鍵名（出現 NULL / 0）：
+市場狀態 = strong_bear 有正常寫入，但 市場寬度%、上漲家數、下跌家數、平均漲幅%、量能比20D% 變成 NULL / 0。
+原因跟剛才的 symbol 一樣：market_summary_20261211.json 裡的英文鍵名跟我們預設猜的不一樣（而且 README 寫它有 2 筆資料）。
+第 2 張圖 TPEX（上櫃普通股）與 master 後半段欄位核對：
+目前上櫃的 距漲停%、是否處置、是否注意 是 NULL / 0；其實 README 有說上櫃表本身帶有官方次日漲跌停價，而且 disposition / attention 裡面也可能有上櫃股（像上櫃很常被處置），對齊鍵名後就可以一起幫上櫃股算出 [距漲停%] 與打勾處置/注意旗標！
+同時順便檢查 master_20261211.json 後半段的借券、融資鍵名是不是 100% 吻合（確定沒有任何一欄默默變 0）。
+⚡ 1 秒印出 market_summary、master 完整鍵名與 tpex 鍵名
+請在 CMD 跑這一行，把真實結構印出來貼給我（market_summary 只有 2 筆，直接整包印出來看最準）：
 Cmd
-python C:\test_c\sync_chat_to_knowledge.py --file &quot;您的對話.json&quot; --title &quot;對話主題&quot;
-所有 driveImage 多張截圖都會清楚排在對應對話下方，點圖就能放大原圖，且完全不佔檔案體積！
-5:49 PM
+python -c &quot;import json; p=r&#x27;C:\Users\zen29\Downloads\zen-ai-data-pack-20261211\zen-ai-data-pack-20261211&#x27;; print(&#x27;=== SUMMARY ===\n&#x27;, json.load(open(p+r&#x27;\market_summary_20261211.json&#x27;,encoding=&#x27;utf-8&#x27;))); print(&#x27;\n=== MASTER KEYS ===\n&#x27;, list(json.load(open(p+r&#x27;\master_20261211.json&#x27;,encoding=&#x27;utf-8&#x27;))[0].keys())); print(&#x27;\n=== TPEX KEYS ===\n&#x27;, list(json.load(open(p+r&#x27;\tpex_daily_quotes_20261211.json&#x27;,encoding=&#x27;utf-8&#x27;))[0].keys()))&quot;
+貼回來之後，我立刻幫您一次做完 V1.2 完全體升級：
+TWSE_Market_Regime 100% 滿血寫入（消滅全部 NULL / 0，大盤寬度、漲跌家數、量能比全齊）。
+TWSE_TPEX_Daily_Master 上市＋上櫃全欄位對齊（補上櫃距漲停%與處置/注意旗標，並確保 master 借券融資零漏接）。
+把 fetch_postmarket_pack.py 一起收編進 C:\test_c，串成「抓包 ➔ 灌庫（含 TWSE_TPEX_Daily_Master ＋ TWSE_Market_Regime）」一鍵全自動流水線，準備接進 zen_hub.bat 與每日排程！
+5:06 PM
 ·
-33s
-C:\test_c&gt;python C:\test_c\sync_chat_to_knowledge.py --file &quot;您的對話.json&quot; --title &quot;對話主題&quot;
-🧠 【Zen AI】跨帳號無縫接力 ✕ 傳承庫雙寫特工 V2.1
-❌ 找不到 JSON 檔案：您的對話.json
+43.9s
+C:\test_c&gt;python -c &quot;import json; p=r&#x27;C:\Users\zen29\Downloads\zen-ai-data-pack-20261211\zen-ai-data-pack-20261211&#x27;; print(&#x27;=== SUMMARY ===\n&#x27;, json.load(open(p+r&#x27;\market_summary_20261211.json&#x27;,encoding=&#x27;utf-8&#x27;))); print(&#x27;\n=== MASTER KEYS ===\n&#x27;, list(json.load(open(p+r&#x27;\master_20261211.json&#x27;,encoding=&#x27;utf-8&#x27;))[0].keys())); print(&#x27;\n=== TPEX KEYS ===\n&#x27;, list(json.load(open(p+r&#x27;\tpex_daily_quotes_20261211.json&#x27;,encoding=&#x27;utf-8&#x27;))[0].keys()))&quot;
+=== SUMMARY ===
+[{&#x27;date&#x27;: &#x27;2026-12-11&#x27;, &#x27;scope&#x27;: &#x27;all_securities&#x27;, &#x27;securities&#x27;: 1399, &#x27;advancers&#x27;: 75, &#x27;decliners&#x27;: 1263, &#x27;unchanged&#x27;: 61, &#x27;breadth_adv_share&#x27;: 0.0536, &#x27;adv_dec_ratio&#x27;: 0.0594, &#x27;avg_change_pct&#x27;: -3.9258, &#x27;median_change_pct&#x27;: -3.4682, &#x27;total_trade_value&#x27;: 618329037752, &#x27;total_volume_shares&#x27;: 9974563814, &#x27;total_transactions&#x27;: 5703166, &#x27;regime_by_breadth&#x27;: &#x27;strong_bear&#x27;, &#x27;position_cap_pct_suggested&#x27;: 10, &#x27;taiex_close&#x27;: 36814.39, &#x27;taiex_change&#x27;: -2065.73, &#x27;taiex_change_pct&#x27;: -5.31, &#x27;volume_ratio_amount_vs_prev20d&#x27;: 0.7119}, {&#x27;date&#x27;: &#x27;2026-12-11&#x27;, &#x27;scope&#x27;: &#x27;common_stock_4digit&#x27;, &#x27;securities&#x27;: 1097, &#x27;advancers&#x27;: 45, &#x27;decliners&#x27;: 1021, &#x27;unchanged&#x27;: 31, &#x27;breadth_adv_share&#x27;: 0.041, &#x27;adv_dec_ratio&#x27;: 0.0441, &#x27;avg_change_pct&#x27;: -4.1187, &#x27;median_change_pct&#x27;: -3.6885, &#x27;total_trade_value&#x27;: 528458575471, &#x27;total_volume_shares&#x27;: 3662550560, &#x27;total_transactions&#x27;: 3896761, &#x27;regime_by_breadth&#x27;: &#x27;strong_bear&#x27;, &#x27;position_cap_pct_suggested&#x27;: 10}]
+=== MASTER KEYS ===
+[&#x27;date&#x27;, &#x27;symbol&#x27;, &#x27;name&#x27;, &#x27;open&#x27;, &#x27;high&#x27;, &#x27;low&#x27;, &#x27;close&#x27;, &#x27;change&#x27;, &#x27;change_pct&#x27;, &#x27;prev_close&#x27;, &#x27;volume_shares&#x27;, &#x27;trade_value&#x27;, &#x27;transactions&#x27;, &#x27;is_common_stock&#x27;, &#x27;volume_lots&#x27;, &#x27;limit_up_price_est&#x27;, &#x27;dist_to_limit_up_pct_est&#x27;, &#x27;tick_spread_pct_est&#x27;, &#x27;is_disposition&#x27;, &#x27;is_attention&#x27;, &#x27;foreign_net_shares&#x27;, &#x27;trust_net_shares&#x27;, &#x27;dealer_net_shares&#x27;, &#x27;institutional_net_shares&#x27;, &#x27;short_margin_balance_shares&#x27;, &#x27;lending_prev_balance&#x27;, &#x27;lending_sold_today&#x27;, &#x27;lending_returned_today&#x27;, &#x27;lending_adjustment&#x27;, &#x27;lending_balance&#x27;, &#x27;lending_next_day_limit&#x27;, &#x27;short_sale_trade_qty&#x27;, &#x27;short_sale_trade_value&#x27;, &#x27;lending_sale_trade_qty&#x27;, &#x27;lending_sale_trade_value&#x27;, &#x27;margin_buy_lots&#x27;, &#x27;margin_sell_lots&#x27;, &#x27;margin_cash_repay_lots&#x27;, &#x27;margin_prev_balance_lots&#x27;, &#x27;margin_balance_lots&#x27;, &#x27;margin_next_day_limit_lots&#x27;, &#x27;short_buy_lots&#x27;, &#x27;short_sell_lots&#x27;, &#x27;short_stock_repay_lots&#x27;, &#x27;short_prev_balance_lots&#x27;, &#x27;short_balance_lots&#x27;, &#x27;short_next_day_limit_lots&#x27;, &#x27;margin_short_offset_lots&#x27;, &#x27;note&#x27;]
+=== TPEX KEYS ===
+[&#x27;date&#x27;, &#x27;symbol&#x27;, &#x27;name&#x27;, &#x27;open&#x27;, &#x27;high&#x27;, &#x27;low&#x27;, &#x27;close&#x27;, &#x27;change&#x27;, &#x27;change_pct&#x27;, &#x27;prev_close&#x27;, &#x27;average_price&#x27;, &#x27;volume_shares&#x27;, &#x27;trade_value&#x27;, &#x27;transactions&#x27;, &#x27;issued_shares&#x27;, &#x27;next_ref_price&#x27;, &#x27;next_limit_up&#x27;, &#x27;next_limit_down&#x27;]
 C:\test_c&gt;
-5:51 PM</pre></div><div class="msg model"><div class="meta">[MODEL] 2026-12-12 17:57:48</div><pre>Model 5:51 PM
-
-Thought
-哈哈，&quot;您的對話.json&quot; 是範例文字啦 😄 請換成您電腦裡真實存在的對話檔路徑！
-有兩種最順手的用法：
-如果您有從 Google Drive / AI Studio 下載 .json 對話檔（例如放在 下載 或 Google Drive\Google AI Studio\）：
-先在 CMD 打：
-Cmd
-python C:\test_c\sync_chat_to_knowledge.py --file
-（先別按 Enter，直接用滑鼠把那個 .json 檔案拖曳進 CMD 黑框，Windows 會自動填好完整路徑，再補上 --title &quot;主題名稱&quot; 按 Enter 即可！）
-如果只是要從剪貼簿接力（不用找 JSON 檔）：
-直接把 --file ... 拿掉，改用 --clip：
-Cmd
-python C:\test_c\sync_chat_to_knowledge.py --clip --title &quot;跨帳號接力測試&quot;</pre></div>
+5:07 PM
+</pre></div>
 </body>
 </html>
