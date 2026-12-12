@@ -548,6 +548,7 @@
 
 
     </style>
+<script src="zen_sync.js"></script>
 </head>
 <body>
 
@@ -793,7 +794,9 @@
         <!-- ========================================== -->
         <div class="tab-pane fade" id="tab-macro" role="tabpanel">
             <div class="glass-panel">
-                <div style="font-weight:bold; color:var(--accent-gold); margin-bottom:10px;">📅 全球重大總經指標與央行會議日曆</div>
+                <div style="font-weight:bold; color:var(--accent-gold); margin-bottom:10px;">📅 全球重大總經指標與央行會議日曆
+                    <span style="font-weight:400; font-size:.82em; color:#94a3b8;">（僅列今日以後；每週一 07:05 自動滾動補齊未來兩個月）</span>
+                </div>
                 <table id="tblMacroCalendar" class="table table-dark table-hover table-striped"></table>
             </div>
         </div>
@@ -956,6 +959,9 @@
         let currentChartMode = "post";
 
         $(document).ready(function () {
+            // F1：openStockDrawer 原本只在 ready scope 內，HTML onclick 與 zen_sync 都拿不到；
+            // 顯式掛到 window，讓外部 bridge 能包裝（函式宣告會提升，這裡賦值安全）。
+            window.openStockDrawer = openStockDrawer;
             initClock();
 
             // 1. 切換頁籤事件
@@ -1481,12 +1487,12 @@ ORDER BY C.預估今日總分 DESC;`;
             execQueryToTable(sqlGems, "stockchangedate", "#tblFundamentalGems");
         }
 
-        // 📅 頁籤 7: 全球總經日曆
+        // 📅 頁籤 7: 全球總經日曆（只顯示今天以後，過期的不再列出）
         function loadMacroCalendar() {
             const sqlMacro = `SELECT TOP 120
                                       [公布日期], [公布時間] AS [時間], [國家區域], [指標類別], [指標名稱], [重要性], [前值], [預測值], ISNULL([實際值], N'⏳ 待公布') AS [實際值], [影響解讀]
                                   FROM stockchangedate.dbo.MacroEconomicCalendar
-                                  WHERE [公布日期] >= 20260101
+                                  WHERE [公布日期] >= CAST(CONVERT(VARCHAR(8), GETDATE(), 112) AS INT)
                                   ORDER BY [公布日期] ASC, [公布時間] ASC;`;
             execQueryToTable(sqlMacro, "stockchangedate", "#tblMacroCalendar");
         }
@@ -1611,6 +1617,51 @@ ORDER BY C.預估今日總分 DESC;`;
         })();
     </script>
 
+<script>
+/* F1/F2 bridge：全域標的同步 + 健康燈（不覆寫既有查詢格式與 pwd 2157） */
+(function () {
+  var ZS = window.ZenSync; if (!ZS) return;
+  ZS.init({ module: 'warroom_cockpit', badge: true });
+
+  var _open = null, _tries = 0, _lastCode = '', _lastAt = 0;
+  function hookDrawer() {
+    if (_open) return;
+    if (typeof window.openStockDrawer === 'function') {
+      _open = window.openStockDrawer;
+      window.openStockDrawer = function (code) {
+        var c = String(code || (document.getElementById('quick-search-code') || {}).value || '').trim();
+        var now = Date.now();
+        if (c && c === _lastCode && now - _lastAt < 600) return;   // capture+onclick 重複觸發只開一次
+        if (c) { _lastCode = c; _lastAt = now; ZS.setSymbol(c, '', { silent: true, fromUser: true, source: 'warroom_cockpit' }); }
+        return _open.apply(this, arguments);
+      };
+      return;
+    }
+    if (_tries++ < 20) setTimeout(hookDrawer, 150);   // 等頁面 ready 把函式掛上 window
+  }
+  hookDrawer();
+  ZS.onChange(function (s, reason) {
+    if (reason !== 'remote' && reason !== 'local') return;
+    if (!s || !s.symbol) return;
+    var inp = document.getElementById('quick-search-code'); if (inp) inp.value = s.symbol;
+    hookDrawer();
+    setTimeout(function () {
+      try { if (typeof window.openStockDrawer === 'function') window.openStockDrawer(s.symbol); } catch (e) { }
+    }, 80);
+  });
+  if (window.jQuery) {
+    jQuery(document).ajaxSuccess(function (ev, xhr, settings) {
+      try {
+        var body = String((settings && settings.data) || '');
+        if (body.indexOf('集中度1日') >= 0) {          // 量化抽屜 SQL 的特徵欄位
+          var t = new Date();
+          ZS.setAsOf('' + t.getFullYear() + ('0' + (t.getMonth() + 1)).slice(-2) + ('0' + t.getDate()).slice(-2), '盤後');
+        }
+      } catch (e) { }
+    });
+  }
+})();
+</script>
 
 </body>
 

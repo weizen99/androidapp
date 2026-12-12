@@ -97,6 +97,7 @@
                 display: none;
             }
     </style>
+<script src="zen_sync.js"></script>
 </head>
 <body>
 
@@ -275,7 +276,8 @@
             if (code) switchStock(code);
         }
 
-        if (syncBus) {
+        // 已載入 zen_sync.js 時，跨頁同步交給 ZenSync 單一來源（避免新舊 bus 各跑一次）
+        if (syncBus && !window.ZenSync) {
             syncBus.onmessage = function (e) {
                 if (e.data && e.data.code && e.data.code !== currentStockCode) {
                     switchStock(e.data.code, e.data.name);
@@ -284,6 +286,7 @@
         }
 
         window.addEventListener('storage', function (e) {
+            if (window.ZenSync) return;   // 由 ZenSync 的 storage 監聽統一處理
             if (e.key === 'zen_selected_stock' || e.key === 'zen_stock_tick') {
                 let code = localStorage.getItem('zen_selected_stock');
                 if (code && code !== currentStockCode) switchStock(code);
@@ -634,5 +637,45 @@
             loadStockData(targetStock);
         });
     </script>
+<script>
+/* F1/F2 bridge：第三戰情室 switchStock ↔ 全域標的；fallbackToMock → 全頁模擬浮水印 */
+(function () {
+  var ZS = window.ZenSync; if (!ZS) return;
+  ZS.init({ module: 'warroom_cockpit_v3', badge: true });
+
+  var _sw = window.switchStock, _lastCode = '', _lastAt = 0;
+  if (typeof _sw === 'function') {
+    window.switchStock = function (code, name) {
+      var c = String(code || '').trim(), now = Date.now();
+      if (c && c === _lastCode && now - _lastAt < 600) return;   // 同一檔的重複觸發只載一次
+      if (c) { _lastCode = c; _lastAt = now; ZS.setSymbol(c, name || '', { silent: true, fromUser: true, source: 'warroom_cockpit_v3' }); }
+      return _sw.apply(this, arguments);
+    };
+  }
+  ZS.onChange(function (s, reason) {
+    if (reason !== 'remote' && reason !== 'local') return;
+    if (!s || !s.symbol) return;
+    setTimeout(function () {
+      try { if (typeof window.switchStock === 'function') window.switchStock(s.symbol, s.name || ''); } catch (e) { }
+    }, 60);
+  });
+
+  var _mock = window.fallbackToMock;
+  if (typeof _mock === 'function') {
+    window.fallbackToMock = function (code) {
+      ZS.setSimulation(true, 'v3 fallbackToMock');
+      return _mock.apply(this, arguments);
+    };
+  }
+  function checkSim() {
+    var b = document.getElementById('data-source-badge');
+    if (b && /模擬/.test(b.textContent || '')) ZS.setSimulation(true, 'data-source-badge');
+  }
+  checkSim(); setTimeout(checkSim, 1200); setTimeout(checkSim, 3000);
+
+  var t = new Date();
+  ZS.setAsOf('' + t.getFullYear() + ('0' + (t.getMonth() + 1)).slice(-2) + ('0' + t.getDate()).slice(-2), '盤後');
+})();
+</script>
 </body>
 </html>

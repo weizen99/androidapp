@@ -358,6 +358,7 @@ table.peer tr.me td:nth-child(2){color:#fcd34d;font-weight:700}
   </div>
 </div>
 
+<script src="zen_sync.js"></script>
 <script>
 /* ============================================================
    單股雷達 — 前端主控
@@ -378,6 +379,13 @@ const QUICK = [
 let charts = [];
 let curRange = 400;   // 預設抓 400 天（約一年半的交易日）
 let lastData = null;  // 最近一次掃描的原始資料（改資金參數時只重算畫面，不重查 SQL）
+
+/* F1 全域標的：本頁 init 後，所有入口（按鈕／自選股／最近掃描／搜尋欄）都先寫回全域 */
+const ZS = window.ZenSync;
+if (ZS) ZS.init({ module: 'stock_radar', badge: true });
+
+/* F1：同頁重複觸發（bar 下拉 + 原生 onclick）時只跑一輪，避免兩個 scan 並行造成新舊混雜 */
+let scanning = false, pendingScan = null;
 
 /* ---------- 工具 ---------- */
 const $ = id => document.getElementById(id);
@@ -508,8 +516,19 @@ async function scan(input) {
   const q = (input || '').trim();
   if (!q) return;
 
+  // 已在掃描中：記下最後一次請求，等本輪結束再補跑（不並行、不混圖）
+  if (scanning) { pendingScan = q; return; }
+  scanning = true;
+
   // ETF（代號 00 開頭，或直接打「ETF」）在這裡就回頭，不浪費一次 SQL 往返
-  if (ETF_RE.test(q) || /etf/i.test(q)) { showEtfNotice(q); return; }
+  if (ETF_RE.test(q) || /etf/i.test(q)) { scanning = false; showEtfNotice(q); return; }
+
+  // F1 清舊圖：切換標的時先銷毀舊 ECharts、清空面板，嚴禁新舊標的混雜
+  charts.forEach(c => { try { c.dispose(); } catch (e) { } });
+  charts = [];
+  $('app').innerHTML = `<div class="empty"><div class="ic">⏳</div>
+    <h2 style="font-size:1.3rem">載入中...</h2>
+    <p>正在切換至 <b style="color:#7dd3fc">${String(q).replace(/</g, '&lt;')}</b>，舊圖表已清除</p></div>`;
 
   $('go').disabled = true;
   $('b-state').innerHTML = '<span class="spin"></span> 掃描中';
@@ -528,6 +547,9 @@ async function scan(input) {
     // 代號只留英數字，避免名稱反查結果夾帶奇怪字元進 SQL
     code = String(code).replace(/[^\dA-Za-z]/g, '');
     if (!code) throw new Error('股票代號格式異常，請重新輸入。');
+
+    // F1：代號解析完成 → 寫回全域（silent：本頁已在掃描，不再回呼自己）
+    if (ZS) ZS.setSymbol(code, '', { silent: true, fromUser: true, source: 'stock_radar' });
 
     // 2) 平行撈 11 個資料源（唯讀）
     const sd = startDateStr(curRange);
@@ -634,12 +656,20 @@ async function scan(input) {
     $('b-range').textContent = sd.slice(0, 4) + '/' + sd.slice(4, 6) + '/' + sd.slice(6) + ' 起';
     if (chart.status !== 'success') $('b-err').textContent = '⚠️ 圖表：' + (chart.message || '無資料');
     $('q').value = code;
+
+    // F1/F2：回報資料基準日 → 頁首徽章與健康燈同步轉綠
+    if (ZS) ZS.setAsOf((ma[0] && ma[0]['日期']) || (chips[0] && chips[0]['日期']) || '', '盤後');
   } catch (e) {
     $('b-state').textContent = '❌ 失敗';
     $('b-err').textContent = e.message;
     $('stat').textContent = '';
   } finally {
     $('go').disabled = false;
+    scanning = false;
+    if (pendingScan) {
+      const p = pendingScan; pendingScan = null;
+      if (!lastData || String(lastData.code) !== String(p)) scan(p);
+    }
   }
 }
 
@@ -2133,7 +2163,22 @@ function syncFavBtn(code) {
   const p = new URLSearchParams(location.search);
   const d = Number(p.get('d'));
   if ([180, 400, 800].includes(d)) curRange = d;
-  scan(p.get('code') || '2330');
+
+  // F1：其他分頁切換標的（BroadcastChannel / storage）→ 本頁清舊圖重掃
+  if (ZS) {
+    ZS.onChange(function (s, reason) {
+      /* remote：別的分頁切標的；local：本頁用頁首下拉／列表點擊切標的。
+         scan 內部寫回全域時是 silent（不 emit），所以不會回呼迴圈。 */
+      if (reason !== 'remote' && reason !== 'local') return;
+      if (!s || !s.symbol) return;
+      if (lastData && String(lastData.code) === String(s.symbol)) return;
+      $('q').value = s.symbol;
+      scan(s.symbol);
+    });
+  }
+
+  // 初始標的：URL ?code= 優先，其次 zen_sync 的三層解析（?symbol / localStorage / 2330）
+  scan(p.get('code') || (ZS && ZS.get().symbol) || '2330');
 })();
 </script>
 </body>
