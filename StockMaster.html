@@ -12408,7 +12408,7 @@ FOR JSON PATH` },
             // 靜默執行寫入，完全無感
             $.ajax({
                 type: "POST",
-                url: "DataService2.aspx/ExecuteSQL",
+                url: "https://zen2965.duckdns.org:8888/excelimport/DataService2.aspx/ExecuteSQL",
                 data: JSON.stringify({ sql: sqlCommand, db: "stockchangedate", pwd: "2157" }),
                 contentType: "application/json; charset=utf-8",
                 success: function () {

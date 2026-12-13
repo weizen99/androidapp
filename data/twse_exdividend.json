@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-11 18:31",
+ "updated": "2026-12-13 11:16",
  "source": "TWSE OpenAPI TWT48U_ALL",
  "stats": {
-  "total": 58,
-  "byCode": 58,
-  "stocks4": 17,
+  "total": 59,
+  "byCode": 59,
+  "stocks4": 18,
   "range": "2026/12/10 ~ 2026/12/30"
  },
  "byCode": {
@@ -93,7 +93,7 @@
    "name": "國泰台灣科技龍頭",
    "date": "2026/12/16",
    "type": "息",
-   "cash": null,
+   "cash": 1.35,
    "stockRatio": null,
    "subscribeRatio": null,
    "subscribePrice": null
@@ -203,7 +203,7 @@
    "name": "台新永續高息中小",
    "date": "2026/12/15",
    "type": "息",
-   "cash": null,
+   "cash": 0.12,
    "stockRatio": null,
    "subscribeRatio": null,
    "subscribePrice": null
@@ -273,7 +273,7 @@
    "name": "台新AI優息動能",
    "date": "2026/12/15",
    "type": "息",
-   "cash": null,
+   "cash": 0.02,
    "stockRatio": null,
    "subscribeRatio": null,
    "subscribePrice": null
@@ -548,6 +548,16 @@
    "subscribeRatio": 0.1126,
    "subscribePrice": 30.0
   },
+  "6831": {
+   "code": "6831",
+   "name": "邁科",
+   "date": "2026/12/30",
+   "type": "權",
+   "cash": 0.0,
+   "stockRatio": null,
+   "subscribeRatio": 0.0593,
+   "subscribePrice": null
+  },
   "6924": {
    "code": "6924",
    "name": "榮惠-KY創",
@@ -665,7 +675,7 @@
    "name": "台新永續高息中小",
    "date": "2026/12/15",
    "type": "息",
-   "cash": null,
+   "cash": 0.12,
    "stockRatio": null,
    "subscribeRatio": null,
    "subscribePrice": null
@@ -675,7 +685,7 @@
    "name": "台新AI優息動能",
    "date": "2026/12/15",
    "type": "息",
-   "cash": null,
+   "cash": 0.02,
    "stockRatio": null,
    "subscribeRatio": null,
    "subscribePrice": null
@@ -705,7 +715,7 @@
    "name": "國泰台灣科技龍頭",
    "date": "2026/12/16",
    "type": "息",
-   "cash": null,
+   "cash": 1.35,
    "stockRatio": null,
    "subscribeRatio": null,
    "subscribePrice": null
@@ -1158,6 +1168,16 @@
    "cash": 1.9,
    "stockRatio": null,
    "subscribeRatio": null,
+   "subscribePrice": null
+  },
+  {
+   "code": "6831",
+   "name": "邁科",
+   "date": "2026/12/30",
+   "type": "權",
+   "cash": 0.0,
+   "stockRatio": null,
+   "subscribeRatio": 0.0593,
    "subscribePrice": null
   },
   {

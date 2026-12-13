@@ -393,10 +393,8 @@
             $('#targetCode').val(stockCode);
             $('#chart-stock-title').text(`載入中... (${stockCode})`);
 
+            // DataService2.aspx 只在 /excelimport/，/androidapp/ 用相對路徑會 404，一律走絕對路徑
             let baseUrl = "https://zen2965.duckdns.org:8888/excelimport/DataService2.aspx";
-            if (window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
-                baseUrl = "DataService2.aspx";
-            }
 
             fetchStockName(baseUrl, stockCode);
 
@@ -411,7 +409,7 @@
                         if (typeof chartData === "string") chartData = JSON.parse(chartData);
 
                         if (Array.isArray(chartData) && chartData.length > 20) {
-                            $('#data-source-badge').text('🟢 資料庫實盤資料 (至10月)').removeClass('text-info border-secondary').addClass('text-success border-success');
+                            setRealBadge(chartData);
                             if (result.stockName) updateStockTitle(stockCode, result.stockName);
                             processAndDrawChart(chartData, stockCode);
                             return;
@@ -467,7 +465,7 @@
                     try {
                         let data = JSON.parse(res.d);
                         if (Array.isArray(data) && data.length > 20) {
-                            $('#data-source-badge').text('🟢 資料庫實盤資料 (至10月)').removeClass('text-info border-secondary').addClass('text-success border-success');
+                            setRealBadge(data);
                             processAndDrawChart(data, stockCode);
                             return;
                         }
@@ -481,6 +479,21 @@
         function fallbackToMock(stockCode) {
             $('#data-source-badge').text('⚡ 模擬演練 (2026年10月)').removeClass('text-success border-success').addClass('text-info border-secondary');
             renderRealisticData(stockCode);
+        }
+
+        function fmtDataDate(v){
+            let digits = String(v || '').replace(/[^0-9]/g, '');
+            if (digits.length >= 8) return `${digits.substr(0,4)}/${digits.substr(4,2)}/${digits.substr(6,2)}`;
+            return String(v || '').slice(0, 10) || '—';
+        }
+        // 資料來源徽章：顯示「實際最後一筆資料日」，不要寫死月份（寫死會跟真實資料對不上）
+        function setRealBadge(rows){
+            let last = '—';
+            if (Array.isArray(rows) && rows.length) last = fmtDataDate(rows[rows.length - 1]['日期']);
+            $('#data-source-badge')
+                .text('🟢 資料庫實盤（至 ' + last + '）')
+                .removeClass('text-info border-secondary')
+                .addClass('text-success border-success');
         }
 
         function processAndDrawChart(rawRows, stockCode) {

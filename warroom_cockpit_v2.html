@@ -127,6 +127,47 @@
 
             <!-- 1. 策略工廠與淨值曲線 (三大圖形全景對比) -->
             <div class="tab-pane fade show active" id="factory" role="tabpanel">
+
+                <!-- F5 訊號日誌 ✕ 勝率校準（資料來源 signal_journal.summary.json） -->
+                <div class="row mb-2">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2 py-2">
+                                <span><i class="fa-solid fa-crosshairs"></i> F5 訊號日誌 ✕ 勝率校準
+                                    <small class="text-secondary ms-2" id="f5-rule">共振 HitCount ≥ 3 且 實戰總分 Top 50</small>
+                                </span>
+                                <span class="text-secondary" style="font-size:.75rem;" id="f5-updated">載入中…</span>
+                            </div>
+                            <div class="card-body p-2">
+                                <div class="row g-2" id="f5-kpi"></div>
+                                <div class="mt-2" id="f5-progress"></div>
+                                <div class="table-responsive mt-2">
+                                    <table class="table table-sm table-dark table-borderless mb-0 align-middle" style="font-size:.76rem; background:transparent;">
+                                        <thead>
+                                            <tr class="text-secondary">
+                                                <th>分組</th>
+                                                <th class="text-end">樣本</th>
+                                                <th class="text-end">5D勝率</th>
+                                                <th class="text-end">5D均報</th>
+                                                <th class="text-end">超額5D</th>
+                                                <th class="text-end">20D勝率</th>
+                                                <th class="text-end">20D均報</th>
+                                                <th class="text-end">超額20D</th>
+                                                <th class="text-end">MFE</th>
+                                                <th class="text-end">MAE</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="f5-groups">
+                                            <tr><td colspan="10" class="text-secondary">載入中…</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="mt-2 text-secondary" style="font-size:.72rem; line-height:1.5;" id="f5-note"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="row">
                     <div class="col-lg-12">
                         <div class="card">
@@ -340,7 +381,7 @@
                 ? `SELECT TOP 1 累積報酬率_百分比, 年化報酬率_CAGR, 夏普值_Sharpe, 最大資產回撤_MDD, 勝率_百分比 FROM stockchangedate.dbo.Strategy_Backtest_Summary WHERE 回測編號 = 1 ORDER BY 更新時間 DESC`
                 : `SELECT TOP 1 累積報酬率_百分比, 年化報酬率_CAGR, 夏普值_Sharpe, 最大資產回撤_MDD, 勝率_百分比 FROM stockchangedate.dbo.Strategy_Backtest_Summary WHERE 回測編號 = ${strategyId} ORDER BY 更新時間 DESC`;
 
-            var apiUrl = "DataService2.aspx/ExecuteSQL";
+            var apiUrl = "https://zen2965.duckdns.org:8888/excelimport/DataService2.aspx/ExecuteSQL";
             if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
                 apiUrl = "https://zen2965.duckdns.org:8888/excelimport/DataService2.aspx/ExecuteSQL";
             }
@@ -395,7 +436,7 @@
                 ? `SELECT 回測編號, 日期, 總資產淨值, 累積報酬率_百分比 FROM stockchangedate.dbo.Strategy_Backtest_DailyNAV WHERE 回測編號 IN (1, 2, 3) ORDER BY 日期 ASC`
                 : `SELECT 回測編號, 日期, 總資產淨值, 累積報酬率_百分比 FROM stockchangedate.dbo.Strategy_Backtest_DailyNAV WHERE 回測編號 = ${strategyMode} ORDER BY 日期 ASC`;
 
-            var apiUrl = "DataService2.aspx/ExecuteSQL";
+            var apiUrl = "https://zen2965.duckdns.org:8888/excelimport/DataService2.aspx/ExecuteSQL";
             if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
                 apiUrl = "https://zen2965.duckdns.org:8888/excelimport/DataService2.aspx/ExecuteSQL";
             }
@@ -635,6 +676,98 @@
   ZS.init({ module: 'warroom_cockpit_v2', badge: false, health: true });
   var t = new Date();
   ZS.setAsOf('' + t.getFullYear() + ('0' + (t.getMonth() + 1)).slice(-2) + ('0' + t.getDate()).slice(-2), '盤後');
+})();
+</script>
+<script>
+/* F5 訊號日誌面板：讀 signal_journal.summary.json 畫勝率校準 */
+(function () {
+  function n(v, suf) { return (v === null || v === undefined) ? '—' : (v + (suf || '')); }
+  function cls(v, good) { return v === null || v === undefined ? 'text-secondary' : (good ? 'text-success' : 'text-danger'); }
+  function kpi(label, val, sub, color) {
+    return '<div class="col-6 col-md-3 col-lg-2">'
+      + '<div class="p-2 rounded text-center" style="background:rgba(15,23,42,.7);border:1px solid rgba(56,189,248,.25);">'
+      + '<div class="text-secondary" style="font-size:.7rem;">' + label + '</div>'
+      + '<div class="fw-bold ' + color + '" style="font-size:1.05rem;">' + val + '</div>'
+      + (sub ? '<div class="text-secondary" style="font-size:.65rem;">' + sub + '</div>' : '')
+      + '</div></div>';
+  }
+  fetch('signal_journal.summary.json?t=' + Date.now())
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      document.getElementById('f5-updated').textContent = '更新 ' + (d.updated || '—')
+        + (d.date ? ' ｜ 訊號日 ' + d.date : '');
+      if (d.rule) document.getElementById('f5-rule').textContent = d.rule;
+
+      var g = d.groups || [];
+      var all = g.filter(function (x) { return x.name.indexOf('全部') >= 0; });
+      var live = all.filter(function (x) { return x.name.indexOf('共振') === 0; })[0] || {};
+      var px = all.filter(function (x) { return x.name.indexOf('分數代理') === 0; })[0] || {};
+
+      var h = '';
+      h += kpi('實盤訊號 (共振+分數)', (live.n || 0) + ' 筆',
+        live.n5 ? '5D勝率 ' + n(live.win5, '%') : '待回填（尚無未來交易日）', 'text-info');
+      h += kpi('代理樣本 (僅分數)', (px.n || 0) + ' 筆', '歷史回補樣本', 'text-secondary');
+      h += kpi('5D 勝率', n(px.win5, '%'), '均報 ' + n(px.mean5, '%'), cls(px.win5, px.win5 >= 50));
+      h += kpi('5D 超額', n(px.EX5, '%'), '對比 0050', cls(px.EX5, px.EX5 > 0));
+      h += kpi('20D 勝率', n(px.win20, '%'), '均報 ' + n(px.mean20, '%'), cls(px.win20, px.win20 >= 50));
+      h += kpi('20D 超額', n(px.EX20, '%'), '對比 0050', cls(px.EX20, px.EX20 > 0));
+      document.getElementById('f5-kpi').innerHTML = h;
+
+      /* 累積進度條：實盤樣本要累積到 30 個交易日 / 700 筆才敢下結論 */
+      var pg = d.progress || {};
+      if (pg.target_samples) {
+        function bar(pct, color) {
+          var w = Math.max(0, Math.min(100, pct || 0));
+          return '<div style="flex:1; height:10px; border-radius:5px; overflow:hidden;'
+            + ' background:rgba(148,163,184,.15); border:1px solid rgba(148,163,184,.28);">'
+            + '<div style="height:100%; width:' + w + '%; min-width:3px; background:' + color
+            + '; border-radius:5px;"></div></div>';
+        }
+        var col = pg.done ? '#4ade80' : (pg.sample_pct >= 50 ? '#facc15' : '#38bdf8');
+        var eta = pg.eta ? String(pg.eta).replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3') : '—';
+        var txt = pg.done
+          ? '✔ 樣本量已達標，可以開始判讀實盤績效'
+          : '還需 ' + pg.need_days + ' 個交易日 / ' + pg.need_samples + ' 筆，估計 '
+            + eta + ' 前後達標（已結案 ' + pg.closed + ' 筆、待結案 ' + pg.partial + ' 筆）';
+        document.getElementById('f5-progress').innerHTML =
+            '<div class="d-flex align-items-center gap-2 mb-1">'
+          + '<span class="text-secondary" style="font-size:.72rem; min-width:76px;">實盤樣本</span>'
+          + bar(pg.sample_pct, col)
+          + '<span class="text-light" style="font-size:.72rem; min-width:132px; text-align:right;">'
+          + pg.samples + ' / ' + pg.target_samples + ' 筆（' + pg.sample_pct + '%）</span></div>'
+          + '<div class="d-flex align-items-center gap-2">'
+          + '<span class="text-secondary" style="font-size:.72rem; min-width:76px;">交易日</span>'
+          + bar(pg.day_pct, col)
+          + '<span class="text-light" style="font-size:.72rem; min-width:132px; text-align:right;">'
+          + pg.days + ' / ' + pg.target_days + ' 日（' + pg.day_pct + '%）</span></div>'
+          + '<div class="text-secondary mt-1" style="font-size:.7rem;">' + txt + '</div>';
+      }
+
+      var rows = '';
+      g.forEach(function (x) {
+        var dim = x.n5 ? '' : ' style="opacity:.45;"';
+        rows += '<tr' + dim + '>'
+          + '<td class="text-light">' + x.name + '</td>'
+          + '<td class="text-end text-secondary">' + (x.n || 0) + '</td>'
+          + '<td class="text-end ' + cls(x.win5, x.win5 >= 50) + '">' + n(x.win5, '%') + '</td>'
+          + '<td class="text-end ' + cls(x.mean5, x.mean5 > 0) + '">' + n(x.mean5) + '</td>'
+          + '<td class="text-end ' + cls(x.EX5, x.EX5 > 0) + '">' + n(x.EX5) + '</td>'
+          + '<td class="text-end ' + cls(x.win20, x.win20 >= 50) + '">' + n(x.win20, '%') + '</td>'
+          + '<td class="text-end ' + cls(x.mean20, x.mean20 > 0) + '">' + n(x.mean20) + '</td>'
+          + '<td class="text-end ' + cls(x.EX20, x.EX20 > 0) + '">' + n(x.EX20) + '</td>'
+          + '<td class="text-end text-secondary">' + n(x.MFE) + '</td>'
+          + '<td class="text-end text-secondary">' + n(x.MAE) + '</td>'
+          + '</tr>';
+      });
+      document.getElementById('f5-groups').innerHTML = rows ||
+        '<tr><td colspan="10" class="text-secondary">尚無資料</td></tr>';
+      document.getElementById('f5-note').textContent = d.note || '';
+    })
+    .catch(function (e) {
+      document.getElementById('f5-groups').innerHTML =
+        '<tr><td colspan="10" class="text-danger">讀取 signal_journal.summary.json 失敗：' + e + '</td></tr>';
+      document.getElementById('f5-updated').textContent = '讀取失敗';
+    });
 })();
 </script>
 </body>

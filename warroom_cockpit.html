@@ -1184,7 +1184,18 @@
               ISNULL(C5.集中度60日, 0.0) AS 集中度60日,
               ISNULL(F.預估目標價, 0) AS FactSet目標價,
               ISNULL(FN.EPS累計, 0) AS 半年報EPS,
-              ISNULL(RV.最新公告營收年增, 0) AS 營收年增
+              ISNULL(RV.最新公告營收年增, 0) AS 營收年增,
+              -- 🚦 F3 可交易性 + F4 部位上限
+              ISNULL(T3.總分, -1) AS F3總分,
+              ISNULL(T3.等級, '') AS F3等級,
+              ISNULL(T3.降級原因, '') AS F3降級原因,
+              ISNULL(T3.成交張數, 0) AS F3成交張數,
+              ISNULL(T3.均量20, 0) AS F3均量20,
+              ISNULL(PL.部位係數, 0) AS F4係數,
+              ISNULL(PL.總倉上限百分比, 0) AS F4市場上限,
+              ISNULL(PL.最終上限百分比, 0) AS F4最終上限,
+              ISNULL(PL.市場狀態, '') AS F4市場狀態,
+              ISNULL(PL.仲裁結論, '') AS F4仲裁
             FROM (SELECT RTRIM('${code}') AS 代號) Q
             LEFT JOIN stockchangedate.dbo.basicinfo B ON RTRIM(B.代號) = Q.代號
             LEFT JOIN (SELECT TOP 1 代號, 名稱, 成交價, 日期 FROM stockchangedate.dbo.allcross_live WHERE RTRIM(代號) = RTRIM('${code}') ORDER BY 日期 DESC) A ON 1=1
@@ -1197,7 +1208,15 @@
             LEFT JOIN stockchangedate.dbo.ResonanceMultiFactor_Snapshot S ON RTRIM(S.代號) = Q.代號
             LEFT JOIN (SELECT TOP 1 代號, 預估目標價 FROM stockchangedate.dbo.FactSetEstimates WHERE RTRIM(代號) = RTRIM('${code}')) F ON 1=1
             LEFT JOIN (SELECT TOP 1 代號, EPS累計 FROM stockchangedate.dbo.financesum WHERE RTRIM(代號) = RTRIM('${code}') ORDER BY 日期 DESC) FN ON 1=1
-            LEFT JOIN (SELECT TOP 1 代號, 最新公告營收年增 FROM stockchangedate.dbo.View_Realtime_Revenue WHERE RTRIM(代號) = RTRIM('${code}') ORDER BY 交易日期 DESC) RV ON 1=1;
+            LEFT JOIN (SELECT TOP 1 代號, 最新公告營收年增 FROM stockchangedate.dbo.View_Realtime_Revenue WHERE RTRIM(代號) = RTRIM('${code}') ORDER BY 交易日期 DESC) RV ON 1=1
+            -- 🚦 F3 可交易性評分（買不買得到）
+            LEFT JOIN (SELECT TOP 1 代號, 總分, 等級, 降級原因, 成交張數, 均量20, 是否處置, 是否注意
+                       FROM stockchangedate.dbo.TradabilityScore
+                       WHERE RTRIM(代號) = RTRIM('${code}') ORDER BY 日期 DESC) T3 ON 1=1
+            -- 🚦 F4 市場閘門（最多能買多少）
+            LEFT JOIN (SELECT TOP 1 代號, 部位係數, 總倉上限百分比, 最終上限百分比, 市場狀態, 仲裁結論
+                       FROM stockchangedate.dbo.vw_PositionLimit
+                       WHERE RTRIM(代號) = RTRIM('${code}') ORDER BY 日期 DESC) PL ON 1=1;
           `;
 
             $.ajax({
@@ -1252,6 +1271,64 @@
                             chipBadgeStyle = "background:rgba(56,189,248,0.2); color:#38bdf8; border:1px solid #0284c7;";
                         }
 
+                        // 🚦 F3 可交易性評分 × F4 市場閘門
+                        const f3g = String(r.F3等級 || '').trim();
+                        const f3s = Number(r.F3總分);
+                        const f3reason = String(r.F3降級原因 || '').trim();
+                        const f3vol = Number(r.F3成交張數 || 0);
+                        const f3avg = Number(r.F3均量20 || 0);
+                        const f4coef = Number(r.F4係數 || 0);
+                        const f4mcap = Number(r.F4市場上限 || 0);
+                        const f4cap = Number(r.F4最終上限 || 0);
+                        const f4regime = String(r.F4市場狀態 || '').trim();
+                        const f4concl = String(r.F4仲裁 || '').trim();
+                        const G = {
+                            A: { b: '#4ade80', bg: 'rgba(74,222,128,.12)', t: '可正常進場' },
+                            B: { b: '#38bdf8', bg: 'rgba(56,189,248,.12)', t: '減碼進場' },
+                            C: { b: '#facc15', bg: 'rgba(250,204,21,.12)', t: '僅可小量試單' },
+                            D: { b: '#f87171', bg: 'rgba(248,113,113,.12)', t: '禁止進場' }
+                        };
+                        let gateHtml = '';
+                        if (f3g && G[f3g]) {
+                            const gg = G[f3g];
+                            const capTxt = f4cap > 0
+                                ? `<b style="color:${gg.b}">${f4cap.toFixed(2)}%</b>`
+                                : `<b style="color:#f87171">0%（禁止進場）</b>`;
+                            gateHtml = `
+                  <div class="drawer-section" style="border-left:3px solid ${gg.b}; background:${gg.bg};">
+                    <div class="drawer-sec-title">🚦 可交易性閘門 F3 × F4</div>
+                    <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+                      <span style="font-size:1.6rem; font-weight:800; line-height:1; color:${gg.b};">${f3g}</span>
+                      <span style="font-size:.85rem; font-weight:700; color:${gg.b};">${gg.t}</span>
+                      <span style="margin-left:auto; font-size:.78rem; color:var(--text-muted);">F3 總分 <b style="color:${gg.b}; font-size:1rem;">${f3s < 0 ? '—' : f3s}</b> / 100</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-size:.8rem; margin-bottom:3px;">
+                      <span>成交張數 / 20日均量:</span>
+                      <strong>${Math.round(f3vol).toLocaleString()} / ${f3avg > 0 ? Math.round(f3avg).toLocaleString() : '—'} 張</strong>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-size:.8rem; margin-bottom:3px;">
+                      <span>部位係數 (F3):</span>
+                      <strong style="color:${gg.b}">× ${f4coef.toFixed(2)}</strong>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-size:.8rem; margin-bottom:3px;">
+                      <span>大盤總倉上限 (F4 · ${f4regime || '—'}):</span>
+                      <strong>${f4mcap.toFixed(0)}%</strong>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-size:.85rem; border-top:1px dashed #334155; padding-top:5px; margin-top:3px;">
+                      <span>本檔最終可投入上限:</span>
+                      <span style="font-size:1rem;">${capTxt}</span>
+                    </div>
+                    ${f3reason ? `<div style="margin-top:6px; font-size:.78rem; color:#f87171;">⛔ 降級原因：${f3reason}</div>` : ''}
+                    ${f4concl === 'CONFLICT_REDUCE' ? '<div style="margin-top:3px; font-size:.78rem; color:#facc15;">⚠ 大盤與共振榜衝突 → 系統採保守解讀，只准 A 級</div>' : ''}
+                  </div>`;
+                        } else {
+                            gateHtml = `
+                  <div class="drawer-section" style="border-left:3px solid #64748b;">
+                    <div class="drawer-sec-title">🚦 可交易性閘門 F3 × F4</div>
+                    <div style="font-size:.8rem; color:var(--text-muted);">此檔不在 F3 評分範圍（可能當日無成交、非普通股或尚未評分）。</div>
+                  </div>`;
+                        }
+
                         $("#drawer-stock-title").text(`👑 ${r.代號} ${name}`);
                         $("#drawer-stock-sub").html(`現價: <strong style="color:var(--accent-gold); font-size:1rem;">${price}</strong> 元 | 漲幅: <strong style="color:${changeColor};">${change >= 0 ? '+' : ''}${change}%</strong>`);
 
@@ -1262,6 +1339,7 @@
                         }
 
                         $("#drawer-body-content").html(`
+                  ${gateHtml}
                   <!-- 1. 雙總分並列對照 -->
                   <div class="drawer-section">
                     <div class="drawer-sec-title">📊 籌碼與實戰總分動態 (雙總分並列)</div>

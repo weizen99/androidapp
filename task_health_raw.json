@@ -1,5 +1,5 @@
 {
-    "updated":  "2026-12-12 19:53",
+    "updated":  "2026-12-13 00:01",
     "host":  "PC048000110",
     "count":  32,
     "tasks":  [
@@ -21,10 +21,10 @@
                       "swa":  false,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-12 19:30:00",
+                      "lastrun":  "2026-12-12 23:30:00",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-12 23:30:00",
+                      "nextrun":  "2026-12-14 19:30:00",
                       "action":  "C:\\Users\\zen29\\OneDrive\\桌面\\bat\\30大核武量化真實波段回測巡航艦.bat"
                   },
                   {
@@ -96,7 +96,7 @@
                       "lastrun":  "1999-11-30 00:00:00",
                       "result":  "0x41303",
                       "resultcode":  267011,
-                      "nextrun":  "2026-12-13 15:38:29",
+                      "nextrun":  "2026-12-13 12:34:03",
                       "action":  "C:\\Program Files\\Microsoft OneDrive\\OneDriveStandaloneUpdater.exe"
                   },
                   {
@@ -237,10 +237,10 @@
                       "swa":  true,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-11 23:50:00",
+                      "lastrun":  "2026-12-12 23:50:00",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-12 23:50:00",
+                      "nextrun":  "2026-12-14 23:50:00",
                       "action":  "C:\\Users\\zen29\\OneDrive\\桌面\\bat\\sql_backup_to_nas.bat"
                   },
                   {
@@ -297,10 +297,10 @@
                       "swa":  true,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-12 19:40:00",
+                      "lastrun":  "2026-12-12 23:40:00",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-12 23:40:00",
+                      "nextrun":  "2026-12-14 19:40:00",
                       "action":  "C:\\Users\\zen29\\OneDrive\\桌面\\bat\\zenai動能共振榜.bat"
                   },
                   {
@@ -345,10 +345,10 @@
                       "swa":  true,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-12 19:50:01",
+                      "lastrun":  "2026-12-12 23:55:01",
                       "result":  "0x41301",
                       "resultcode":  267009,
-                      "nextrun":  "2026-12-12 23:55:00",
+                      "nextrun":  "2026-12-13 19:50:00",
                       "action":  "C:\\Users\\zen29\\OneDrive\\桌面\\bat\\run_warroom4_1950.bat"
                   },
                   {
@@ -369,10 +369,10 @@
                       "swa":  true,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-12 16:40:01",
-                      "result":  "0xC000013A",
-                      "resultcode":  3221225786,
-                      "nextrun":  "2026-12-12 22:40:00",
+                      "lastrun":  "2026-12-12 22:40:01",
+                      "result":  "0x0",
+                      "resultcode":  0,
+                      "nextrun":  "2026-12-13 16:40:00",
                       "action":  "C:\\Users\\zen29\\OneDrive\\桌面\\bat\\圖形選股.bat"
                   },
                   {
