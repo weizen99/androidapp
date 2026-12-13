@@ -1079,7 +1079,8 @@
                 keys.map(k => `<th>${k}</th>`).join('') + "</tr></thead>";
             let tbody = "<tbody>";
             data.forEach(row => {
-                tbody += "<tr>";
+                const blocked = isPool && ZenGate.decision(row.symbol).verdict === 'blocked';
+                tbody += blocked ? '<tr style="opacity:.45">' : "<tr>";
                 if (isPool) tbody += `<td>${ZenGate.badge(row.symbol)}</td>`;
                 keys.forEach(k => {
                     let val = (row[k] !== null && row[k] !== undefined) ? row[k] : '';
