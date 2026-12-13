@@ -1,4 +1,5 @@
 /*!
+ * zen_sync.js  v1.0.1  (2026-12-13)  P0-B：換代號未帶名稱時清空舊名稱，杜絕名稱殘留
  * zen_sync.js  v1.0.0  (2026-12-12)
  * Zen AI 戰情室 —— F1 全域標的同步 + F2 資料健康燈號
  * ------------------------------------------------------------------
@@ -31,7 +32,7 @@
 
   if (global.ZenSync) return;
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
   var KEY = 'zen_active_symbol';
   var RECENT_KEY = 'zen_recent_symbols';
   var LEGACY_KEY = 'zen_selected_stock';
@@ -197,14 +198,18 @@
       if (!opts.silent) emit('same');
       return false;
     }
+    var symbolChanged = (sym !== state.symbol);
     state.symbol = sym;
+    /* P0-B 原子同步：換代號時名稱必須同源更新；未帶名稱就清空，
+       禁止殘留上一檔名稱（例：1323 聯發科）。同代號補名稱才保留。 */
     if (nm) state.name = nm;
+    else if (symbolChanged) state.name = '';
     state.source_module = opts.source || cfg.module || '';
     state.updated_at = nowStamp();
     isDefault = (sym === DEFAULT_SYMBOL) && !opts.fromUser;
 
     persist();
-    pushRecent(sym, nm);
+    pushRecent(sym, state.name);
     broadcast();
     renderAll();
     if (!opts.silent) emit(opts.fromUser ? 'local' : 'local');
@@ -217,7 +222,8 @@
     if (!sym || sym === state.symbol) {
       /* 代號相同但可能帶回名稱／基準日，補上但不重複觸發 */
       if (sym === state.symbol) {
-        if (d.name && !state.name) { state.name = d.name; renderAll(); }
+        /* 同代號帶回不同名稱時以新名稱為準，修正舊殘留名稱 */
+        if (d.name && d.name !== state.name) { state.name = d.name; persist(); renderAll(); }
         if (d.as_of_date && !state.as_of_date) { state.as_of_date = String(d.as_of_date); renderAll(); }
       }
       return;
