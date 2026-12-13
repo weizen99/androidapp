@@ -1,0 +1,94 @@
+{
+  "updated": "2026-12-13 15:50",
+  "counts": {
+    "green": 7,
+    "yellow": 4,
+    "red": 1
+  },
+  "items": [
+    {
+      "file": "ai_chief.summary.json",
+      "status": "yellow",
+      "age_hours": 31.2,
+      "updated": "2026-12-12 08:41",
+      "note": ""
+    },
+    {
+      "file": "daily_tech_finance.summary.json",
+      "status": "yellow",
+      "age_hours": 31.8,
+      "updated": "2026-12-12 08:00",
+      "note": ""
+    },
+    {
+      "file": "overnight_playbook.summary.json",
+      "status": "yellow",
+      "age_hours": 55.0,
+      "updated": "2026-12-11 08:51",
+      "note": ""
+    },
+    {
+      "file": "pattern_winrate_rank.summary.json",
+      "status": "green",
+      "age_hours": 15.8,
+      "updated": "2026-12-13 00:01",
+      "note": ""
+    },
+    {
+      "file": "pipeline_health.summary.json",
+      "status": "green",
+      "age_hours": 29.9,
+      "updated": "2026-12-12 09:59",
+      "note": ""
+    },
+    {
+      "file": "research_radar.summary.json",
+      "status": "red",
+      "age_hours": 136.2,
+      "updated": "2026-12-07 23:39",
+      "note": ""
+    },
+    {
+      "file": "reversal_pattern_monitor.summary.json",
+      "status": "green",
+      "age_hours": 15.9,
+      "updated": "2026-12-12 23:55",
+      "note": ""
+    },
+    {
+      "file": "signal_journal.summary.json",
+      "status": "green",
+      "age_hours": 15.4,
+      "updated": "2026-12-13 00:25",
+      "note": ""
+    },
+    {
+      "file": "task_health.summary.json",
+      "status": "green",
+      "age_hours": 15.8,
+      "updated": "2026-12-13 00:01",
+      "note": ""
+    },
+    {
+      "file": "tradability.summary.json",
+      "status": "green",
+      "age_hours": 0.2,
+      "updated": "2026-12-13 15:38",
+      "note": ""
+    },
+    {
+      "file": "us_sentiment.summary.json",
+      "status": "yellow",
+      "age_hours": 43.5,
+      "updated": "2026-12-11 20:20",
+      "note": ""
+    },
+    {
+      "file": "w_bottom_gallery.summary.json",
+      "status": "green",
+      "age_hours": 15.8,
+      "updated": "2026-12-13 00:00",
+      "note": ""
+    }
+  ]
+}
