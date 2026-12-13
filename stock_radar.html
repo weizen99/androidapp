@@ -359,6 +359,7 @@ table.peer tr.me td:nth-child(2){color:#fcd34d;font-weight:700}
 </div>
 
 <script src="zen_sync.js"></script>
+<script src="zen_gate.js"></script>
 <script>
 /* ============================================================
    單股雷達 — 前端主控
@@ -1781,6 +1782,16 @@ function decide(D) {
 }
 
 function verdictHTML(V, D) {
+  // P0 硬閘門：blocked/watch_only 時決策橫幅以閘門為準，建議張數歸零
+  const gate = window.ZenGate ? ZenGate.banner(D.code) : null;
+  if (gate && gate.verdict !== 'allowed') {
+    V = Object.assign({}, V, {
+      shares: 0,
+      act: gate.verdict === 'blocked' ? '禁止進場（閘門封鎖）' : '僅觀察（閘門未放行）',
+      color: gate.color, emoji: gate.verdict === 'blocked' ? '⛔' : '👁',
+      lead: gate.text
+    });
+  }
   const today = (() => { const d = new Date();
     return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0'); })();
   const staleNote = (V.stale && V.stale !== today)
@@ -2106,6 +2117,7 @@ function syncFavBtn(code) {
 
 /* ---------- 啟動 ---------- */
 (function init() {
+  if (window.ZenGate) ZenGate.load();   // P0 硬閘門快照（fail-closed）
   $('chips').innerHTML = QUICK.map(([c, n]) => `<span data-c="${c}">${c} ${n}</span>`).join('');
   $('chips').onclick = e => {
     const c = e.target.dataset.c;
