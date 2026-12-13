@@ -549,6 +549,7 @@
 
     </style>
 <script src="zen_sync.js"></script>
+<script src="zen_gate.js"></script>
 </head>
 <body>
 
@@ -1059,17 +1060,27 @@
         function renderDataTable(data, tableSelector) {
             if (!data || data.length === 0) return;
 
+            // P0 硬閘門：黑馬池依 verdict 重排（allowed > watch_only > blocked），D 級沉底
+            const isPool = tableSelector === "#tblMultiResonance" && window.ZenGate;
+            if (isPool) {
+                data = ZenGate.sortPool(
+                    data.map(r => Object.assign({}, r, { symbol: String(r['代號'] || '').trim() })),
+                    r => Number(r['共振維度數'] || 0) * 1000 + Number(r['總量'] || 0));
+            }
+
             if ($.fn.DataTable.isDataTable(tableSelector)) {
                 $(tableSelector).DataTable().clear().destroy();
             }
 
             $(tableSelector).empty();
 
-            let keys = Object.keys(data[0]);
-            let thead = "<thead><tr>" + keys.map(k => `<th>${k}</th>`).join('') + "</tr></thead>";
+            let keys = Object.keys(data[0]).filter(k => k !== 'symbol');
+            let thead = "<thead><tr>" + (isPool ? "<th>閘門等級</th>" : "") +
+                keys.map(k => `<th>${k}</th>`).join('') + "</tr></thead>";
             let tbody = "<tbody>";
             data.forEach(row => {
                 tbody += "<tr>";
+                if (isPool) tbody += `<td>${ZenGate.badge(row.symbol)}</td>`;
                 keys.forEach(k => {
                     let val = (row[k] !== null && row[k] !== undefined) ? row[k] : '';
                     tbody += `<td>${val}</td>`;
@@ -1463,7 +1474,9 @@
                                     AND (${momentumMode} = 0 OR [DimA_DualMomentum] = ${momentumMode})
                                   ORDER BY [HitCount] DESC, [DimD_RainbowScore] DESC, [盤中總量] DESC;`;
 
-            execQueryToTable(sql, "stockchangedate", "#tblMultiResonance");
+            // 先載入閘門快照再渲染，確保黑馬池排序與徽章正確（fail-closed）
+            const run = () => execQueryToTable(sql, "stockchangedate", "#tblMultiResonance");
+            if (window.ZenGate) ZenGate.load().then(run); else run();
         }
 
         // 🚀 頁籤 2: 暴漲龍頭 ✕ 勝率回測矩陣 (調用 sp_Get_TopSurge_Backtest)

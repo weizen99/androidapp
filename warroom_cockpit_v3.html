@@ -98,6 +98,8 @@
             }
     </style>
 <script src="zen_sync.js"></script>
+<script src="zen_gate.js"></script>
+<script>if(window.ZenGate)ZenGate.load();</script>
 </head>
 <body>
 
@@ -550,9 +552,16 @@
                 if (ma60.length) $('#lbl-ma60').text(ma60[ma60.length - 1].value.toFixed(1));
                 if (ma120.length) $('#lbl-ma120').text(ma120[ma120.length - 1].value.toFixed(1));
 
+                if (window.ZenGate && !ZenGate.meta().loaded) ZenGate.load();
+                const gateBanner = window.ZenGate ? ZenGate.banner(currentStockCode) : null;
                 let lastMA20 = ma20.length ? ma20[ma20.length - 1].value : 0;
                 let lastMA10 = ma10.length ? ma10[ma10.length - 1].value : 0;
-                if (last.close >= lastMA20) {
+                if (gateBanner && gateBanner.verdict !== 'allowed') {
+                    // P0 硬閘門：blocked/watch_only 封鎖「抱緊」等進場用語
+                    $('#kpi-exit').text(gateBanner.verdict === 'blocked' ? '⛔ 閘門封鎖' : '👁 僅觀察')
+                        .removeClass('text-info text-success text-danger');
+                    $('#exit-summary-text').html(`<b style="color:${gateBanner.color}">${gateBanner.text}</b>`);
+                } else if (last.close >= lastMA20) {
                     $('#kpi-exit').text('🔥 20MA 勝出').removeClass('text-info text-success').addClass('text-danger');
                     $('#exit-summary-text').html(`💡 <b>動態戰術研判：</b> 現價 $${last.close} 站穩 20MA ($${lastMA20}) 月線之上，抱緊波段期望值最高！`);
                 } else if (last.close >= lastMA10) {
