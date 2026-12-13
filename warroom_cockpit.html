@@ -1466,7 +1466,7 @@
             const hitCount = $("#selHitCount").val() || 3;
             const momentumMode = $("#selMomentumMode").val() || 2;
             const sql = `SELECT TOP 240
-                                      [代號], [名稱], [盤中成交價] AS [現價], [盤中漲幅] AS [漲幅%], [盤中總量] AS [總量],
+                                      [代號], [名稱], [盤中成交價] AS [盤中價], [盤中漲幅] AS [漲幅%], [盤中總量] AS [總量],
                                       [HitCount] AS [共振維度數], [ResonanceTag] AS [共振等級],
                                       [DimA_Status] AS [雙動能狀態], [DimB_Status] AS [OBV星號狀態], [DimC_Status] AS [價格星號狀態], [DimD_Status] AS [彩虹金叉狀態]
                                   FROM stockchangedate.dbo.ResonanceMultiFactor_Snapshot
@@ -1527,7 +1527,7 @@
 
         // 🌐 頁籤 4: 盤中雷達 ✕ 雙總分並列
         function loadIntradayRadar() {
-            const sqlRadar = `SELECT M.代號, M.名稱, C.盤中成交價 AS 現價, C.漲幅_百分比 AS [漲幅%], C.盤中總量 AS 總量, ROUND(C.預估今日總分, 2) AS 盤中預估總分, ROUND(M.專家實戰總分,2) AS 舊實戰總分, C.新搬運_60分K, C.細產業名稱 AS 產業, C.股本億
+            const sqlRadar = `SELECT M.代號, M.名稱, C.盤中成交價 AS 盤中價, C.漲幅_百分比 AS [漲幅%], C.盤中總量 AS 總量, ROUND(C.預估今日總分, 2) AS 盤中預估總分, ROUND(M.專家實戰總分,2) AS 舊實戰總分, C.新搬運_60分K, C.細產業名稱 AS 產業, C.股本億
 FROM IntradayScoreCache AS C
 RIGHT OUTER JOIN MasterStockAnalysis AS M ON C.代號 = M.代號
 WHERE (M.日期 = (SELECT MAX(日期) AS mydate FROM MasterStockAnalysis AS MasterStockAnalysis_1))
