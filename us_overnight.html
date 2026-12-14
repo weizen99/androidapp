@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>美股隔夜 ✕ 台股供應鏈傳導</title>
+<style>
+  body{background:#0b1220;color:#e6edf3;font-family:"Microsoft JhengHei",system-ui,sans-serif;margin:0;padding:16px}
+  h1{font-size:20px;margin:0 0 4px}
+  .sub{color:#8b98a9;font-size:13px;margin-bottom:14px}
+  .cards{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+  .card{background:#131c2e;border:1px solid #22304a;border-radius:10px;padding:10px 14px;min-width:130px}
+  .card .n{color:#8b98a9;font-size:12px}
+  .card .v{font-size:18px;font-weight:700}
+  .up{color:#ff5c5c}.dn{color:#2ecc71}.flat{color:#8b98a9}
+  input{background:#131c2e;border:1px solid #22304a;color:#e6edf3;border-radius:8px;padding:8px 12px;width:260px;max-width:90%}
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+  th,td{padding:8px 10px;border-bottom:1px solid #1c2942;text-align:left}
+  th{color:#8b98a9;font-weight:600;cursor:pointer;white-space:nowrap}
+  tr:hover{background:#111a2c}
+  a{color:#6cb6ff;text-decoration:none}
+  .drv{color:#a9b8cc;font-size:13px}
+  .note{color:#8b98a9;font-size:12px;margin-top:14px;line-height:1.6}
+  .bar{display:inline-block;height:8px;border-radius:4px;vertical-align:middle}
+</style>
+</head>
+<body>
+<h1>🌎 美股隔夜 ✕ 台股供應鏈傳導</h1>
+<div class="sub" id="meta">載入中…</div>
+<div class="cards" id="indices"></div>
+<h3>美股異動 Top</h3>
+<div class="cards" id="movers"></div>
+<h3>台股傳導分綜合查詢</h3>
+<input id="q" placeholder="搜尋台股代號 / 名稱 / 美股（如 NVDA、奇鋐、3017）">
+<table>
+  <thead><tr>
+    <th data-k="code">代號</th><th data-k="name">名稱</th>
+    <th data-k="score">傳導分%</th><th data-k="excess">超額%（扣SOX）</th>
+    <th>驅動美股（關係）</th>
+  </tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<div class="note" id="note"></div>
+<script>
+const NAMES={'^SOX':'費城半導體','^IXIC':'那斯達克','^GSPC':'標普500','^VIX':'恐慌指數','TSM':'台積電ADR','USDTWD=X':'美元/台幣'};
+let DATA=[], sortK='excess', sortDir=-1;
+const cls=v=>v>0.05?'up':(v<-0.05?'dn':'flat');
+const fmt=v=>(v>0?'+':'')+Number(v).toFixed(2)+'%';
+fetch('us_overnight.summary.json?t='+Date.now()).then(r=>r.json()).then(d=>{
+  document.getElementById('meta').textContent=
+    '美股交易日 '+d.us_date+'　產生時間 '+d.generated_at;
+  document.getElementById('indices').innerHTML=Object.entries(d.indices||{})
+    .filter(([k,v])=>v&&v.chg!==null).map(([k,v])=>
+    `<div class="card"><div class="n">${NAMES[k]||k} ${k}</div>
+     <div class="v">${Number(v.close).toFixed(2)}</div>
+     <div class="${cls(v.chg)}">${fmt(v.chg)}</div></div>`).join('');
+  document.getElementById('movers').innerHTML=(d.us_movers||[]).map(m=>
+    `<div class="card"><div class="n">${m.symbol}</div>
+     <div class="v ${cls(m.chg)}">${fmt(m.chg)}</div></div>`).join('');
+  DATA=d.tw_transmission||[];
+  document.getElementById('note').textContent=(d.note||'')+
+    ' 傳導分預測開盤跳空、非收盤，追跳空易被倒貨；仍須過 F3/F4 閘門與量能確認。';
+  render();
+}).catch(e=>{document.getElementById('meta').textContent=
+  '讀不到 us_overnight.summary.json，先跑 python us_market_archive.py --apply --json';});
+function render(){
+  const q=document.getElementById('q').value.trim().toLowerCase();
+  let rows=DATA.filter(s=>!q||s.code.includes(q)||s.name.includes(q)||
+    s.drivers.some(x=>x.us.toLowerCase().includes(q)||x.us_name.includes(q)));
+  rows.sort((a,b)=>sortDir*((a[sortK]>b[sortK])-(a[sortK]<b[sortK])));
+  const max=Math.max(...DATA.map(s=>Math.abs(s.excess)),1);
+  document.getElementById('rows').innerHTML=rows.map(s=>{
+    const w=Math.round(Math.abs(s.excess)/max*70);
+    const bar=`<span class="bar" style="width:${w}px;background:${s.excess>=0?'#ff5c5c':'#2ecc71'}"></span>`;
+    const drv=s.drivers.map(x=>
+      `${x.us} ${x.us_name} <span class="${cls(x.chg)}">${fmt(x.chg)}</span>（${x.relation}）`).join('、');
+    return `<tr><td><a href="stock_radar.html?code=${s.code}">${s.code}</a></td>
+      <td>${s.name}</td><td class="${cls(s.score)}">${fmt(s.score)}</td>
+      <td class="${cls(s.excess)}">${fmt(s.excess)} ${bar}</td>
+      <td class="drv">${drv}</td></tr>`;
+  }).join('')||'<tr><td colspan="5">無符合結果</td></tr>';
+}
+document.getElementById('q').addEventListener('input',render);
+document.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{
+  const k=th.dataset.k;
+  if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=-1;}
+  render();
+});
+</script>
+</body>
+</html>
