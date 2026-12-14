@@ -42,7 +42,11 @@
 </table>
 <div class="note" id="note"></div>
 <script>
-const NAMES={'^SOX':'費城半導體','^IXIC':'那斯達克','^GSPC':'標普500','^VIX':'恐慌指數','TSM':'台積電ADR','USDTWD=X':'美元/台幣'};
+const NAMES={'^SOX':'費城半導體','^IXIC':'那斯達克','^GSPC':'標普500','^VIX':'恐慌指數','TSM':'台積電ADR','USDTWD=X':'美元/台幣',
+'NVDA':'輝達','AMD':'超微','AVGO':'博通','MU':'美光','AMAT':'應用材料','ASML':'艾司摩爾','AAPL':'蘋果','TSLA':'特斯拉',
+'SMCI':'美超微','MRVL':'邁威爾','QCOM':'高通','INTC':'英特爾','MSFT':'微軟','GOOGL':'谷歌','META':'Meta','AMZN':'亞馬遜',
+'ARM':'安謀','ANET':'Arista','DELL':'戴爾','LRCX':'科林研發','KLAC':'科磊','TXN':'德州儀器','CRWD':'CrowdStrike',
+'PLTR':'Palantir','ADI':'亞德諾','HPE':'慧與','WDC':'威騰電子','STX':'希捷','COHR':'高意','VRT':'維諦技術','ETN':'伊頓','GEV':'奇異維諾瓦'};
 let DATA=[], sortK='excess', sortDir=-1;
 const cls=v=>v>0.05?'up':(v<-0.05?'dn':'flat');
 const fmt=v=>(v>0?'+':'')+Number(v).toFixed(2)+'%';
@@ -55,7 +59,7 @@ fetch('us_overnight.summary.json?t='+Date.now()).then(r=>r.json()).then(d=>{
      <div class="v">${Number(v.close).toFixed(2)}</div>
      <div class="${cls(v.chg)}">${fmt(v.chg)}</div></div>`).join('');
   document.getElementById('movers').innerHTML=(d.us_movers||[]).map(m=>
-    `<div class="card"><div class="n">${m.symbol}</div>
+    `<div class="card"><div class="n">${m.symbol} ${NAMES[m.symbol]||''}</div>
      <div class="v ${cls(m.chg)}">${fmt(m.chg)}</div></div>`).join('');
   DATA=d.tw_transmission||[];
   document.getElementById('note').textContent=(d.note||'')+
