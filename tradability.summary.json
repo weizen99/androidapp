@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13 15:38",
+ "updated": "2026-12-14 12:19",
  "date": 20261211,
  "stats": [
   {
@@ -34,7 +34,7 @@
   },
   {
    "k": "共振強檔",
-   "v": 431,
+   "v": 433,
    "u": "檔",
    "c": "y"
   }
@@ -42,9 +42,9 @@
  "regime": "strong_bear",
  "width": 5.36,
  "cap": 10.0,
- "resonance_strong": 431,
+ "resonance_strong": 433,
  "conclusion": "CONFLICT_REDUCE",
- "note": "大盤 strong_bear，但共振榜 431 檔強共振 → 衝突，總倉 10%，只准 A 級",
+ "note": "大盤 strong_bear，但共振榜 433 檔強共振 → 衝突，總倉 10%，只准 A 級",
  "grades": {
   "A": 389,
   "B": 407,

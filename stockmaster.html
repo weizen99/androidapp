@@ -12555,9 +12555,27 @@ FOR JSON PATH` },
                 contentType: "application/json; charset=utf-8",
                 success: (res) => {
                     if (res.d.success) {
-                        showAnalysisUI(`🔍 <span class="text-white">${sName}</span> 診斷結果`, res.d.analysis);
-                        if (sId) drawTrendChart(sId);
+                        // 2026-12-14: 後端 success=true 但 analysis 可能是空字串（額度用盡／安全阻擋／模型空回應）
+                        //              舊版直接 .text('') 會讓看板整塊空白，使用者完全看不出原因
+                        const txt = (res.d.analysis || '').trim();
+                        if (txt) {
+                            showAnalysisUI(`🔍 <span class="text-white">${sName}</span> 診斷結果`, txt);
+                            if (sId) drawTrendChart(sId);
+                        } else {
+                            showAnalysisUI(`⚠️ <span class="text-white">${sName}</span> 解盤空白`,
+                                "後端回傳 success=true，但 analysis 欄位是空字串。\n" +
+                                "常見原因：Gemini 額度用盡、內容被安全策略阻擋，或模型回傳空回應。\n" +
+                                "請稍後重試；若持續空白，先用「啟動 AI 篩選」確認金鑰與額度是否正常。");
+                        }
+                    } else {
+                        showAnalysisUI(`⚠️ <span class="text-white">${sName}</span> 解盤失敗`,
+                            "後端回傳 success=false：\n" + (res.d.msg || "（後端未提供錯誤訊息）"));
                     }
+                },
+                error: (xhr, status, err) => {
+                    // 舊版沒有 error 分支，連線失敗時看板會停在「AI 正在讀取數據並產生報告...」永遠不結束
+                    showAnalysisUI(`⚠️ <span class="text-white">${sName}</span> 解盤連線失敗`,
+                        "無法連線 StockAI.aspx/AnalyzeStockData\nHTTP " + xhr.status + " " + (status || '') + " " + (err || ''));
                 }
             });
         }
@@ -12611,9 +12629,26 @@ FOR JSON PATH` },
                 contentType: "application/json; charset=utf-8",
                 success: (res) => {
                     if (res.d.success) {
-                        $("#mainResultText").text(res.d.analysis);
-                        speak(res.d.analysis);
+                        // 2026-12-14: 補上空白保護，避免 analysis 為空時整塊看板沒有任何文字
+                        const txt = (res.d.analysis || '').trim();
+                        if (txt) {
+                            $("#mainResultText").text(txt);
+                            speak(txt);
+                        } else {
+                            $("#mainResultText").text(
+                                "⚠️ 後端回傳 success=true，但 analysis 是空字串。\n" +
+                                "任務 " + taskId + " ｜ " + (rowData.名稱 || '') + "(" + (rowData.代號 || '') + ")\n" +
+                                "常見原因：Gemini 額度用盡、內容被安全策略阻擋，或模型回傳空回應。");
+                        }
+                    } else {
+                        $("#mainResultText").text(
+                            "⚠️ 專家任務 " + taskId + " 失敗\n" + (res.d.msg || "（後端未提供錯誤訊息）"));
                     }
+                },
+                error: (xhr, status, err) => {
+                    // 舊版沒有 else 也沒有 error 分支，失敗時看板永遠停在「正在…深度建模分析...」
+                    $("#mainResultText").text(
+                        "⚠️ 無法連線 StockAI.aspx/AnalyzeExpertTask\nHTTP " + xhr.status + " " + (status || '') + " " + (err || ''));
                 }
             });
         }
@@ -12628,8 +12663,17 @@ FOR JSON PATH` },
                 contentType: "application/json; charset=utf-8",
                 success: (res) => {
                     if (res.d.success) {
-                        showAnalysisUI(`🎯 ${name}(${id}) 歷史勝率診斷`, res.d.analysis);
+                        const txt = (res.d.analysis || '').trim();
+                        showAnalysisUI(`🎯 ${name}(${id}) 歷史勝率診斷`,
+                            txt || "⚠️ 後端回傳 success=true，但 analysis 是空字串（額度用盡／安全阻擋／模型空回應）。");
+                    } else {
+                        showAnalysisUI(`⚠️ ${name}(${id}) 回測失敗`,
+                            "後端回傳 success=false：\n" + (res.d.msg || "（後端未提供錯誤訊息）"));
                     }
+                },
+                error: (xhr, status, err) => {
+                    showAnalysisUI(`⚠️ ${name}(${id}) 回測連線失敗`,
+                        "無法連線 StockAI.aspx/GetWinRateAnalysis\nHTTP " + xhr.status + " " + (status || '') + " " + (err || ''));
                 }
             });
         }
@@ -12660,8 +12704,11 @@ FOR JSON PATH` },
                 success: function (res) {
                     Swal.close();
                     if (res.d.success) {
-                        // 1. 填入分析文字
-                        $("#mainResultText").html(res.d.analysis.replace(/\n/g, '<br/>'));
+                        // 1. 填入分析文字（2026-12-14: analysis 可能是 null，直接 .replace 會丟 TypeError 卡住看板）
+                        const _indTxt = (res.d.analysis || '').trim();
+                        $("#mainResultText").html(_indTxt
+                            ? _indTxt.replace(/\n/g, '<br/>')
+                            : "⚠️ 後端回傳 success=true，但 analysis 是空字串（額度用盡／安全阻擋／模型空回應）。");
 
                         // 2. 繪製產業圖表 (傳入後端給的 rawData)
                         if (res.d.rawData) {
