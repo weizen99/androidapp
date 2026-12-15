@@ -1,0 +1,927 @@
+{
+ "generated_at": "2026-12-15 07:40:29",
+ "us_date": 20261214,
+ "indices": {
+  "^SOX": {
+   "close": 8886.0830078125,
+   "chg": -3.0733176052326283
+  },
+  "^IXIC": {
+   "close": 23308.75,
+   "chg": -1.1837010339291854
+  },
+  "^GSPC": {
+   "close": 6984.580078125,
+   "chg": -1.1546544259772085
+  },
+  "^VIX": {
+   "close": 24.610000610351562,
+   "chg": 5.849464990759401
+  },
+  "TSM": {
+   "close": 323.20001220703125,
+   "chg": -2.3476414735517204
+  },
+  "USDTWD=X": {
+   "close": 33.053001403808594,
+   "chg": 0.04965159590621937
+  }
+ },
+ "us_movers": [
+  {
+   "symbol": "INTC",
+   "chg": -5.11
+  },
+  {
+   "symbol": "TXN",
+   "chg": -5.08
+  },
+  {
+   "symbol": "KLAC",
+   "chg": -4.79
+  },
+  {
+   "symbol": "QCOM",
+   "chg": -4.69
+  },
+  {
+   "symbol": "LRCX",
+   "chg": -4.21
+  },
+  {
+   "symbol": "META",
+   "chg": -4.1
+  },
+  {
+   "symbol": "AMAT",
+   "chg": -4.07
+  },
+  {
+   "symbol": "TSLA",
+   "chg": 3.84
+  },
+  {
+   "symbol": "WDC",
+   "chg": 3.77
+  },
+  {
+   "symbol": "ADI",
+   "chg": -3.48
+  },
+  {
+   "symbol": "ARM",
+   "chg": -3.22
+  },
+  {
+   "symbol": "STX",
+   "chg": 3.17
+  },
+  {
+   "symbol": "ASML",
+   "chg": -3.16
+  },
+  {
+   "symbol": "NVDA",
+   "chg": -3.07
+  },
+  {
+   "symbol": "AMD",
+   "chg": -2.8
+  }
+ ],
+ "tw_transmission": [
+  {
+   "code": "3665",
+   "name": "貿聯-KY",
+   "score": 2.69,
+   "excess": 4.84,
+   "drivers": [
+    {
+     "us": "TSLA",
+     "us_name": "特斯拉",
+     "chg": 3.84,
+     "relation": "連接線束",
+     "weight": 0.7
+    }
+   ]
+  },
+  {
+   "code": "1536",
+   "name": "和大",
+   "score": 2.3,
+   "excess": 4.15,
+   "drivers": [
+    {
+     "us": "TSLA",
+     "us_name": "特斯拉",
+     "chg": 3.84,
+     "relation": "減速齒輪",
+     "weight": 0.6
+    }
+   ]
+  },
+  {
+   "code": "2231",
+   "name": "為升",
+   "score": 1.92,
+   "excess": 3.46,
+   "drivers": [
+    {
+     "us": "TSLA",
+     "us_name": "特斯拉",
+     "chg": 3.84,
+     "relation": "車用電子",
+     "weight": 0.5
+    }
+   ]
+  },
+  {
+   "code": "3081",
+   "name": "聯亞",
+   "score": -0.54,
+   "excess": 2.53,
+   "drivers": [
+    {
+     "us": "MRVL",
+     "us_name": "邁威爾",
+     "chg": -0.91,
+     "relation": "光通訊",
+     "weight": 0.6
+    },
+    {
+     "us": "ANET",
+     "us_name": "Arista",
+     "chg": -0.17,
+     "relation": "光通訊",
+     "weight": 0.6
+    }
+   ]
+  },
+  {
+   "code": "2345",
+   "name": "智邦",
+   "score": -0.85,
+   "excess": 2.22,
+   "drivers": [
+    {
+     "us": "MSFT",
+     "us_name": "微軟",
+     "chg": -2.66,
+     "relation": "網通",
+     "weight": 0.5
+    },
+    {
+     "us": "CRWD",
+     "us_name": "CrowdStrike",
+     "chg": -1.75,
+     "relation": "網通",
+     "weight": 0.3
+    },
+    {
+     "us": "AVGO",
+     "us_name": "博通",
+     "chg": -0.76,
+     "relation": "網通交換器",
+     "weight": 0.6
+    },
+    {
+     "us": "MRVL",
+     "us_name": "邁威爾",
+     "chg": -0.91,
+     "relation": "網通",
+     "weight": 0.5
+    },
+    {
+     "us": "AMZN",
+     "us_name": "亞馬遜",
+     "chg": 0.35,
+     "relation": "網通",
+     "weight": 0.5
+    },
+    {
+     "us": "ANET",
+     "us_name": "Arista",
+     "chg": -0.17,
+     "relation": "交換器代工",
+     "weight": 0.8
+    }
+   ]
+  },
+  {
+   "code": "2308",
+   "name": "台達電",
+   "score": -1.27,
+   "excess": 1.8,
+   "drivers": [
+    {
+     "us": "TSLA",
+     "us_name": "特斯拉",
+     "chg": 3.84,
+     "relation": "電源/馬達",
+     "weight": 0.6
+    },
+    {
+     "us": "NVDA",
+     "us_name": "輝達",
+     "chg": -3.07,
+     "relation": "電源",
+     "weight": 0.7
+    },
+    {
+     "us": "TXN",
+     "us_name": "德州儀器",
+     "chg": -5.08,
+     "relation": "電源同業",
+     "weight": 0.4
+    },
+    {
+     "us": "SMCI",
+     "us_name": "美超微",
+     "chg": -1.76,
+     "relation": "電源",
+     "weight": 0.6
+    }
+   ]
+  },
+  {
+   "code": "2356",
+   "name": "英業達",
+   "score": -0.44,
+   "excess": 1.41,
+   "drivers": [
+    {
+     "us": "DELL",
+     "us_name": "戴爾",
+     "chg": -0.73,
+     "relation": "伺服器",
+     "weight": 0.6
+    }
+   ]
+  },
+  {
+   "code": "4906",
+   "name": "正文",
+   "score": -0.07,
+   "excess": 1.16,
+   "drivers": [
+    {
+     "us": "ANET",
+     "us_name": "Arista",
+     "chg": -0.17,
+     "relation": "網通",
+     "weight": 0.4
+    }
+   ]
+  },
+  {
+   "code": "3231",
+   "name": "緯創",
+   "score": -1.99,
+   "excess": 1.09,
+   "drivers": [
+    {
+     "us": "NVDA",
+     "us_name": "輝達",
+     "chg": -3.07,
+     "relation": "AI伺服器組裝",
+     "weight": 0.7
+    },
+    {
+     "us": "DELL",
+     "us_name": "戴爾",
+     "chg": -0.73,
+     "relation": "伺服器",
+     "weight": 0.6
+    }
+   ]
+  },
+  {
+   "code": "2317",
+   "name": "鴻海",
+   "score": -2.04,
+   "excess": 1.03,
+   "drivers": [
+    {
+     "us": "NVDA",
+     "us_name": "輝達",
+     "chg": -3.07,
+     "relation": "AI伺服器組裝",
+     "weight": 0.8
+    },
+    {
+     "us": "AAPL",
+     "us_name": "蘋果",
+     "chg": -1.77,
+     "relation": "組裝",
+     "weight": 0.8
+    },
+    {
+     "us": "GOOGL",
+     "us_name": "谷歌",
+     "chg": -0.84,
+     "relation": "伺服器",
+     "weight": 0.5
+    }
+   ]
+  },
+  {
+   "code": "2382",
+   "name": "廣達",
+   "score": -2.1,
+   "excess": 0.97,
+   "drivers": [
+    {
+     "us": "META",
+     "us_name": "Meta",
+     "chg": -4.1,
+     "relation": "AI伺服器",
+     "weight": 0.6
+    },
+    {
+     "us": "NVDA",
+     "us_name": "輝達",
+     "chg": -3.07,
+     "relation": "AI伺服器組裝",
+     "weight": 0.8
+    },
+    {
+     "us": "MSFT",
+     "us_name": "微軟",
+     "chg": -2.66,
+     "relation": "AI伺服器",
+     "weight": 0.6
+    },
+    {
+     "us": "AMD",
+     "us_name": "超微",
+     "chg": -2.8,
+     "relation": "伺服器",
+     "weight": 0.5
+    },
+    {
+     "us": "PLTR",
+     "us_name": "Palantir",
+     "chg": -2.19,
+     "relation": "AI伺服器情緒",
+     "weight": 0.3
+    },
+    {
+     "us": "DELL",
+     "us_name": "戴爾",
+     "chg": -0.73,
+     "relation": "伺服器/筆電",
+     "weight": 0.6
+    },
+    {
+     "us": "GOOGL",
+     "us_name": "谷歌",
+     "chg": -0.84,
+     "relation": "AI伺服器",
+     "weight": 0.5
+    },
+    {
+     "us": "AMZN",
+     "us_name": "亞馬遜",
+     "chg": 0.35,
+     "relation": "伺服器",
+     "weight": 0.5
+    }
+   ]
+  },
+  {
+   "code": "6669",
+   "name": "緯穎",
+   "score": -2.11,
+   "excess": 0.96,
+   "drivers": [
+    {
+     "us": "META",
+     "us_name": "Meta",
+     "chg": -4.1,
+     "relation": "AI伺服器",
+     "weight": 0.6
+    },
+    {
+     "us": "NVDA",
+     "us_name": "輝達",
+     "chg": -3.07,
+     "relation": "AI伺服器",
+     "weight": 0.7
+    },
+    {
+     "us": "MSFT",
+     "us_name": "微軟",
+     "chg": -2.66,
+     "relation": "AI伺服器",
+     "weight": 0.7
+    },
+    {
+     "us": "GOOGL",
+     "us_name": "谷歌",
+     "chg": -0.84,
+     "relation": "AI伺服器",
+     "weight": 0.6
+    },
+    {
+     "us": "AMZN",
+     "us_name": "亞馬遜",
+     "chg": 0.35,
+     "relation": "AI伺服器",
+     "weight": 0.6
+    }
+   ]
+  },
+  {
+   "code": "3008",
+   "name": "大立光",
+   "score": -1.24,
+   "excess": 0.92,
+   "drivers": [
+    {
+     "us": "AAPL",
+     "us_name": "蘋果",
+     "chg": -1.77,
+     "relation": "鏡頭",
+     "weight": 0.7
+    }
+   ]
+  },
+  {
+   "code": "8210",
+   "name": "勤誠",
+   "score": -1.23,
+   "excess": 0.92,
+   "drivers": [
+    {
+     "us": "SMCI",
+     "us_name": "美超微",
+     "chg": -1.76,
+     "relation": "機殼",
+     "weight": 0.7
+    }
+   ]
+  },
+  {
+   "code": "4958",
+   "name": "臻鼎-KY",
+   "score": -1.06,
+   "excess": 0.78,
+   "drivers": [
+    {
+     "us": "AAPL",
+     "us_name": "蘋果",
+     "chg": -1.77,
+     "relation": "PCB",
+     "weight": 0.6
+    }
+   ]
+  },
+  {
+   "code": "3037",
+   "name": "欣興",
+   "score": -2.3,
+   "excess": 0.78,
+   "drivers": [
+    {
+     "us": "NVDA",
+     "us_name": "輝達",
+     "chg": -3.07,
+     "relation": "ABF載板",
+     "weight": 0.6
+    },
+    {
+     "us": "AMD",
+     "us_name": "超微",
+     "chg": -2.8,
+     "relation": "載板",
+     "weight": 0.6
+    },
+    {
+     "us": "AVGO",
+     "us_name": "博通",
+     "chg": -0.76,
+     "relation": "載板",
+     "weight": 0.5
+    }
+   ]
+  },
+  {
+   "code": "2474",
+   "name": "可成",
+   "score": -0.88,
+   "excess": 0.65,
+   "drivers": [
+    {
+     "us": "AAPL",
+     "us_name": "蘋果",
+     "chg": -1.77,
+     "relation": "機殼",
+     "weight": 0.5
+    }
+   ]
+  },
+  {
+   "code": "3017",
+   "name": "奇鋐",
+   "score": -2.46,
+   "excess": 0.62,
+   "drivers": [
+    {
+     "us": "NVDA",
+     "us_name": "輝達",
+     "chg": -3.07,
+     "relation": "散熱",
+     "weight": 0.8
+    },
+    {
+     "us": "SMCI",
+     "us_name": "美超微",
+     "chg": -1.76,
+     "relation": "散熱",
+     "weight": 0.7
+    }
+   ]
+  },
+  {
+   "code": "3324",
+   "name": "雙鴻",
+   "score": -2.46,
+   "excess": 0.61,
+   "drivers": [
+    {
+     "us": "NVDA",
+     "us_name": "輝達",
+     "chg": -3.07,
+     "relation": "散熱",
+     "weight": 0.7
+    },
+    {
+     "us": "SMCI",
+     "us_name": "美超微",
+     "chg": -1.76,
+     "relation": "散熱",
+     "weight": 0.6
+    }
+   ]
+  },
+  {
+   "code": "2408",
+   "name": "南亞科",
+   "score": -1.58,
+   "excess": 0.57,
+   "drivers": [
+    {
+     "us": "MU",
+     "us_name": "美光",
+     "chg": -2.26,
+     "relation": "DRAM同業",
+     "weight": 0.7
+    }
+   ]
+  },
+  {
+   "code": "2344",
+   "name": "華邦電",
+   "score": -1.36,
+   "excess": 0.49,
+   "drivers": [
+    {
+     "us": "MU",
+     "us_name": "美光",
+     "chg": -2.26,
+     "relation": "記憶體同業",
+     "weight": 0.6
+    }
+   ]
+  },
+  {
+   "code": "8299",
+   "name": "群聯",
+   "score": -1.13,
+   "excess": 0.41,
+   "drivers": [
+    {
+     "us": "MU",
+     "us_name": "美光",
+     "chg": -2.26,
+     "relation": "NAND控制",
+     "weight": 0.5
+    }
+   ]
+  },
+  {
+   "code": "3260",
+   "name": "威剛",
+   "score": -1.13,
+   "excess": 0.41,
+   "drivers": [
+    {
+     "us": "MU",
+     "us_name": "美光",
+     "chg": -2.26,
+     "relation": "記憶體模組",
+     "weight": 0.5
+    }
+   ]
+  },
+  {
+   "code": "2330",
+   "name": "台積電",
+   "score": -2.71,
+   "excess": 0.37,
+   "drivers": [
+    {
+     "us": "QCOM",
+     "us_name": "高通",
+     "chg": -4.69,
+     "relation": "代工",
+     "weight": 0.7
+    },
+    {
+     "us": "NVDA",
+     "us_name": "輝達",
+     "chg": -3.07,
+     "relation": "代工",
+     "weight": 0.9
+    },
+    {
+     "us": "INTC",
+     "us_name": "英特爾",
+     "chg": -5.11,
+     "relation": "代工/競爭",
+     "weight": 0.5
+    },
+    {
+     "us": "AMD",
+     "us_name": "超微",
+     "chg": -2.8,
+     "relation": "代工",
+     "weight": 0.8
+    },
+    {
+     "us": "ARM",
+     "us_name": "安謀",
+     "chg": -3.22,
+     "relation": "代工生態",
+     "weight": 0.5
+    },
+    {
+     "us": "ASML",
+     "us_name": "艾司摩爾",
+     "chg": -3.16,
+     "relation": "先進製程資本支出",
+     "weight": 0.5
+    },
+    {
+     "us": "AAPL",
+     "us_name": "蘋果",
+     "chg": -1.77,
+     "relation": "代工",
+     "weight": 0.7
+    },
+    {
+     "us": "MRVL",
+     "us_name": "邁威爾",
+     "chg": -0.91,
+     "relation": "代工",
+     "weight": 0.7
+    },
+    {
+     "us": "AVGO",
+     "us_name": "博通",
+     "chg": -0.76,
+     "relation": "代工",
+     "weight": 0.8
+    }
+   ]
+  },
+  {
+   "code": "3406",
+   "name": "玉晶光",
+   "score": -2.93,
+   "excess": 0.14,
+   "drivers": [
+    {
+     "us": "META",
+     "us_name": "Meta",
+     "chg": -4.1,
+     "relation": "VR鏡頭",
+     "weight": 0.5
+    },
+    {
+     "us": "AAPL",
+     "us_name": "蘋果",
+     "chg": -1.77,
+     "relation": "鏡頭",
+     "weight": 0.5
+    }
+   ]
+  },
+  {
+   "code": "3711",
+   "name": "日月光投控",
+   "score": -3.09,
+   "excess": -0.02,
+   "drivers": [
+    {
+     "us": "QCOM",
+     "us_name": "高通",
+     "chg": -4.69,
+     "relation": "封測",
+     "weight": 0.5
+    },
+    {
+     "us": "TXN",
+     "us_name": "德州儀器",
+     "chg": -5.08,
+     "relation": "封測",
+     "weight": 0.4
+    },
+    {
+     "us": "NVDA",
+     "us_name": "輝達",
+     "chg": -3.07,
+     "relation": "封測",
+     "weight": 0.6
+    },
+    {
+     "us": "AMD",
+     "us_name": "超微",
+     "chg": -2.8,
+     "relation": "封測",
+     "weight": 0.6
+    },
+    {
+     "us": "AVGO",
+     "us_name": "博通",
+     "chg": -0.76,
+     "relation": "封測",
+     "weight": 0.6
+    }
+   ]
+  },
+  {
+   "code": "3035",
+   "name": "智原",
+   "score": -1.93,
+   "excess": -0.09,
+   "drivers": [
+    {
+     "us": "ARM",
+     "us_name": "安謀",
+     "chg": -3.22,
+     "relation": "ASIC設計",
+     "weight": 0.6
+    }
+   ]
+  },
+  {
+   "code": "3661",
+   "name": "世芯-KY",
+   "score": -1.93,
+   "excess": -0.09,
+   "drivers": [
+    {
+     "us": "ARM",
+     "us_name": "安謀",
+     "chg": -3.22,
+     "relation": "ASIC設計",
+     "weight": 0.6
+    }
+   ]
+  },
+  {
+   "code": "2454",
+   "name": "聯發科",
+   "score": -3.81,
+   "excess": -0.73,
+   "drivers": [
+    {
+     "us": "ARM",
+     "us_name": "安謀",
+     "chg": -3.22,
+     "relation": "授權",
+     "weight": 0.6
+    },
+    {
+     "us": "QCOM",
+     "us_name": "高通",
+     "chg": -4.69,
+     "relation": "同業競爭",
+     "weight": 0.4
+    }
+   ]
+  },
+  {
+   "code": "3680",
+   "name": "家登",
+   "score": -3.98,
+   "excess": -0.9,
+   "drivers": [
+    {
+     "us": "AMAT",
+     "us_name": "應用材料",
+     "chg": -4.07,
+     "relation": "設備零組件",
+     "weight": 0.6
+    },
+    {
+     "us": "KLAC",
+     "us_name": "科磊",
+     "chg": -4.79,
+     "relation": "設備零組件",
+     "weight": 0.5
+    },
+    {
+     "us": "ASML",
+     "us_name": "艾司摩爾",
+     "chg": -3.16,
+     "relation": "EUV光罩盒",
+     "weight": 0.7
+    },
+    {
+     "us": "LRCX",
+     "us_name": "科林研發",
+     "chg": -4.21,
+     "relation": "設備零組件",
+     "weight": 0.5
+    }
+   ]
+  },
+  {
+   "code": "2376",
+   "name": "技嘉",
+   "score": -2.55,
+   "excess": -1.02,
+   "drivers": [
+    {
+     "us": "INTC",
+     "us_name": "英特爾",
+     "chg": -5.11,
+     "relation": "主機板/伺服器",
+     "weight": 0.5
+    }
+   ]
+  },
+  {
+   "code": "2377",
+   "name": "微星",
+   "score": -2.55,
+   "excess": -1.02,
+   "drivers": [
+    {
+     "us": "INTC",
+     "us_name": "英特爾",
+     "chg": -5.11,
+     "relation": "主機板",
+     "weight": 0.5
+    }
+   ]
+  },
+  {
+   "code": "3131",
+   "name": "弘塑",
+   "score": -4.14,
+   "excess": -1.06,
+   "drivers": [
+    {
+     "us": "LRCX",
+     "us_name": "科林研發",
+     "chg": -4.21,
+     "relation": "設備",
+     "weight": 0.5
+    },
+    {
+     "us": "AMAT",
+     "us_name": "應用材料",
+     "chg": -4.07,
+     "relation": "設備",
+     "weight": 0.5
+    }
+   ]
+  },
+  {
+   "code": "6187",
+   "name": "萬潤",
+   "score": -4.43,
+   "excess": -1.35,
+   "drivers": [
+    {
+     "us": "KLAC",
+     "us_name": "科磊",
+     "chg": -4.79,
+     "relation": "設備",
+     "weight": 0.5
+    },
+    {
+     "us": "AMAT",
+     "us_name": "應用材料",
+     "chg": -4.07,
+     "relation": "設備",
+     "weight": 0.5
+    }
+   ]
+  }
+ ],
+ "note": "傳導分=Σ(美股漲跌×權重)/max(Σ權重,1)；超額=Σ((美股-SOX)×權重)/max(Σ權重,1)。預測開盤跳空非收盤，追跳空慎防倒貨，仍須過F3/F4閘門。"
+}
