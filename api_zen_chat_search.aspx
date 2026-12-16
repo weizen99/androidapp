@@ -9,7 +9,9 @@
 <%--
 =============================================================================
   api_zen_chat_search.aspx ── WorkBuddy 對話查詢 API
-  資料來源：stockchange.dbo.Zen_ChatLogs（與 AI_Studio_ChatLogs 分開存放）
+  資料來源：stockchange.dbo.Zen_ChatLogs（WorkBuddy: main / weizen99）
+            + stockchange.dbo.Zen_Pipi_ChatLogs（Muse 皮皮）
+            （與 AI_Studio_ChatLogs 分開存放）
 
   action=meta    回傳帳號清單、會話清單、總筆數
   action=search  分頁搜尋（kw / account / session / from / to / page / pageSize）
@@ -25,6 +27,18 @@
     private const int MaxPageSize = 50;
     private const int SnippetLen = 400;
     private const int PreviewLen = 4000;
+    // 皮皮對話庫的 Id 統一加上 1000000 偏移，避免與 WorkBuddy 的 Id 撞號；
+    // action=full 靠這個偏移分辨要查哪一張表
+    private const long PipiIdOffset = 1000000;
+    private const string AllLogsSql = @"(
+                SELECT Id, SessionId, SessionTitle, Account, MsgIndex, Role, Model,
+                       MsgTime, MsgContent, CharCount, ToolCalls, ContextTokens
+                FROM dbo.Zen_ChatLogs
+                UNION ALL
+                SELECT Id + 1000000 AS Id, SessionId, SessionTitle, Account, MsgIndex, Role, Model,
+                       MsgTime, MsgContent, CharCount, ToolCalls, ContextTokens
+                FROM dbo.Zen_Pipi_ChatLogs
+            ) AS T";
 
     protected void Page_Load(object sender, EventArgs e)
     {
@@ -71,7 +85,7 @@
 
             using (SqlCommand cmd = new SqlCommand(@"
                 SELECT Account, COUNT(*) AS Cnt, COUNT(DISTINCT SessionId) AS Sess
-                FROM dbo.Zen_ChatLogs
+                FROM " + AllLogsSql + @"
                 GROUP BY Account
                 ORDER BY Cnt DESC", conn))
             using (SqlDataReader dr = cmd.ExecuteReader())
@@ -94,7 +108,7 @@
                        COUNT(*)          AS Cnt,
                        MIN(MsgTime)      AS StartTime,
                        MAX(MsgTime)      AS EndTime
-                FROM dbo.Zen_ChatLogs
+                FROM " + AllLogsSql + @"
                 GROUP BY SessionId
                 ORDER BY MAX(MsgTime) DESC", conn))
             using (SqlDataReader dr = cmd.ExecuteReader())
@@ -162,7 +176,7 @@
         {
             conn.Open();
 
-            using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM dbo.Zen_ChatLogs" + where, conn))
+            using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM " + AllLogsSql + where, conn))
             {
                 AddParams(cmd, kw, account, session, role, hasFrom, dtFrom, hasTo, dtTo);
                 total = Convert.ToInt32(cmd.ExecuteScalar());
@@ -173,7 +187,7 @@
                 string sql = @"
                     SELECT Id, SessionId, SessionTitle, Account, MsgIndex, Role, Model,
                            MsgTime, MsgContent, CharCount, ToolCalls, ContextTokens
-                    FROM dbo.Zen_ChatLogs" + where + @"
+                    FROM " + AllLogsSql + where + @"
                     ORDER BY MsgTime " + sort + @", Id " + sort + @"
                     OFFSET @offset ROWS FETCH NEXT @size ROWS ONLY";
 
@@ -232,13 +246,18 @@
             return;
         }
 
+        // id >= PipiIdOffset 代表 Muse 皮皮對話庫（Zen_Pipi_ChatLogs），其餘為 WorkBuddy（Zen_ChatLogs）
+        bool isPipi = id >= PipiIdOffset;
+        long realId = isPipi ? id - PipiIdOffset : id;
+        string srcTable = isPipi ? "dbo.Zen_Pipi_ChatLogs" : "dbo.Zen_ChatLogs";
+
         string content = "";
         using (SqlConnection conn = new SqlConnection(ConnStr))
         {
             conn.Open();
-            using (SqlCommand cmd = new SqlCommand("SELECT MsgContent FROM dbo.Zen_ChatLogs WHERE Id = @id", conn))
+            using (SqlCommand cmd = new SqlCommand("SELECT MsgContent FROM " + srcTable + " WHERE Id = @id", conn))
             {
-                cmd.Parameters.Add("@id", SqlDbType.BigInt).Value = id;
+                cmd.Parameters.Add("@id", SqlDbType.BigInt).Value = realId;
                 object o = cmd.ExecuteScalar();
                 if (o != null && o != DBNull.Value) content = o.ToString();
             }

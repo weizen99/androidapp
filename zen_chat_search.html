@@ -43,14 +43,16 @@
   <!-- 標題 -->
   <div class="d-flex justify-content-between align-items-start mb-3 pb-2 border-bottom border-secondary">
     <div>
-      <h5 class="fw-bold mb-0 text-info"><i class="fa-solid fa-comments me-2"></i>WorkBuddy 對話庫</h5>
+      <h5 id="pageTitle" class="fw-bold mb-0 text-info"><i class="fa-solid fa-comments me-2"></i>WorkBuddy 對話庫</h5>
       <div class="meta mt-1">
         <span id="totalInfo">載入中…</span>
       </div>
     </div>
-    <div class="text-end">
-      <a class="back d-block mb-1" href="chat_search.html"><i class="fa-solid fa-arrow-right-arrow-left me-1"></i>切換到舊對話庫</a>
-      <a class="back" href="../excelimport/warroom_cockpit_v3.html"><i class="fa-solid fa-house me-1"></i>回戰情室</a>
+    <div class="d-flex gap-2 justify-content-end flex-wrap">
+      <a href="chat_search.html" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-brain me-1"></i>知識庫秒查</a>
+      <a href="zen_chat_search.html" class="btn btn-outline-info btn-sm"><i class="fa-solid fa-comments me-1"></i>WorkBuddy 對話庫</a>
+      <a href="zen_chat_search.html?account=pipi" class="btn btn-outline-warning btn-sm"><i class="fa-solid fa-robot me-1"></i>皮皮對話庫</a>
+      <a href="../excelimport/warroom_cockpit_v3.html" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-house me-1"></i>回戰情室</a>
     </div>
   </div>
 
@@ -164,11 +166,24 @@ async function loadMeta(){
     META.accounts.forEach(a=>{
       const o = document.createElement('option');
       o.value = a.name;
-      o.textContent = `${a.name}（${a.count} 則 / ${a.sessions} 會話）`;
+      const label = a.name === 'pipi' ? '皮皮 Muse' : a.name;
+      o.textContent = `${label}（${a.count} 則 / ${a.sessions} 會話）`;
       accSel.appendChild(o);
     });
 
     fillSessions('');
+
+    // 網址帶 ?account=pipi → 直接切到皮皮對話庫（三個對話庫並列入口）
+    const wantAcc = (new URLSearchParams(location.search).get('account') || '').trim();
+    if (wantAcc && META.accounts.some(a => a.name === wantAcc)) {
+      accSel.value = wantAcc;
+      fillSessions(wantAcc);
+    }
+    if (wantAcc === 'pipi') {
+      document.title = 'Zen AI · 皮皮對話庫 (Muse)';
+      const pt = document.getElementById('pageTitle');
+      if (pt) pt.innerHTML = '<i class="fa-solid fa-robot me-2"></i>皮皮對話庫 <small class="text-secondary" style="font-size:.6em;font-weight:400">Muse ✕ 皮皮軍團</small>';
+    }
 
     document.getElementById('totalInfo').innerHTML =
       `共 <b class="text-warning">${META.total.toLocaleString()}</b> 則對話 ｜ ` +

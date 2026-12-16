@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zen AI · WorkBuddy 對話庫</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root{
+    --bg:#0f172a; --panel:#1e293b; --panel2:#172033; --border:#334155;
+    --cyan:#38bdf8; --cyan2:#00f2fe; --gold:#facc15; --green:#10b981;
+  }
+  body{background:var(--bg);color:#e2e8f0;font-family:'Segoe UI','Microsoft JhengHei',sans-serif;}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;}
+  .filters{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:16px;}
+  .form-control,.form-select{background:#0b1220;border-color:var(--border);color:#e2e8f0;font-size:.9rem;}
+  .form-control:focus,.form-select:focus{background:#0b1220;color:#fff;border-color:var(--cyan);box-shadow:0 0 0 .15rem rgba(56,189,248,.15);}
+  .form-control::placeholder{color:#64748b;}
+  .card-msg{background:var(--panel);border:1px solid var(--border);border-radius:10px;margin-bottom:12px;padding:14px;transition:border-color .15s;}
+  .card-msg:hover{border-color:var(--cyan);}
+  .badge-acc{background:#7c3aed;color:#fff;}
+  .badge-user{background:#0284c7;color:#fff;}
+  .badge-model{background:var(--green);color:#fff;}
+  .msg-text{white-space:pre-wrap;font-size:.9rem;line-height:1.65;color:#cbd5e1;max-height:190px;overflow-y:auto;}
+  .msg-text.expanded{max-height:none;}
+  .meta{font-size:.78rem;color:#94a3b8;}
+  mark{background:#facc15;color:#000;padding:0 2px;border-radius:2px;}
+  .stat-chip{background:#0b1220;border:1px solid var(--border);border-radius:20px;padding:3px 11px;font-size:.78rem;color:#94a3b8;}
+  .pager .btn{min-width:40px;}
+  .empty{color:#64748b;text-align:center;padding:48px 0;}
+  a.back{color:#94a3b8;text-decoration:none;font-size:.85rem;}
+  a.back:hover{color:var(--cyan);}
+  .modal-content{background:var(--panel);border:1px solid var(--border);color:#e2e8f0;}
+  .modal-body pre{white-space:pre-wrap;word-break:break-word;color:#cbd5e1;font-size:.88rem;background:#0b1220;border:1px solid var(--border);border-radius:8px;padding:14px;max-height:65vh;overflow:auto;}
+  .session-row{cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div class="container py-3" style="max-width:1100px;">
+
+  <!-- 標題 -->
+  <div class="d-flex justify-content-between align-items-start mb-3 pb-2 border-bottom border-secondary">
+    <div>
+      <h5 class="fw-bold mb-0 text-info"><i class="fa-solid fa-comments me-2"></i>WorkBuddy 對話庫</h5>
+      <div class="meta mt-1">
+        <span id="totalInfo">載入中…</span>
+      </div>
+    </div>
+    <div class="text-end">
+      <a class="back d-block mb-1" href="chat_search.html"><i class="fa-solid fa-arrow-right-arrow-left me-1"></i>切換到舊對話庫</a>
+      <a class="back" href="../excelimport/warroom_cockpit_v3.html"><i class="fa-solid fa-house me-1"></i>回戰情室</a>
+    </div>
+  </div>
+
+  <!-- 篩選 -->
+  <div class="filters">
+    <div class="row g-2">
+      <div class="col-12 col-md-5">
+        <div class="input-group">
+          <span class="input-group-text bg-dark border-secondary text-info"><i class="fa-solid fa-magnifying-glass"></i></span>
+          <input type="text" id="kw" class="form-control" placeholder="關鍵字（例：IIS、預存程序、pyodbc）" autofocus>
+          <button class="btn btn-info fw-bold" onclick="doSearch(1)">搜尋</button>
+        </div>
+      </div>
+      <div class="col-6 col-md-2">
+        <select id="account" class="form-select" onchange="onAccountChange()">
+          <option value="">全部帳號</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <select id="role" class="form-select" onchange="doSearch(1)">
+          <option value="">全部角色</option>
+          <option value="USER">USER</option>
+          <option value="MODEL">MODEL</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <select id="session" class="form-select" onchange="doSearch(1)">
+          <option value="">全部會話</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <input type="date" id="from" class="form-control" onchange="doSearch(1)">
+      </div>
+      <div class="col-6 col-md-3">
+        <input type="date" id="to" class="form-control" onchange="doSearch(1)">
+      </div>
+      <div class="col-6 col-md-2">
+        <select id="pageSize" class="form-select" onchange="doSearch(1)">
+          <option value="10">10 筆</option>
+          <option value="20" selected>20 筆</option>
+          <option value="50">50 筆</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <select id="sort" class="form-select" onchange="onSortChange()" title="排序方向">
+          <option value="desc">↓ 最新在前</option>
+          <option value="asc">↑ 由舊到新</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-2 d-grid">
+        <button class="btn btn-outline-secondary btn-sm" onclick="resetAll()"><i class="fa-solid fa-rotate-left me-1"></i>重設</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 統計列 -->
+  <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+    <div id="summary" class="meta">準備就緒</div>
+    <div id="spinner" class="spinner-border spinner-border-sm text-info d-none"></div>
+  </div>
+
+  <!-- 結果 -->
+  <div id="results"></div>
+
+  <!-- 分頁 -->
+  <div id="pager" class="pager d-flex justify-content-center align-items-center gap-2 my-3"></div>
+
+</div>
+
+<!-- 全文 Modal -->
+<div class="modal fade" id="fullModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header border-secondary">
+        <h6 class="modal-title" id="fullTitle">完整內容</h6>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body"><pre id="fullBody">載入中…</pre></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const API = 'api_zen_chat_search.aspx';
+let META = { accounts: [], sessions: [] };
+let CURRENT_PAGE = 1;
+const PREVIEWS = {};          // id → 較長的預覽內容（展開時用）
+
+/* ---------- 工具 ---------- */
+function esc(s){
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+function highlight(text, kw){
+  let e = esc(text);
+  if (!kw) return e;
+  const k = esc(kw).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return e.replace(new RegExp(k, 'gi'), m => `<mark>${m}</mark>`);
+}
+function q(id){ return document.getElementById(id).value.trim(); }
+
+/* ---------- 初始化 ---------- */
+async function loadMeta(){
+  try{
+    const r = await fetch(`${API}?action=meta`);
+    META = await r.json();
+
+    const accSel = document.getElementById('account');
+    META.accounts.forEach(a=>{
+      const o = document.createElement('option');
+      o.value = a.name;
+      o.textContent = `${a.name}（${a.count} 則 / ${a.sessions} 會話）`;
+      accSel.appendChild(o);
+    });
+
+    fillSessions('');
+
+    document.getElementById('totalInfo').innerHTML =
+      `共 <b class="text-warning">${META.total.toLocaleString()}</b> 則對話 ｜ ` +
+      `<b class="text-info">${META.accounts.length}</b> 個帳號 ｜ ` +
+      `<b class="text-info">${META.sessions.length}</b> 個會話`;
+  }catch(e){
+    document.getElementById('totalInfo').textContent = '載入失敗：' + e.message;
+  }
+}
+
+function fillSessions(account){
+  const sel = document.getElementById('session');
+  sel.innerHTML = '<option value="">全部會話</option>';
+  META.sessions
+    .filter(s => !account || s.account === account)
+    .forEach(s=>{
+      const o = document.createElement('option');
+      o.value = s.id;
+      o.textContent = `${s.title}（${s.count} 則 · ${s.end}）`;
+      sel.appendChild(o);
+    });
+}
+
+function onAccountChange(){
+  fillSessions(q('account'));
+  doSearch(1);
+}
+
+function onSortChange(){
+  try{ localStorage.setItem('zenChatSort', document.getElementById('sort').value); }catch(e){}
+  doSearch(1);
+}
+
+function resetAll(){
+  ['kw','from','to'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('account').value = '';
+  document.getElementById('role').value = '';
+  fillSessions('');
+  document.getElementById('session').value = '';
+  doSearch(1);
+}
+
+/* ---------- 搜尋 ---------- */
+async function doSearch(page){
+  CURRENT_PAGE = page || 1;
+
+  const params = new URLSearchParams({
+    action: 'search',
+    kw: q('kw'),
+    account: q('account'),
+    session: q('session'),
+    role: q('role'),
+    from: q('from'),
+    to: q('to'),
+    page: CURRENT_PAGE,
+    pageSize: q('pageSize'),
+    sort: document.getElementById('sort').value
+  });
+
+  const spinner = document.getElementById('spinner');
+  const box = document.getElementById('results');
+  spinner.classList.remove('d-none');
+  document.getElementById('summary').textContent = '查詢中…';
+
+  try{
+    const r = await fetch(`${API}?${params}`);
+    const data = await r.json();
+
+    if (data.error) throw new Error(data.error);
+
+    spinner.classList.add('d-none');
+
+    const kw = q('kw');
+    const sortArrow = document.getElementById('sort').value === 'asc' ? '↑ 由舊到新' : '↓ 最新在前';
+    document.getElementById('summary').innerHTML =
+      `共 <b class="text-warning">${(data.total||0).toLocaleString()}</b> 筆` +
+      (data.pages > 1 ? ` ｜ 第 ${data.page} / ${data.pages} 頁` : '') +
+      ` ｜ <span class="text-info">${sortArrow}</span>`;
+
+    if (!data.items || data.items.length === 0){
+      box.innerHTML = '<div class="empty"><i class="fa-regular fa-folder-open fa-2x mb-2 d-block"></i>沒有符合的紀錄</div>';
+      document.getElementById('pager').innerHTML = '';
+      return;
+    }
+
+    box.innerHTML = data.items.map(it => {
+      PREVIEWS[it.id] = it.preview;
+
+      const isUser = it.role === 'USER';
+      const roleBadge = isUser
+        ? '<span class="badge badge-user"><i class="fa-solid fa-user me-1"></i>USER</span>'
+        : '<span class="badge badge-model"><i class="fa-solid fa-robot me-1"></i>MODEL</span>';
+
+      const toolChip = it.toolCalls > 0
+        ? `<span class="stat-chip ms-1"><i class="fa-solid fa-screwdriver-wrench me-1"></i>${it.toolCalls} 次工具</span>` : '';
+      const ctxChip = it.contextTokens > 0
+        ? `<span class="stat-chip ms-1">上下文 ${(it.contextTokens/1000).toFixed(0)}K</span>` : '';
+
+      return `
+      <div class="card-msg">
+        <div class="d-flex justify-content-between align-items-start mb-2 pb-2 border-bottom border-secondary border-opacity-50 flex-wrap gap-2">
+          <div>
+            ${roleBadge}
+            <span class="badge badge-acc ms-1">${esc(it.account)}</span>
+            <span class="fw-bold ms-2 text-white">${esc(it.sessionTitle)}</span>
+            <span class="meta ms-2">#${it.msgIndex}</span>
+          </div>
+          <div class="meta text-end">
+            ${esc(it.msgTime)}
+            ${it.model ? `<br><span style="font-size:.72rem;color:#64748b">${esc(it.model)}</span>` : ''}
+          </div>
+        </div>
+        <div class="msg-text" id="t${it.id}">${highlight(it.snippet, kw)}</div>
+        <div class="d-flex justify-content-between align-items-center mt-2 flex-wrap gap-1">
+          <div class="meta">
+            <i class="fa-regular fa-file-lines me-1"></i>${it.charCount.toLocaleString()} 字
+            ${toolChip}${ctxChip}
+          </div>
+          <div>
+            <button class="btn btn-link btn-sm text-info p-0 text-decoration-none" onclick="toggleText(${it.id}, this)">展開</button>
+            <button class="btn btn-link btn-sm text-warning p-0 ms-2 text-decoration-none" onclick="showFull(${it.id})">全文</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+
+    renderPager(data);
+  }catch(e){
+    spinner.classList.add('d-none');
+    document.getElementById('summary').textContent = '查詢失敗';
+    box.innerHTML = `<div class="alert alert-danger">${esc(e.message)}</div>`;
+  }
+}
+
+function renderPager(data){
+  const p = document.getElementById('pager');
+  if (!data.pages || data.pages <= 1){ p.innerHTML = ''; return; }
+
+  const btn = (label, page, disabled, active) =>
+    `<button class="btn btn-sm ${active ? 'btn-info' : 'btn-outline-secondary'}" ${disabled ? 'disabled' : ''} onclick="doSearch(${page})">${label}</button>`;
+
+  let html = btn('«', 1, data.page === 1, false);
+  html += btn('‹', data.page - 1, data.page === 1, false);
+
+  const start = Math.max(1, data.page - 2);
+  const end = Math.min(data.pages, data.page + 2);
+  for (let i = start; i <= end; i++) html += btn(i, i, false, i === data.page);
+
+  html += btn('›', data.page + 1, data.page === data.pages, false);
+  html += btn('»', data.pages, data.page === data.pages, false);
+
+  p.innerHTML = html;
+}
+
+/* ---------- 展開 / 全文 ---------- */
+function toggleText(id, btn){
+  const el = document.getElementById('t' + id);
+
+  // 第一次展開：把摘要換成較長的預覽（最多 4000 字）
+  if (!el.classList.contains('expanded') && el.dataset.loaded !== '1'){
+    el.innerHTML = highlight(PREVIEWS[id] || el.textContent, q('kw'));
+    el.dataset.loaded = '1';
+  }
+
+  el.classList.toggle('expanded');
+  btn.textContent = el.classList.contains('expanded') ? '收合' : '展開';
+}
+
+async function showFull(id){
+  const pre = document.getElementById('fullBody');
+  pre.textContent = '載入中…';
+  new bootstrap.Modal(document.getElementById('fullModal')).show();
+  try{
+    const r = await fetch(`${API}?action=full&id=${id}`);
+    const d = await r.json();
+    pre.textContent = d.content || '（無內容）';
+    document.getElementById('fullTitle').textContent = `完整內容 · ${(d.length||0).toLocaleString()} 字`;
+  }catch(e){
+    pre.textContent = '載入失敗：' + e.message;
+  }
+}
+
+/* ---------- Enter 搜尋 ---------- */
+document.getElementById('kw').addEventListener('keypress', e=>{
+  if (e.key === 'Enter') doSearch(1);
+});
+
+/* ---------- 啟動 ---------- */
+try{
+  const saved = localStorage.getItem('zenChatSort');
+  if (saved === 'asc' || saved === 'desc') document.getElementById('sort').value = saved;
+}catch(e){}
+
+loadMeta().then(()=>doSearch(1));
+</script>
+</body>
+</html>
