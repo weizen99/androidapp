@@ -743,7 +743,10 @@
         <div class="tab-pane fade" id="tab-radar" role="tabpanel">
             <div class="stats-grid" style="grid-template-columns: 1.25fr 0.75fr; margin-bottom:12px;">
                 <div class="glass-panel">
-                    <div style="font-weight:bold; color:var(--accent-red); margin-bottom:10px;">⚡ 盤中預估總分 ✕ 舊實戰總分對照榜 (真假暴增辨識)</div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
+                        <div style="font-weight:bold; color:var(--accent-red);">⚡ 盤中預估總分 ✕ 舊實戰總分對照榜 (v3 真假暴增辨識)</div>
+                        <div id="radar-stage-info" style="font-size:.75rem; color:#94a3b8;"></div>
+                    </div>
                     <table id="tblIntradayRadar" class="table table-dark table-hover table-striped"></table>
                 </div>
                 <div class="glass-panel">
@@ -1157,6 +1160,34 @@
             }, 300);
         }
 
+        // ── v3 盤中預估：格式化工具（缺值一律顯示「—」，不補 0）──
+        const v3IsNum = (v) => v !== null && v !== undefined && v !== '' && !isNaN(Number(v));
+        const v3Num = (v, d = 2) => v3IsNum(v) ? Number(v).toFixed(d) : '—';
+        const v3Signed = (v, d = 1) => {
+            if (!v3IsNum(v)) return '—';
+            const n = Number(v);
+            const s = Math.abs(n).toFixed(d);
+            return n > 0 ? ('+' + s) : (n < 0 ? ('−' + s) : s);
+        };
+        const v3Color = (v) => !v3IsNum(v) ? 'var(--text-muted)' : (Number(v) >= 0 ? 'var(--accent-red)' : 'var(--accent-green)');
+        const v3DT = (v) => {
+            if (!v) return '—';
+            const m = String(v).match(/(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+            return m ? `${m[2]}/${m[3]} ${m[4]}:${m[5]}` : String(v);
+        };
+        const v3Date = (v) => {
+            if (v === null || v === undefined || v === '') return '—';
+            const s = String(v).replace(/\.0+$/, '');
+            return s.length === 8 ? `${s.slice(4, 6)}/${s.slice(6, 8)}` : s;
+        };
+        const v3StageShort = (stage) => {
+            const s = String(stage || '').toUpperCase();
+            if (s === 'FINAL') return '收盤定稿';
+            if (s.indexOf('CHIPS') >= 0) return '法人定稿';
+            if (s === 'INTRADAY') return '盤中預估';
+            return stage ? String(stage) : '—';
+        };
+
         // =========================================================================
         // 🟢 方案 B：右側量化抽屜核心函數 (整合 Chips5 主力籌碼集中度)
         // =========================================================================
@@ -1185,8 +1216,14 @@
               ISNULL(E.WinRate_20MA, 50.0) AS WinRate_20MA,
               ISNULL(E.Return_20MA, 0.0) AS Return_20MA,
               ISNULL(E.OptimalExit, N'🔥 20MA勝出') AS OptimalExit,
-              ISNULL(SCH.實戰總分, ISNULL(M.專家實戰總分, 0)) AS 舊實戰總分,
-              ISNULL(I.預估今日總分, ISNULL(SCH.實戰總分, ISNULL(M.專家實戰總分, 0))) AS 盤中預估總分,
+              ISNULL(I.舊專家實戰總分, ISNULL(M.專家實戰總分, 0)) AS 舊實戰總分,
+              I.預估今日總分 AS 盤中預估總分,
+              I.實戰總分變化 AS 分差變動,
+              I.預估_OBV分, I.預估_價均分, I.預估_技術分, I.預估_量能分,
+              I.預估_大戶分, I.預估_外資分, I.預估_投信分, I.預估_籌碼分,
+              I.量比, I.時段權重,
+              I.計分階段, I.階段標籤, I.計分版本, I.法人資料日, I.法人預估方式,
+              I.金叉快照時間, I.量價時間,
               ISNULL(R.HitCount, 0) AS HitCount,
               ISNULL(R.ResonanceTag, N'常態波段') AS ResonanceTag,
               -- 🟢 引入 Chips5 主力籌碼集中度
@@ -1251,10 +1288,41 @@
                         const price = Number(r.現價 || 0).toFixed(2);
                         const change = Number(r.漲幅 || 0).toFixed(2);
                         const changeColor = change >= 0 ? 'var(--accent-red)' : 'var(--accent-green)';
-                        const oldScore = Number(r.舊實戰總分 || 0).toFixed(1);
-                        const newScore = Number(r.盤中預估總分 || 0).toFixed(1);
-                        const delta = (newScore - oldScore).toFixed(1);
-                        const deltaColor = delta >= 0 ? 'var(--accent-red)' : 'var(--accent-green)';
+                        const oldScoreVal = v3IsNum(r.舊實戰總分) ? Number(r.舊實戰總分) : null;
+                        const newScoreVal = v3IsNum(r.盤中預估總分) ? Number(r.盤中預估總分) : null;
+                        const deltaVal = v3IsNum(r.分差變動) ? Number(r.分差變動)
+                            : ((newScoreVal !== null && oldScoreVal !== null) ? (newScoreVal - oldScoreVal) : null);
+                        const oldScore = oldScoreVal === null ? '—' : ((oldScoreVal < 0 ? '−' : '') + Math.abs(oldScoreVal).toFixed(1));
+                        const newScoreTxt = newScoreVal === null ? '—' : (v3Signed(newScoreVal, 1) + ' 分');
+                        const deltaTxt = deltaVal === null ? '—' : (v3Signed(deltaVal, 1) + ' 分');
+                        const newScoreColor = v3Color(newScoreVal);
+                        const deltaColor = v3Color(deltaVal);
+                        const stageShort = v3StageShort(r.計分階段);
+                        const stageNote = r.階段標籤 ? String(r.階段標籤).trim() : '';
+                        const stageBadge = `<span class="badge" style="background:rgba(56,189,248,.18); color:#38bdf8; border:1px solid #0284c7;">${stageShort}</span>`;
+                        const missingChips = newScoreVal === null || !v3IsNum(r.預估_大戶分) || !v3IsNum(r.預估_外資分) || !v3IsNum(r.預估_投信分);
+                        const chipWarn = missingChips ? `<span class="badge" style="background:rgba(248,113,113,.18); color:#f87171; border:1px solid #b91c1c; margin-left:4px;">法人未計／資料未到位</span>` : '';
+                        const snapTxt = v3DT(r.金叉快照時間);
+                        const pxTxt = v3DT(r.量價時間);
+                        const legalDateTxt = v3Date(r.法人資料日);
+                        const legalModeTxt = r.法人預估方式 ? String(r.法人預估方式).trim() : '—';
+                        const wTxt = v3Num(r.時段權重, 2);
+                        const vrTxt = v3Num(r.量比, 2);
+                        const breakdownRows = [
+                            ['OBV 分', r.預估_OBV分, '金叉快照 ' + snapTxt],
+                            ['價均分', r.預估_價均分, '金叉快照 ' + snapTxt],
+                            ['技術分', r.預估_技術分, `昨日基底＋Δ價×w(${wTxt})`],
+                            ['量能分', r.預估_量能分, `量比 ${vrTxt}×w(${wTxt})`],
+                            ['大戶分', r.預估_大戶分, `T−1 集中度／庫存（${legalDateTxt}）`],
+                            ['外資分', r.預估_外資分, `法人預估（${legalDateTxt} 實際＋10日均）`],
+                            ['投信分', r.預估_投信分, `法人預估（${legalDateTxt} 實際＋10日均）`]
+                        ];
+                        const breakdownHtml = breakdownRows.map(([k, v, note]) => `
+                            <div style="display:flex; align-items:baseline; padding:3px 0; border-bottom:1px dashed #1e293b; gap:6px;">
+                              <span style="color:var(--text-muted); font-size:.78rem; min-width:46px;">${k}</span>
+                              <span style="font-size:.86rem; font-weight:700; color:${v3Color(v)}; min-width:52px; text-align:right;">${v3Signed(v, 2)}</span>
+                              <span style="font-size:.68rem; color:#64748b; flex:1; text-align:right;">${note}</span>
+                            </div>`).join('');
                         const hits = r.HitCount ? `${r.HitCount} 維共振 (${r.ResonanceTag})` : "常態走勢";
 
                         // 籌碼集中度數值與色彩
@@ -1355,18 +1423,34 @@
                   ${gateHtml}
                   <!-- 1. 雙總分並列對照 -->
                   <div class="drawer-section">
-                    <div class="drawer-sec-title">📊 籌碼與實戰總分動態 (雙總分並列)</div>
+                    <div class="drawer-sec-title" style="flex-wrap:wrap;">📊 籌碼與實戰總分動態 (v3 盤中預估) ${stageBadge}${chipWarn}</div>
+                    <div style="display:flex; flex-wrap:wrap; gap:3px 10px; font-size:.72rem; color:#94a3b8; margin-bottom:8px;">
+                      <span>金叉快照：<b style="color:#cbd5e1;">${snapTxt}</b></span>
+                      <span>量價時間：<b style="color:#cbd5e1;">${pxTxt}</b></span>
+                      <span>法人資料日：<b style="color:#cbd5e1;">${legalDateTxt}</b></span>
+                      <span>時段權重 w：<b style="color:#cbd5e1;">${wTxt}</b></span>
+                    </div>
+                    ${(stageNote && stageNote !== stageShort) ? `<div style="font-size:.72rem; color:#38bdf8; margin-bottom:6px;">${stageNote}</div>` : ''}
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
                       <span>舊實戰總分 (昨日結算):</span>
                       <strong style="color:var(--accent-gold); font-size:1.05rem;">${oldScore} 分</strong>
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
                       <span>盤中預估總分 (今日即時):</span>
-                      <strong style="color:var(--accent-red); font-size:1.15rem;">+${newScore} 分</strong>
+                      <strong style="color:${newScoreColor}; font-size:1.15rem;">${newScoreTxt}</strong>
                     </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #334155; padding-top:4px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #334155; padding-top:4px; margin-bottom:8px;">
                       <span>分差變動 (即時淨增):</span>
-                      <strong style="color:${deltaColor};">${delta >= 0 ? '+' : ''}${delta} 分</strong>
+                      <strong style="color:${deltaColor};">${deltaTxt}</strong>
+                    </div>
+                    <div style="background:rgba(15,23,42,.6); border:1px solid #1e293b; border-radius:6px; padding:6px 8px;">
+                      <div style="font-size:.74rem; color:#38bdf8; font-weight:700; margin-bottom:3px;">分項拆解（合計＝總分；缺值以「—」表示，不補 0）</div>
+                      ${breakdownHtml}
+                      <div style="display:flex; justify-content:space-between; align-items:center; padding-top:4px;">
+                        <span style="font-size:.8rem; color:#e2e8f0; font-weight:700;">合計</span>
+                        <span style="font-size:.92rem; font-weight:800; color:${newScoreColor};">${newScoreTxt}</span>
+                      </div>
+                      <div style="font-size:.7rem; color:#64748b; margin-top:3px;">法人預估方式：${legalModeTxt}${r.計分版本 ? ' ｜ 版本 ' + r.計分版本 : ''}</div>
                     </div>
                   </div>
 
@@ -1529,18 +1613,46 @@
 
         // 🌐 頁籤 4: 盤中雷達 ✕ 雙總分並列
         function loadIntradayRadar() {
-            const sqlRadar = `SELECT M.代號, M.名稱, C.盤中成交價 AS 盤中價, C.漲幅_百分比 AS [漲幅%], C.盤中總量 AS 總量, ROUND(C.預估今日總分, 2) AS 盤中預估總分, ROUND(M.專家實戰總分,2) AS 舊實戰總分, C.新搬運_60分K, C.細產業名稱 AS 產業, C.股本億
+            const sqlRadar = `SELECT M.代號, M.名稱, C.盤中成交價 AS 盤中價, C.漲幅_百分比 AS [漲幅%], C.盤中總量 AS 總量, ROUND(C.預估今日總分, 2) AS 盤中預估總分, ROUND(M.專家實戰總分,2) AS 舊實戰總分, C.階段標籤 AS 階段, C.法人資料日, CONVERT(VARCHAR(16), C.金叉快照時間, 120) AS 金叉快照, C.新搬運_60分K, C.細產業名稱 AS 產業, C.股本億
 FROM IntradayScoreCache AS C
 RIGHT OUTER JOIN MasterStockAnalysis AS M ON C.代號 = M.代號
 WHERE (M.日期 = (SELECT MAX(日期) AS mydate FROM MasterStockAnalysis AS MasterStockAnalysis_1))
 ORDER BY C.預估今日總分 DESC;`;
             execQueryToTable(sqlRadar, "stockchangedate", "#tblIntradayRadar");
+            loadRadarStageInfo();
 
             const sqlEliteRadar = `SELECT TOP 150
                                   代號, 名稱, 分組, 策略靈魂, ROUND([60M動能(OSC)], 2) AS [60M_OSC], 短線氣象
                               FROM stockchangedate.dbo.View_AI_Elite_Radar
                               ORDER BY [60M動能(OSC)] DESC, 日線分 DESC;`;
             execQueryToTable(sqlEliteRadar, "stockchangedate", "#tblWatchlist2829");
+        }
+
+        // ⚡ 頁籤 4：雷達頁首階段徽章（盤中預估／收盤定稿／法人定稿＋資料時間）
+        function loadRadarStageInfo() {
+            const el = document.getElementById('radar-stage-info');
+            if (!el) return;
+            const sqlStage = `SELECT TOP 1 計分階段, 階段標籤, 金叉快照時間, 量價時間, 法人資料日, 計分版本, 時段權重
+                              FROM IntradayScoreCache
+                              WHERE 計分階段 IS NOT NULL
+                              ORDER BY 量價時間 DESC;`;
+            $.ajax({
+                type: "POST",
+                url: API_SQL_URL,
+                data: JSON.stringify({ sql: sqlStage, db: "stockchangedate", pwd: "2157" }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (res) {
+                    try {
+                        const d = JSON.parse(res.d);
+                        if (!d || !d.length) { el.innerHTML = ''; return; }
+                        const r = d[0];
+                        const shortName = v3StageShort(r.計分階段);
+                        el.innerHTML = `<span class="badge" style="background:rgba(56,189,248,.18); color:#38bdf8; border:1px solid #0284c7;">${shortName}</span>` +
+                            `<span style="margin-left:6px;">金叉快照 ${v3DT(r.金叉快照時間)} ｜ 量價 ${v3DT(r.量價時間)} ｜ 法人資料日 ${v3Date(r.法人資料日)} ｜ w=${v3Num(r.時段權重, 2)}（${r.計分版本 || 'V3'}）</span>`;
+                    } catch (e) { el.textContent = ''; }
+                }
+            });
         }
 
         // 💎 頁籤 6: 股性基因與 3-Way 離場勝率
