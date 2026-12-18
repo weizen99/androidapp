@@ -1299,24 +1299,48 @@
                         const deltaColor = v3Color(deltaVal);
                         const stageShort = v3StageShort(r.計分階段);
                         const stageNote = r.階段標籤 ? String(r.階段標籤).trim() : '';
+                        const stageCode = String(r.計分階段 || '').toUpperCase();
+                        const isChipsFinal = stageCode.indexOf('CHIPS') >= 0;
+                        const isFinalStage = stageCode === 'FINAL' || isChipsFinal;
                         const stageBadge = `<span class="badge" style="background:rgba(56,189,248,.18); color:#38bdf8; border:1px solid #0284c7;">${stageShort}</span>`;
                         const missingChips = newScoreVal === null || !v3IsNum(r.預估_大戶分) || !v3IsNum(r.預估_外資分) || !v3IsNum(r.預估_投信分);
-                        const chipWarn = missingChips ? `<span class="badge" style="background:rgba(248,113,113,.18); color:#f87171; border:1px solid #b91c1c; margin-left:4px;">法人未計／資料未到位</span>` : '';
+                        const chipWarnTxt = isFinalStage ? '法人資料未到位・無法人分' : '法人資料未到位・沿用前一日';
+                        const chipWarn = missingChips ? `<span class="badge" style="background:rgba(248,113,113,.18); color:#f87171; border:1px solid #b91c1c; margin-left:4px;">${chipWarnTxt}</span>` : '';
                         const snapTxt = v3DT(r.金叉快照時間);
                         const pxTxt = v3DT(r.量價時間);
                         const legalDateTxt = v3Date(r.法人資料日);
                         const legalModeTxt = r.法人預估方式 ? String(r.法人預估方式).trim() : '—';
                         const wTxt = v3Num(r.時段權重, 2);
                         const vrTxt = v3Num(r.量比, 2);
-                        const breakdownRows = [
-                            ['OBV 分', r.預估_OBV分, '金叉快照 ' + snapTxt],
-                            ['價均分', r.預估_價均分, '金叉快照 ' + snapTxt],
-                            ['技術分', r.預估_技術分, `昨日基底＋Δ價×w(${wTxt})`],
-                            ['量能分', r.預估_量能分, `量比 ${vrTxt}×w(${wTxt})`],
-                            ['大戶分', r.預估_大戶分, `T−1 集中度／庫存（${legalDateTxt}）`],
-                            ['外資分', r.預估_外資分, `法人預估（${legalDateTxt} 實際＋10日均）`],
-                            ['投信分', r.預估_投信分, `法人預估（${legalDateTxt} 實際＋10日均）`]
+                        const legacyNote = isFinalStage ? '今日 Master 定稿' : '沿用前一日（法人資料未到位）';
+                        const snapDay = String(r.金叉快照時間 || '').slice(0, 10);
+                        const pxDay = String(r.量價時間 || '').slice(0, 10);
+                        const intradayEst = !isFinalStage && snapDay && pxDay && snapDay !== pxDay;
+                        const masterNote = isFinalStage ? '今日 Master 定稿' : (intradayEst ? `昨日基底＋今日預估×w(${wTxt})` : '金叉快照 ' + snapTxt);
+                        const techNote = isFinalStage ? '今日 Master 定稿' : `昨日基底＋Δ價×w(${wTxt})`;
+                        const volNote = isFinalStage ? '今日 Master 定稿' : `量比 ${vrTxt}×w(${wTxt})`;
+                        const bigNote = isFinalStage ? '今日 Master 籌碼分' : `T−1 集中度／庫存（${legalDateTxt}）`;
+                        const legalEstNote = isChipsFinal ? `法人實際（T 日 ${legalDateTxt}）` : `法人預估（${legalDateTxt} 實際＋10日均）`;
+                        const breakdownRows = missingChips ? [
+                            ['OBV 分', r.預估_OBV分, legacyNote],
+                            ['價均分', r.預估_價均分, legacyNote],
+                            ['技術分', r.預估_技術分, legacyNote],
+                            ['量能分', r.預估_量能分, legacyNote],
+                            ['大戶分', r.預估_大戶分, legacyNote],
+                            ['外資分', r.預估_外資分, isFinalStage ? '法人資料未到位' : legacyNote],
+                            ['投信分', r.預估_投信分, isFinalStage ? '法人資料未到位' : legacyNote]
+                        ] : [
+                            ['OBV 分', r.預估_OBV分, masterNote],
+                            ['價均分', r.預估_價均分, masterNote],
+                            ['技術分', r.預估_技術分, techNote],
+                            ['量能分', r.預估_量能分, volNote],
+                            ['大戶分', r.預估_大戶分, bigNote],
+                            ['外資分', r.預估_外資分, legalEstNote],
+                            ['投信分', r.預估_投信分, legalEstNote]
                         ];
+                        const newScoreLabel = isChipsFinal ? '法人定稿總分 (今日 Master＋法人實際):'
+                            : (stageCode === 'FINAL' ? '收盤定稿總分 (今日 Master＋法人預估):' : '盤中預估總分 (今日即時):');
+                        const deltaLabel = isFinalStage ? '分差變動 (較昨日結算):' : '分差變動 (即時淨增):';
                         const breakdownHtml = breakdownRows.map(([k, v, note]) => `
                             <div style="display:flex; align-items:baseline; padding:3px 0; border-bottom:1px dashed #1e293b; gap:6px;">
                               <span style="color:var(--text-muted); font-size:.78rem; min-width:46px;">${k}</span>
@@ -1423,12 +1447,12 @@
                   ${gateHtml}
                   <!-- 1. 雙總分並列對照 -->
                   <div class="drawer-section">
-                    <div class="drawer-sec-title" style="flex-wrap:wrap;">📊 籌碼與實戰總分動態 (v3 盤中預估) ${stageBadge}${chipWarn}</div>
+                    <div class="drawer-sec-title" style="flex-wrap:wrap;">📊 籌碼與實戰總分動態 (v3 ${stageShort}) ${stageBadge}${chipWarn}</div>
                     <div style="display:flex; flex-wrap:wrap; gap:3px 10px; font-size:.72rem; color:#94a3b8; margin-bottom:8px;">
                       <span>金叉快照：<b style="color:#cbd5e1;">${snapTxt}</b></span>
                       <span>量價時間：<b style="color:#cbd5e1;">${pxTxt}</b></span>
                       <span>法人資料日：<b style="color:#cbd5e1;">${legalDateTxt}</b></span>
-                      <span>時段權重 w：<b style="color:#cbd5e1;">${wTxt}</b></span>
+                      ${v3IsNum(r.時段權重) ? `<span>時段權重 w：<b style="color:#cbd5e1;">${wTxt}</b></span>` : ''}
                     </div>
                     ${(stageNote && stageNote !== stageShort) ? `<div style="font-size:.72rem; color:#38bdf8; margin-bottom:6px;">${stageNote}</div>` : ''}
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
@@ -1436,11 +1460,11 @@
                       <strong style="color:var(--accent-gold); font-size:1.05rem;">${oldScore} 分</strong>
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                      <span>盤中預估總分 (今日即時):</span>
+                      <span>${newScoreLabel}</span>
                       <strong style="color:${newScoreColor}; font-size:1.15rem;">${newScoreTxt}</strong>
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px dashed #334155; padding-top:4px; margin-bottom:8px;">
-                      <span>分差變動 (即時淨增):</span>
+                      <span>${deltaLabel}</span>
                       <strong style="color:${deltaColor};">${deltaTxt}</strong>
                     </div>
                     <div style="background:rgba(15,23,42,.6); border:1px solid #1e293b; border-radius:6px; padding:6px 8px;">
@@ -1649,7 +1673,7 @@ ORDER BY C.預估今日總分 DESC;`;
                         const r = d[0];
                         const shortName = v3StageShort(r.計分階段);
                         el.innerHTML = `<span class="badge" style="background:rgba(56,189,248,.18); color:#38bdf8; border:1px solid #0284c7;">${shortName}</span>` +
-                            `<span style="margin-left:6px;">金叉快照 ${v3DT(r.金叉快照時間)} ｜ 量價 ${v3DT(r.量價時間)} ｜ 法人資料日 ${v3Date(r.法人資料日)} ｜ w=${v3Num(r.時段權重, 2)}（${r.計分版本 || 'V3'}）</span>`;
+                            `<span style="margin-left:6px;">金叉快照 ${v3DT(r.金叉快照時間)} ｜ 量價 ${v3DT(r.量價時間)} ｜ 法人資料日 ${v3Date(r.法人資料日)}${v3IsNum(r.時段權重) ? ' ｜ w=' + v3Num(r.時段權重, 2) : ''}（${r.計分版本 || 'V3'}）</span>`;
                     } catch (e) { el.textContent = ''; }
                 }
             });
