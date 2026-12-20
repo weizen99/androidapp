@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Excel SQL 數據中心 - 高級版</title>
+    <link rel="icon" href="data:,">
     <!-- 引入核心樣式: Bootstrap 5 + DataTables -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.1/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
@@ -27318,17 +27319,24 @@ WHERE
         // 🟢 迴圈的結尾大括號應該在「C. 三大法人」的下方！
 
 
+        // [2026-12-19 Ticket 03] 以下為舊版頂層初始繪圖殘留區塊：它在 DOM 容器尚未解析時就 echarts.init(null)，
+        // 且引用函式內區域變數（chartData / resData / totalLen），一執行即拋 ReferenceError。
+        // 實際繪圖已由上方查詢後的繪圖函式（cPrice/cObv/cScore + setOption(..., true)）負責，此區塊整段停用保留備查。
+        if (false) {
         // ==========================================
         // 5. 初始化與渲染 ECharts 聯動實例
         // ==========================================
-        var chartPrice = echarts.init(document.getElementById('html-chart-price'));
-
-        // 🟢 請修改為「防禦性寫法」：
-        //var chartDom = document.getElementById('html-chart-price'); // 或對應的圖表 ID
-        //if (chartDom) {
-        //    var myChart = echarts.getInstanceByDom(chartDom) || echarts.init(chartDom);
-        var chartObv = echarts.init(document.getElementById('html-chart-obv'));
-        var chartScore = echarts.init(document.getElementById('html-chart-score'));
+        // 🛡️ 防禦性初始化：此段 script 在 DOM 容器（#html-chart-*）解析前就執行，
+        // 直接 echarts.init(document.getElementById(...)) 會對 null 呼叫 getAttribute 而拋錯。
+        // 容器不存在或尚未有寬度時回傳 null，後續一律以 if (chartXxx) 保護；實際查詢時由繪圖函式重新 init。
+        var _safeInitChart = function (id) {
+            var dom = document.getElementById(id);
+            if (!dom || !dom.clientWidth) return null;
+            try { return echarts.getInstanceByDom(dom) || echarts.init(dom); } catch (e) { return null; }
+        };
+        var chartPrice = _safeInitChart('html-chart-price');
+        var chartObv = _safeInitChart('html-chart-obv');
+        var chartScore = _safeInitChart('html-chart-score');
 
         var gridConfig = { left: '4%', right: '4%', top: '15%', bottom: '15%' };
         var axisPointerConfig = { link: [{ xAxisIndex: 'all' }] }; // 游標同步
@@ -27545,21 +27553,24 @@ WHERE
         };
 
         // ---- 6. 渲染與多圖連動 ----
-        chartPrice.setOption(optionPrice);
-        chartObv.setOption(optionObv);
-        chartScore.setOption(optionScore);
+        if (chartPrice) chartPrice.setOption(optionPrice);
+        if (chartObv) chartObv.setOption(optionObv);
+        if (chartScore) chartScore.setOption(optionScore);
 
-        chartPrice.resize();
-        chartObv.resize();
-        chartScore.resize();
+        if (chartPrice) chartPrice.resize();
+        if (chartObv) chartObv.resize();
+        if (chartScore) chartScore.resize();
 
-        echarts.connect([chartPrice, chartObv, chartScore]);
+        if (chartPrice && chartObv && chartScore) {
+            try { echarts.connect([chartPrice, chartObv, chartScore]); } catch (e) { }
+        }
 
         window.addEventListener('resize', function () {
-            chartPrice.resize();
-            chartObv.resize();
-            chartScore.resize();
+            if (chartPrice) chartPrice.resize();
+            if (chartObv) chartObv.resize();
+            if (chartScore) chartScore.resize();
         });
+        }
 
 
         // 🛠️【一鍵截圖終極尊爵版】：主動確認長官意志，絕不再誤判！

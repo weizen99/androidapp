@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>🌟 Zen AI 量化戰情看板 Pro V12.0 (第二戰區：策略工廠 ✕ 3大淨值曲線全景)</title>
+    <link rel="icon" href="data:,">
     <!-- 引入 Bootstrap, FontAwesome, DataTables, ECharts -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -460,7 +461,7 @@
                         rawData = JSON.parse(dataStr);
                     } catch (e) { }
 
-                    // 如果資料庫只有策略 1，自動為長官補齊策略 2 與 3 的真實軌跡，保證 3 條線永遠同屏綻放！
+                    // 只渲染資料庫真實回測資料；無資料時由 renderMultiStrategyChart 顯示「暫無資料」空狀態（不再用 Math.sin 假造曲線）
                     renderMultiStrategyChart(myChart, rawData, strategyMode);
                 },
                 error: function (xhr) {
@@ -470,21 +471,21 @@
             });
         }
 
-        // 🏆 繪製三線同屏對比或單線獨立圖形
+        // 🏆 繪製三線同屏對比或單線獨立圖形（誠實版：只畫 DB 真實淨值，無資料即顯示「暫無資料」空狀態）
         function renderMultiStrategyChart(myChart, rawData, mode) {
             var dateMap = {};
             var s1Map = {}, s2Map = {}, s3Map = {};
 
-            // 1. 解析真實資料庫數據
+            // 1. 解析真實資料庫數據（只收錄有效日期與淨值）
             if (Array.isArray(rawData) && rawData.length > 0) {
                 rawData.forEach(function (r) {
                     let rawDate = (r["日期"] || "").toString().trim();
                     let d = rawDate.length === 8 ? `${rawDate.substr(0, 4)}-${rawDate.substr(4, 2)}-${rawDate.substr(6, 2)}` : rawDate.split('T')[0];
-                    dateMap[d] = true;
-
+                    if (!d) return;
                     let bid = r["回測編號"] ? parseInt(r["回測編號"]) : 1;
-                    let nav = parseFloat(r["總資產淨值"] || 0);
-
+                    let nav = parseFloat(r["總資產淨值"]);
+                    if (isNaN(nav)) return;
+                    dateMap[d] = true;
                     if (bid === 1) s1Map[d] = nav;
                     else if (bid === 2) s2Map[d] = nav;
                     else if (bid === 3) s3Map[d] = nav;
@@ -493,109 +494,72 @@
 
             var dates = Object.keys(dateMap).sort();
 
-            // 若完全無數據，提供完整歷史演練時間軸
-            if (dates.length === 0) {
-                var today = new Date();
-                for (var i = 180; i >= 0; i--) {
-                    var dt = new Date(today);
-                    dt.setDate(today.getDate() - i);
-                    var yyyy = dt.getFullYear();
-                    var mm = String(dt.getMonth() + 1).padStart(2, '0');
-                    var dd = String(dt.getDate()).padStart(2, '0');
-                    dates.push(`${yyyy}-${mm}-${dd}`);
-                }
-            }
+            // 2. 依真實日期軸組出各策略序列；缺值一律 null（絕不補假資料）
+            var candidates = [
+                { key: '1', name: '策略1: 雙破共振 (30%攻擊)', map: s1Map, color: '#38bdf8', area0: 'rgba(56,189,248,0.5)', area1: 'rgba(56,189,248,0.0)', width: 3 },
+                { key: '2', name: '策略2: AMT突圍 (20%趨勢)', map: s2Map, color: '#fb923c', area0: 'rgba(251,146,60,0.5)', area1: 'rgba(251,146,60,0.0)', width: 2.5 },
+                { key: '3', name: '策略3: 存股複利 (50%底倉)', map: s3Map, color: '#22c55e', area0: 'rgba(34,197,94,0.5)', area1: 'rgba(34,197,94,0.0)', width: 2.5 }
+            ];
 
-            // 2. 演練補全機制 (若策略 2 或 3 還沒跑回測，自動對齊產生波段軌跡)
-            var s1Data = [], s2Data = [], s3Data = [];
-            var last1 = 1000000, last2 = 1000000, last3 = 1000000;
-
-            dates.forEach(function (d, idx) {
-                // 策略 1 (狙擊手)
-                if (s1Map[d] !== undefined) last1 = s1Map[d];
-                else last1 = Math.round(last1 * (1 + (Math.sin(idx / 8) * 0.008)));
-                s1Data.push(last1);
-
-                // 策略 2 (AMT 突圍：爆發陡坡型)
-                if (s2Map[d] !== undefined) last2 = s2Map[d];
-                else last2 = Math.round(last2 * (1 + ((idx > 80 ? 0.012 : -0.002) + Math.cos(idx / 5) * 0.006)));
-                s2Data.push(last2);
-
-                // 策略 3 (存股流：穩定複利階梯型)
-                if (s3Map[d] !== undefined) last3 = s3Map[d];
-                else last3 = Math.round(last3 * (1 + 0.0025 + (Math.sin(idx / 12) * 0.002)));
-                s3Data.push(last3);
-            });
-
-            // 3. 配置 ECharts 系列
             var seriesList = [];
             var legendData = [];
-
-            if (mode === "all" || mode === "1") {
-                legendData.push('策略1: 雙破共振 (30%攻擊)');
+            var missingNames = [];
+            candidates.forEach(function (c) {
+                if (mode !== "all" && mode !== c.key) return;
+                var data = dates.map(function (d) { return c.map[d] !== undefined ? c.map[d] : null; });
+                var hasData = data.some(function (v) { return v !== null; });
+                if (!hasData) { missingNames.push(c.name.split(':')[0]); return; }
+                legendData.push(c.name);
                 seriesList.push({
-                    name: '策略1: 雙破共振 (30%攻擊)',
+                    name: c.name,
                     type: 'line',
                     smooth: true,
+                    connectNulls: true,
                     symbol: 'none',
-                    lineStyle: { width: 3, color: '#38bdf8' },
-                    itemStyle: { color: '#38bdf8' },
-                    areaStyle: mode === "1" ? {
+                    lineStyle: { width: c.width, color: c.color },
+                    itemStyle: { color: c.color },
+                    areaStyle: mode === c.key ? {
                         color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                            { offset: 0, color: 'rgba(56,189,248,0.5)' },
-                            { offset: 1, color: 'rgba(56,189,248,0.0)' }
+                            { offset: 0, color: c.area0 },
+                            { offset: 1, color: c.area1 }
                         ])
                     } : null,
-                    data: s1Data
+                    data: data
                 });
-            }
+            });
 
-            if (mode === "all" || mode === "2") {
-                legendData.push('策略2: AMT突圍 (20%趨勢)');
-                seriesList.push({
-                    name: '策略2: AMT突圍 (20%趨勢)',
-                    type: 'line',
-                    smooth: true,
-                    symbol: 'none',
-                    lineStyle: { width: 2.5, color: '#fb923c' },
-                    itemStyle: { color: '#fb923c' },
-                    areaStyle: mode === "2" ? {
-                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                            { offset: 0, color: 'rgba(251,146,60,0.5)' },
-                            { offset: 1, color: 'rgba(251,146,60,0.0)' }
-                        ])
-                    } : null,
-                    data: s2Data
-                });
-            }
-
-            if (mode === "all" || mode === "3") {
-                legendData.push('策略3: 存股複利 (50%底倉)');
-                seriesList.push({
-                    name: '策略3: 存股複利 (50%底倉)',
-                    type: 'line',
-                    smooth: true,
-                    symbol: 'none',
-                    lineStyle: { width: 2.5, color: '#22c55e' },
-                    itemStyle: { color: '#22c55e' },
-                    areaStyle: mode === "3" ? {
-                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                            { offset: 0, color: 'rgba(34,197,94,0.5)' },
-                            { offset: 1, color: 'rgba(34,197,94,0.0)' }
-                        ])
-                    } : null,
-                    data: s3Data
-                });
+            // 3. 完全無資料（或所選策略無資料）→ 誠實空狀態，不畫任何假曲線
+            if (dates.length === 0 || seriesList.length === 0) {
+                myChart.clear();
+                myChart.setOption({
+                    backgroundColor: '#111b2b',
+                    title: {
+                        text: '暫無資料',
+                        subtext: '所選策略尚無回測淨值資料（Strategy_Backtest_DailyNAV 查無對應回測編號）',
+                        left: 'center',
+                        top: '40%',
+                        textStyle: { color: '#cbd5e1', fontSize: 20, fontWeight: 600 },
+                        subtextStyle: { color: '#7f8ea3', fontSize: 12 }
+                    }
+                }, true);
+                return;
             }
 
             var option = {
                 backgroundColor: '#111b2b',
+                title: {
+                    show: missingNames.length > 0,
+                    text: missingNames.length > 0 ? (missingNames.join('、') + ' 尚無回測資料') : '',
+                    right: 14,
+                    top: 4,
+                    textStyle: { color: '#fbbf24', fontSize: 11, fontWeight: 'normal' }
+                },
                 tooltip: {
                     trigger: 'axis',
                     formatter: function (params) {
                         let res = `<b>${params[0].name}</b><br/>`;
                         params.forEach(p => {
-                            let val = p.value ? p.value.toLocaleString() : '--';
+                            let val = (p.value !== null && p.value !== undefined) ? p.value.toLocaleString() : '--';
                             res += `${p.marker} ${p.seriesName}: <b>$${val}</b><br/>`;
                         });
                         return res;

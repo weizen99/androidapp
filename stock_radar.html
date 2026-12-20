@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>🎯 Zen AI 單股雷達</title>
+    <link rel="icon" href="data:,">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
 <style>
 :root{
@@ -394,6 +395,14 @@ const num = v => (v === null || v === undefined || v === '' || isNaN(v)) ? null 
 const fx = (v, d = 2) => { const n = num(v); return n === null ? '—' : n.toFixed(d); };
 const cls = v => { const n = num(v); return n === null ? 'fl' : (n > 0 ? 'up' : (n < 0 ? 'dn' : 'fl')); };
 const sg = (v, d = 2) => { const n = num(v); if (n === null) return '—'; return (n > 0 ? '+' : '') + n.toFixed(d); };
+// 站均為「淨站上」有號數（正=站上多於跌破、負=跌破多於站上），不可直接寫成「站上 -2 條」
+const standTxt = v => {
+  const n = num(v);
+  if (n === null) return '—';
+  if (n > 0) return `淨站上 ${n} 條均線（站上多於跌破）`;
+  if (n === 0) return '淨站上 0 條（多空均線打平）';
+  return `淨站上 ${n} 條（跌破多於站上 ${Math.abs(n)} 條）`;
+};
 const big = v => { const n = num(v); if (n === null) return '—';
   if (Math.abs(n) >= 1e8) return (n / 1e8).toFixed(2) + ' 億';
   if (Math.abs(n) >= 1e4) return (n / 1e4).toFixed(1) + ' 萬';
@@ -1224,7 +1233,7 @@ function wBottomHTML(code, w) {
       <span>AI評分 <b>${score === null ? '—' : score.toFixed(0)}</b> 分${eng ? `（${wbEsc(eng)} 審查）` : ''}</span>
       <span>頸線 <b>${neck === null ? '—' : fx(neck)}</b> 元</span>
       ${tgt === null ? '' : `<span>量測目標 <b style="color:${tgt >= 0 ? WB_UP : DN}">${tgt >= 0 ? '+' : ''}${tgt.toFixed(1)}%</b></span>`}
-      <span class="${stale ? 'wb-stale' : ''}">型態日 <b>${wbDate(scan)}</b>${stale ? '（非最新掃描日）' : ''}</span>
+      <span class="${stale ? 'wb-stale' : ''}">型態日 <b>${wbDate(scan)}</b>${stale ? `（該股最近一次命中，非今日；全庫最新掃描 <b>${wbDate(latest)}</b>）` : ''}</span>
     </span>
     <a class="wb-go" href="${href}" target="_blank" rel="noopener">${hasImg ? '看圖 ↗' : '看畫廊 ↗'}</a>
   </div>`;
@@ -1505,11 +1514,11 @@ function render(D) {
     ${line('融券使用率%', ma['券使用率'], 2)}${line('融券黃金交叉', ma['券使用率黃金交叉次數'], 0)}
     ${line('券資比', ma['券資比'], 2)}${line('券資比黃金交叉', ma['券資比黃金交叉次數'], 0)}
     <div style="border-top:1px solid var(--line);margin:8px 0 4px"></div>
-    <div class="row"><span class="k">站均</span><span class="v ${num(ma['站均']) > 0 ? 'up' : 'dn'}">${num(ma['站均']) ?? '—'} 條均線之上</span></div>
+    <div class="row"><span class="k">站均</span><span class="v ${num(ma['站均']) > 0 ? 'up' : 'dn'}">${standTxt(ma['站均'])}</span></div>
     ${line('均價黃金交叉', ma['均價黃金交叉次數'], 0)}${line('均量黃金交叉', ma['均量黃金交叉次數'], 0)}
     ${line('三大法人金叉', ma['三大法人黃金交叉次數'], 0)}
     ${line('外資金叉', ma['外資黃金交叉次數'], 0)}${line('投信金叉', ma['投信黃金交叉次數'], 0)}
-    <div class="hint">券資比高＋股價不跌＝空方被套；站均條數是「幾條均線在價格之下」，數字越大越強勢。</div>
+    <div class="hint">券資比高＋股價不跌＝空方被套；站均為「淨站上」條數（站上條數 − 跌破條數）：正數越強勢、0 為多空打平、負數代表跌破均線居多。</div>
   </div>`);
 
   const wk = ['一週庫存比率', '二週庫存比率', '三週庫存比率', '四週庫存比率', '五週庫存比率', '六週庫存比率', '七週庫存比率'];
@@ -1710,7 +1719,7 @@ function decide(D) {
     `實戰總分 ${sg(total, 1)} 分（${ma['實戰標籤'] || '—'}）`);
   // 2) 均線站位
   if (stand !== null) add(stand >= 4, 2,
-    `站上 ${stand} 條均線${stand >= 5 ? '（多頭排列）' : (stand <= 1 ? '（破線）' : '')}`);
+    `均線站位：${standTxt(stand)}${stand >= 4 ? '（多頭排列）' : (stand <= 0 ? '（破線）' : '')}`);
   // 3) 主力籌碼集中度
   if (c5d !== null && c20d !== null) add(c5d > 0 && c20d > 0, 1.8,
     `籌碼 5日 ${sg(c5d, 1)}% / 20日 ${sg(c20d, 1)}%${c5d > 0 && c20d > 0 ? '（大戶收貨）' : '（籌碼渙散）'}`);
@@ -2044,7 +2053,7 @@ function drawTrend(H) {
         return `${p[0].axisValue}<br>` +
           `實戰總分 <b>${sg(r['專家實戰總分'], 1)}</b><br>` +
           `集中度 5日 ${sg(r['集中度5日'], 1)} ／ 20日 ${sg(r['集中度20日'], 1)}<br>` +
-          `站均 ${num(r['站均']) === null ? '—' : num(r['站均'])} 條　量倍數 ${fx(r['量倍數'])}<br>` +
+          `站均 ${num(r['站均']) === null ? '—' : num(r['站均'])}　量倍數 ${fx(r['量倍數'])}<br>` +
           `價 ${fx(r['盤中現價'])}`;
       },
     },
