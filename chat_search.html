@@ -340,6 +340,12 @@
                     });
                 }
 
+                const timeText = item.MsgTime
+                    ? escapeHtml(item.MsgTime)
+                    : (item.sortTime
+                        ? `<span title="原資料無時間，取同會話前一則訊息的時間近似">≈ ${escapeHtml(item.sortTime)}</span>`
+                        : escapeHtml(item.FileModifyTime || ''));
+
                 return `
                 <div class="card card-msg p-3">
                     <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom border-secondary border-opacity-50 flex-wrap gap-1">
@@ -349,7 +355,7 @@
                             <span class="text-secondary small ms-2">#${item.MsgIndex}</span>
                         </div>
                         <div class="text-secondary small">
-                            ${escapeHtml(item.MsgTime || item.FileModifyTime || '')}
+                            ${timeText}
                         </div>
                     </div>
                     ${progBadges ? `<div class="mb-2">${progBadges}</div>` : ''}

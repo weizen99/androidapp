@@ -36,14 +36,35 @@
     private const string ExportDir = "Google AI Studioinfo";
 
     // MsgTime 有近 3 成是空字串 → 用 FileModifyTime 補位；Z 結尾視為 UTC 轉 +8
-    private const string TimeExpr =
-        "COALESCE(CASE WHEN LTRIM(RTRIM(ISNULL(MsgTime,''))) LIKE '%Z' " +
+    private const string RawTimeExpr =
+        "CASE WHEN LTRIM(RTRIM(ISNULL(MsgTime,''))) LIKE '%Z' " +
         "THEN DATEADD(hour, 8, TRY_CONVERT(datetime2, LEFT(LTRIM(RTRIM(MsgTime)), 19))) " +
-        "ELSE TRY_CONVERT(datetime2, NULLIF(LTRIM(RTRIM(MsgTime)), '')) END, FileModifyTime)";
+        "ELSE TRY_CONVERT(datetime2, NULLIF(LTRIM(RTRIM(MsgTime)), '')) END";
+    private const string TimeExpr = "COALESCE(" + RawTimeExpr + ", FileModifyTime)";
 
     // user/USER → USER；model/assistant/MODEL → MODEL
     private const string RoleExpr =
         "CASE WHEN UPPER(LTRIM(RTRIM(ISNULL(Role,'')))) = 'USER' THEN 'USER' ELSE 'MODEL' END";
+
+    // 3,187 筆 Gemini「思考路徑」MsgTime 為空 → 以同會話前一則訊息的時間補位（SortTime），
+    // 不再用匯入時間 FileModifyTime 當排序主鍵（否則 desc 排序時全部擠在最前面，看起來只剩 GEMINI）
+    private const string BaseCte = @"
+WITH Base AS (
+    SELECT LogID, SessionTitle, MsgIndex,
+           " + RoleExpr + @" AS RoleNorm,
+           MsgTime, MentionedPrograms, ImageUrls, MsgContent, FileName, FileModifyTime,
+           " + RawTimeExpr + @" AS OwnTime
+    FROM dbo.AI_Studio_ChatLogs
+),
+Filled AS (
+    SELECT Base.*,
+           MAX(OwnTime) OVER (PARTITION BY SessionTitle ORDER BY MsgIndex ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS PrevTime
+    FROM Base
+),
+Final AS (
+    SELECT Filled.*, COALESCE(OwnTime, PrevTime, FileModifyTime) AS SortTime
+    FROM Filled
+) ";
 
     protected void Page_Load(object sender, EventArgs e)
     {
@@ -221,7 +242,7 @@
         if (file != "") where += " AND FileName = @file ";
         // 訊息命中只看內文與提及程式；會話標題命中另外用 sessionHits 呈現（不再把整段會話倒成一堆結果）
         if (kw != "") where += " AND (MsgContent LIKE @kwLike OR MentionedPrograms LIKE @kwLike) ";
-        if (role == "USER" || role == "MODEL") where += " AND (" + RoleExpr + ") = @role ";
+        if (role == "USER" || role == "MODEL") where += " AND RoleNorm = @role ";
 
         var items = new List<object>();
         var sessionHits = new List<object>();
@@ -231,12 +252,14 @@
         {
             conn.Open();
 
-            string sql = @"SELECT LogID, SessionTitle, MsgIndex, " + RoleExpr + @" AS Role, MsgTime,
+            string sql = BaseCte + @"SELECT LogID, SessionTitle, MsgIndex, RoleNorm AS Role, MsgTime,
                                   MentionedPrograms, ImageUrls, MsgContent, FileName,
                                   CONVERT(varchar, FileModifyTime, 120) AS FileModifyTime,
+                                  CONVERT(varchar(19), SortTime, 120) AS SortTime,
+                                  CASE WHEN LTRIM(RTRIM(ISNULL(MsgTime,''))) = '' THEN 1 ELSE 0 END AS TimeEst,
                                   COUNT(*) OVER() AS TotalRows
-                           FROM dbo.AI_Studio_ChatLogs" + where +
-                         " ORDER BY " + TimeExpr + " " + sort + ", MsgIndex " + sort +
+                           FROM Final" + where +
+                         " ORDER BY SortTime " + sort + ", MsgIndex " + sort +
                          " OFFSET @offset ROWS FETCH NEXT @size ROWS ONLY";
 
             using (SqlCommand cmd = new SqlCommand(sql, conn))
@@ -258,7 +281,7 @@
             // 超出頁碼範圍（0 列）或完全沒資料 → 另外取總數
             if (items.Count == 0)
             {
-                using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM dbo.AI_Studio_ChatLogs" + where, conn))
+                using (SqlCommand cmd = new SqlCommand(BaseCte + "SELECT COUNT(*) FROM Final" + where, conn))
                 {
                     AddFilterParams(cmd, kw, session, role, file);
                     total = Convert.ToInt32(cmd.ExecuteScalar());
@@ -380,6 +403,12 @@
             try { fn = dr["FileName"] == DBNull.Value ? "" : dr["FileName"].ToString(); } catch { }
             row["fileName"] = fn;
             row["exportUrl"] = ExportUrl(fn);
+            try
+            {
+                row["sortTime"] = dr["SortTime"] == DBNull.Value ? "" : dr["SortTime"].ToString();
+                row["timeEstimated"] = Convert.ToInt32(dr["TimeEst"]) == 1;
+            }
+            catch { }
         }
         else
         {
