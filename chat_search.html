@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Zen AI Studio 知識庫秒查大屏</title>
+    <title>Zen AI Studio 知識庫秒查大屏 · Gemini 對話庫</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         body { background-color: #0f172a; color: #e2e8f0; font-family: 'Segoe UI', Microsoft JhengHei, sans-serif; }
         .search-box { background: #1e293b; border-radius: 12px; padding: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); border: 1px solid #334155; }
         .tag-btn { margin: 3px; border-radius: 20px; font-size: 0.82rem; transition: all 0.2s; }
-        .card-msg { background: #1e293b; border: 1px solid #334155; border-radius: 10px; margin-bottom: 16px; transition: transform 0.2s; }
+        .card-msg { background: #1e293b; border: 1px solid #334155; border-radius: 10px; margin-bottom: 16px; transition: border-color 0.2s; }
         .card-msg:hover { border-color: #38bdf8; }
         .badge-user { background: #0284c7; color: #fff; }
         .badge-model { background: #10b981; color: #fff; }
@@ -25,6 +25,13 @@
         .form-select:focus, .form-control:focus { background: #0b1220; color: #fff; border-color: #38bdf8; box-shadow: none; }
         .modal-content { background: #1e293b; border: 1px solid #334155; color: #e2e8f0; }
         .modal-body pre { white-space: pre-wrap; word-break: break-word; color: #cbd5e1; font-size: 0.88rem; background: #0b1220; border: 1px solid #334155; border-radius: 8px; padding: 14px; max-height: 65vh; overflow: auto; }
+        .sess-card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 14px 16px; display: block; color: #e2e8f0; text-decoration: none; transition: all 0.15s; height: 100%; }
+        .sess-card:hover { border-color: #38bdf8; color: #fff; transform: translateY(-1px); }
+        .sess-title { font-weight: 600; color: #fff; line-height: 1.35; }
+        .sess-meta { font-size: 0.78rem; color: #94a3b8; margin-top: 6px; }
+        .lib-btn.active { box-shadow: 0 0 0 2px rgba(56,189,248,.35) inset; }
+        a.title-link { color: #fff; text-decoration: none; }
+        a.title-link:hover { color: #38bdf8; text-decoration: underline; }
     </style>
 </head>
 <body>
@@ -34,12 +41,13 @@
     <div class="d-flex align-items-center justify-content-between mb-4 pb-2 border-bottom border-secondary flex-wrap gap-2">
         <div>
             <h3 class="fw-bold mb-0 text-info"><i class="fa-solid fa-brain me-2"></i>Zen AI Studio 知識庫秒查大屏</h3>
-            <small class="text-secondary">Gemini 時期歷史對話庫 ✕ 架構決策與代碼履歷（分頁檢索）</small>
+            <small class="text-secondary">Gemini 時期歷史對話庫 ✕ 架構決策與代碼履歷（一個會話一個連結，分頁檢索）</small>
         </div>
         <div class="d-flex gap-2 flex-wrap">
-            <a href="zen_chat_search.html?account=pipi" class="btn btn-outline-warning btn-sm"><i class="fa-solid fa-robot me-1"></i>皮皮對話庫</a>
-            <a href="zen_chat_search.html" class="btn btn-outline-info btn-sm"><i class="fa-solid fa-comments me-1"></i>WorkBuddy 對話庫</a>
-            <a href="https://zen2965.duckdns.org:8888/excelimport/warroom_cockpit_v3.html" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-arrow-left me-1"></i>回入口首頁</a>
+            <a href="chat_search.html" class="btn btn-info btn-sm lib-btn active"><i class="fa-solid fa-brain me-1"></i>Gemini 對話庫</a>
+            <a href="zen_chat_search.html?lib=workbuddy" class="btn btn-outline-info btn-sm lib-btn"><i class="fa-solid fa-comments me-1"></i>WorkBuddy 對話庫</a>
+            <a href="zen_chat_search.html?lib=pipi" class="btn btn-outline-warning btn-sm lib-btn"><i class="fa-solid fa-robot me-1"></i>皮皮對話庫</a>
+            <a href="https://zen2965.duckdns.org:8888/excelimport/warroom_cockpit_v3.html" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-house me-1"></i>回入口首頁</a>
         </div>
     </div>
 
@@ -47,42 +55,59 @@
     <div class="search-box mb-4">
         <div class="input-group input-group-lg mb-3">
             <span class="input-group-text bg-dark border-secondary text-info"><i class="fa-solid fa-magnifying-glass"></i></span>
-            <input type="text" id="keywordInput" class="form-control bg-dark text-white border-secondary" placeholder="輸入程式檔名 (例: cmoney_import_group2_safe.py) 或 報錯 (例: 245, 207)..." autofocus>
+            <input type="text" id="keywordInput" class="form-control bg-dark text-white border-secondary" placeholder="輸入程式檔名、報錯、關鍵字；或直接輸入完整會話標題..." autofocus>
             <button class="btn btn-info px-4 fw-bold" onclick="doSearch(1)"><i class="fa-solid fa-bolt me-1"></i>秒查</button>
         </div>
         <div class="row g-2 mb-3">
-            <div class="col-6 col-md-3">
+            <div class="col-12 col-md-5">
+                <select id="sessionSelect" class="form-select" onchange="onSessionChange()" title="會話（一個會話一個連結）">
+                    <option value="">全部會話（載入中…）</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <select id="roleSelect" class="form-select" onchange="doSearch(1)" title="角色">
+                    <option value="">全部角色</option>
+                    <option value="USER">USER</option>
+                    <option value="MODEL">GEMINI</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
                 <select id="sortSelect" class="form-select" onchange="onSortChange()" title="排序方向">
                     <option value="desc">↓ 最新在前</option>
                     <option value="asc">↑ 由舊到新</option>
                 </select>
             </div>
-            <div class="col-6 col-md-3">
+            <div class="col-6 col-md-2">
                 <select id="pageSizeSelect" class="form-select" onchange="doSearch(1)">
                     <option value="10">10 筆 / 頁</option>
                     <option value="20" selected>20 筆 / 頁</option>
                     <option value="50">50 筆 / 頁</option>
                 </select>
             </div>
-            <div class="col-12 col-md-6 d-flex align-items-center justify-content-md-end">
-                <span class="text-secondary small"><i class="fa-solid fa-circle-info me-1"></i>結果只帶摘要，點「展開」看 4000 字預覽，點「全文」看完整內容</span>
+            <div class="col-6 col-md-1 d-grid">
+                <button class="btn btn-outline-secondary" onclick="resetAll()" title="重設"><i class="fa-solid fa-rotate-left"></i></button>
             </div>
         </div>
-        <div>
-            <span class="text-secondary me-2"><i class="fa-solid fa-tags me-1"></i>熱搜程式標籤：</span>
-            <button class="btn btn-outline-info btn-sm tag-btn" onclick="quickSearch('cmoney_import_group2_safe.py')">cmoney_import_group2_safe.py</button>
-            <button class="btn btn-outline-info btn-sm tag-btn" onclick="quickSearch('15file_save_group2.ahk')">15file_save_group2.ahk</button>
-            <button class="btn btn-outline-info btn-sm tag-btn" onclick="quickSearch('cmoney_import_safe.py')">cmoney_import_safe.py</button>
-            <button class="btn btn-outline-info btn-sm tag-btn" onclick="quickSearch('15file_save.ahk')">15file_save.ahk</button>
-            <button class="btn btn-outline-warning btn-sm tag-btn" onclick="quickSearch('245')">SQL 245 隱式轉型</button>
-            <button class="btn btn-outline-warning btn-sm tag-btn" onclick="quickSearch('207')">SQL 207 欄位無效</button>
-            <button class="btn btn-outline-success btn-sm tag-btn" onclick="quickSearch('ditable')">ditable 多空指標</button>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <span class="text-secondary me-2"><i class="fa-solid fa-tags me-1"></i>熱搜：</span>
+                <button class="btn btn-outline-info btn-sm tag-btn" onclick="quickSearch('cmoney_import_group2_safe.py')">cmoney_import_group2_safe.py</button>
+                <button class="btn btn-outline-info btn-sm tag-btn" onclick="quickSearch('15file_save_group2.ahk')">15file_save_group2.ahk</button>
+                <button class="btn btn-outline-info btn-sm tag-btn" onclick="quickSearch('cmoney_import_safe.py')">cmoney_import_safe.py</button>
+                <button class="btn btn-outline-warning btn-sm tag-btn" onclick="quickSearch('245')">SQL 245 隱式轉型</button>
+                <button class="btn btn-outline-warning btn-sm tag-btn" onclick="quickSearch('207')">SQL 207 欄位無效</button>
+                <button class="btn btn-outline-success btn-sm tag-btn" onclick="quickSearch('ditable')">ditable 多空指標</button>
+            </div>
+            <button class="btn btn-outline-secondary btn-sm" onclick="copyLink()"><i class="fa-solid fa-link me-1"></i>複製本頁連結</button>
         </div>
     </div>
 
+    <!-- 會話命中提示 -->
+    <div id="sessionHit"></div>
+
     <!-- 統計與結果摘要 -->
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <div id="resultSummary" class="text-secondary small">準備就緒，請輸入關鍵字檢索。</div>
+        <div id="resultSummary" class="text-secondary small">準備就緒，請輸入關鍵字檢索，或直接點選下方會話。</div>
         <div id="loadingSpinner" class="spinner-border spinner-border-sm text-info d-none" role="status"></div>
     </div>
 
@@ -111,6 +136,8 @@
     const API = 'api_chat_search.aspx';
     const PREVIEWS = {};      // LogID → 4000 字預覽
     const TRUNCATED = {};     // LogID → 是否還有更長內容
+    const EXPORTS = {};       // SessionTitle → 原檔 URL
+    let SESSIONS = [];
     let CURRENT_KW = '';
     let CURRENT_PAGE = 1;
 
@@ -125,11 +152,60 @@
         try { return e.replace(new RegExp(k, 'gi'), m => `<mark>${m}</mark>`); }
         catch (err) { return e; }
     }
+    function sessionUrl(title) {
+        return 'chat_search.html?session=' + encodeURIComponent(title);
+    }
+    function val(id) { return document.getElementById(id).value.trim(); }
+
+    /* ---------- 會話清單（一個會話一個連結） ---------- */
+    async function loadSessions() {
+        try {
+            const r = await fetch(`${API}?action=sessions`);
+            const d = await r.json();
+            SESSIONS = d.sessions || [];
+            const sel = document.getElementById('sessionSelect');
+            sel.innerHTML = `<option value="">全部會話（${SESSIONS.length} 個）</option>`;
+            SESSIONS.forEach(s => {
+                EXPORTS[s.title] = s.exportUrl || '';
+                const o = document.createElement('option');
+                o.value = s.title;
+                o.textContent = `${s.title}（${s.count} 則 · ${(s.end || '').slice(0, 10)}）`;
+                sel.appendChild(o);
+            });
+        } catch (e) {
+            document.getElementById('sessionSelect').innerHTML = '<option value="">會話清單載入失敗</option>';
+        }
+    }
+
+    function renderSessionGrid() {
+        const box = document.getElementById('resultsContainer');
+        const summary = document.getElementById('resultSummary');
+        summary.innerHTML = `Gemini 對話庫共 <span class="text-warning fw-bold">${SESSIONS.length}</span> 個會話，點卡片即開啟該會話（一個會話一個連結）。`;
+        document.getElementById('pager').innerHTML = '';
+        document.getElementById('sessionHit').innerHTML = '';
+        if (!SESSIONS.length) { box.innerHTML = ''; return; }
+
+        box.innerHTML = '<div class="row g-3">' + SESSIONS.map(s => `
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="sess-card d-flex flex-column">
+                    <a class="sess-title title-link" href="${sessionUrl(s.title)}"><i class="fa-regular fa-comments me-1 text-info"></i>${escapeHtml(s.title)}</a>
+                    <div class="sess-meta mt-2">
+                        <span class="text-warning fw-bold">${s.count}</span> 則
+                        <span class="ms-2">${escapeHtml((s.start || '').slice(0, 10))} ~ ${escapeHtml((s.end || '').slice(0, 10))}</span>
+                    </div>
+                    <div class="mt-2 d-flex gap-2">
+                        <a class="btn btn-sm btn-outline-info" href="${sessionUrl(s.title)}"><i class="fa-solid fa-folder-open me-1"></i>開啟會話</a>
+                        ${s.exportUrl ? `<a class="btn btn-sm btn-outline-secondary" href="${escapeHtml(s.exportUrl)}" target="_blank"><i class="fa-solid fa-file-code me-1"></i>原檔</a>` : ''}
+                    </div>
+                </div>
+            </div>`).join('') + '</div>';
+    }
 
     /* ---------- 搜尋 ---------- */
     async function doSearch(page) {
-        const kw = document.getElementById('keywordInput').value.trim();
-        if (!kw) { document.getElementById('resultSummary').innerText = '請先輸入關鍵字。'; return; }
+        const kw = val('keywordInput');
+        const session = val('sessionSelect');
+        if (!kw && !session) { renderSessionGrid(); syncUrl(); return; }
 
         CURRENT_KW = kw;
         CURRENT_PAGE = page || 1;
@@ -140,32 +216,67 @@
         const pager = document.getElementById('pager');
 
         spinner.classList.remove('d-none');
-        summary.innerText = `正在檢索中：【${kw}】...`;
+        summary.innerText = `正在檢索中${session ? '【' + session + '】' : ''}${kw ? '【' + kw + '】' : ''}...`;
         container.innerHTML = '';
         pager.innerHTML = '';
+        document.getElementById('sessionHit').innerHTML = '';
 
         const params = new URLSearchParams({
             kw: kw,
+            session: session,
+            role: val('roleSelect'),
             page: CURRENT_PAGE,
-            pageSize: document.getElementById('pageSizeSelect').value,
-            sort: document.getElementById('sortSelect').value
+            pageSize: val('pageSizeSelect'),
+            sort: val('sortSelect')
         });
+        syncUrl();
 
         try {
             const response = await fetch(`${API}?${params}`);
             if (!response.ok) throw new Error('API 回應異常');
             const data = await response.json();
+            if (data.error) throw new Error(data.error);
             spinner.classList.add('d-none');
 
             const total = data.total || 0;
-            const arrow = document.getElementById('sortSelect').value === 'asc' ? '↑ 由舊到新' : '↓ 最新在前';
-            summary.innerHTML = `檢索【<span class="text-info">${escapeHtml(kw)}</span>】共找到 `
-                + `<span class="text-warning fw-bold">${total.toLocaleString()}</span> 筆`
+            const arrow = val('sortSelect') === 'asc' ? '↑ 由舊到新' : '↓ 最新在前';
+
+            // 關鍵字符合會話標題（完整或部分）→ 列出「符合的會話」卡片，點了直接開該會話
+            const hits = data.sessionHits || [];
+            if (hits.length) {
+                document.getElementById('sessionHit').innerHTML = `
+                    <div class="p-3 mb-3 rounded" style="background:#172554;border:1px solid #38bdf8">
+                        <div class="mb-2 text-info fw-bold"><i class="fa-solid fa-circle-info me-1"></i>符合會話標題（${hits.length} 個）— 點「開啟會話」直接看整段對話</div>
+                        <div class="d-flex flex-wrap gap-2">
+                            ${hits.map(h => `
+                                <div class="d-flex align-items-center gap-2 px-3 py-2 rounded" style="background:#0b1220;border:1px solid #334155">
+                                    <div>
+                                        <div class="fw-bold text-white">${escapeHtml(h.title)}</div>
+                                        <div class="text-secondary" style="font-size:.75rem">${h.count} 則 ｜ ${escapeHtml((h.start || '').slice(0, 10))} ~ ${escapeHtml((h.end || '').slice(0, 10))}</div>
+                                    </div>
+                                    <a class="btn btn-sm btn-info ms-2" href="${sessionUrl(h.title)}"><i class="fa-solid fa-folder-open me-1"></i>開啟會話</a>
+                                    ${h.exportUrl ? `<a class="btn btn-sm btn-outline-info" href="${escapeHtml(h.exportUrl)}" target="_blank" title="原始匯出檔"><i class="fa-solid fa-file-code"></i></a>` : ''}
+                                </div>`).join('')}
+                        </div>
+                    </div>`;
+            }
+
+            let head = '';
+            if (session) {
+                head = `會話：<span class="text-info fw-bold">${escapeHtml(session)}</span> ｜ `;
+            }
+            summary.innerHTML = head
+                + `${kw ? '含「' + escapeHtml(kw) + '」' : '全部訊息'} `
+                + `共 <span class="text-warning fw-bold">${total.toLocaleString()}</span> 筆`
                 + (data.pages > 1 ? ` ｜ 第 ${data.page} / ${data.pages} 頁` : '')
                 + ` ｜ <span class="text-info">${arrow}</span>`;
 
             if (total === 0 || !data.items || data.items.length === 0) {
-                container.innerHTML = `<div class="alert alert-dark text-center text-secondary py-5">無相關對話紀錄，請嘗試更換關鍵字。</div>`;
+                container.innerHTML = `<div class="alert alert-dark text-center text-secondary py-5">${
+                    hits.length
+                        ? '訊息內文沒有含此關鍵字；上方「符合會話標題」可直接開啟該會話。'
+                        : '無相關對話紀錄，請嘗試更換關鍵字' + (session ? '，或按右上「重設」回到會話清單' : '') + '。'
+                }</div>`;
                 return;
             }
 
@@ -173,7 +284,8 @@
                 PREVIEWS[item.id] = item.preview || item.snippet || '';
                 TRUNCATED[item.id] = !!item.truncated;
 
-                const roleBadge = item.Role === 'USER'
+                const isUser = String(item.Role || '').toUpperCase() === 'USER';
+                const roleBadge = isUser
                     ? '<span class="badge badge-user"><i class="fa-solid fa-user me-1"></i>USER</span>'
                     : '<span class="badge badge-model"><i class="fa-solid fa-robot me-1"></i>GEMINI</span>';
 
@@ -196,7 +308,7 @@
                     <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom border-secondary border-opacity-50 flex-wrap gap-1">
                         <div>
                             ${roleBadge}
-                            <span class="fw-bold ms-2 text-white">${escapeHtml(item.SessionTitle)}</span>
+                            <a class="fw-bold ms-2 title-link" href="${sessionUrl(item.SessionTitle)}" title="開啟此會話（一個會話一個連結）">${escapeHtml(item.SessionTitle)}</a>
                             <span class="text-secondary small ms-2">#${item.MsgIndex}</span>
                         </div>
                         <div class="text-secondary small">
@@ -207,7 +319,10 @@
                     <div class="msg-text" id="msgText_${item.id}">${highlight(item.snippet, kw)}</div>
                     ${imgHtml ? `<div class="mt-2">${imgHtml}</div>` : ''}
                     <div class="d-flex justify-content-between align-items-center mt-2 flex-wrap gap-1">
-                        <div class="text-secondary small"><i class="fa-regular fa-file-lines me-1"></i>${(item.charCount || 0).toLocaleString()} 字</div>
+                        <div class="text-secondary small">
+                            <i class="fa-regular fa-file-lines me-1"></i>${(item.charCount || 0).toLocaleString()} 字
+                            ${item.exportUrl ? `｜ <a class="text-secondary" href="${escapeHtml(item.exportUrl)}" target="_blank">原檔</a>` : ''}
+                        </div>
                         <div>
                             <button class="btn btn-link btn-sm text-info p-0 text-decoration-none" onclick="toggleExpand(${item.id}, this)">展開</button>
                             <button class="btn btn-link btn-sm text-warning p-0 ms-3 text-decoration-none" onclick="showFull(${item.id})">全文</button>
@@ -246,9 +361,47 @@
         p.innerHTML = html;
     }
 
+    /* ---------- 控制 ---------- */
     function onSortChange() {
-        try { localStorage.setItem('chatSearchSort', document.getElementById('sortSelect').value); } catch (e) {}
-        if (CURRENT_KW) doSearch(1);
+        try { localStorage.setItem('chatSearchSort', val('sortSelect')); } catch (e) {}
+        doSearch(1);
+    }
+    function onSessionChange() {
+        const s = val('sessionSelect');
+        if (s && !val('keywordInput')) {
+            // 開會話：預設由舊到新順讀
+            document.getElementById('sortSelect').value = 'asc';
+        }
+        doSearch(1);
+    }
+    function resetAll() {
+        document.getElementById('keywordInput').value = '';
+        document.getElementById('sessionSelect').value = '';
+        document.getElementById('roleSelect').value = '';
+        document.getElementById('resultSummary').textContent = '準備就緒，請輸入關鍵字檢索，或直接點選下方會話。';
+        renderSessionGrid();
+        syncUrl();
+    }
+    function quickSearch(tag) {
+        document.getElementById('keywordInput').value = tag;
+        document.getElementById('sessionSelect').value = '';
+        doSearch(1);
+    }
+    function copyLink() {
+        const url = location.href;
+        if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => alert('已複製連結：\n' + url));
+        else prompt('複製連結', url);
+    }
+    function syncUrl() {
+        const p = new URLSearchParams();
+        const kw = val('keywordInput'), session = val('sessionSelect');
+        if (kw) p.set('kw', kw);
+        if (session) p.set('session', session);
+        if (val('roleSelect')) p.set('role', val('roleSelect'));
+        if (val('sortSelect') !== 'desc') p.set('sort', val('sortSelect'));
+        if (CURRENT_PAGE > 1 && (kw || session)) p.set('page', CURRENT_PAGE);
+        const qs = p.toString();
+        history.replaceState(null, '', qs ? '?' + qs : location.pathname);
     }
 
     /* ---------- 展開 / 全文 ---------- */
@@ -278,21 +431,41 @@
         }
     }
 
-    /* ---------- 快捷標籤 / Enter ---------- */
-    function quickSearch(tag) {
-        document.getElementById('keywordInput').value = tag;
-        doSearch(1);
-    }
-
     document.getElementById('keywordInput').addEventListener('keypress', function (e) {
         if (e.key === 'Enter') doSearch(1);
     });
 
-    /* ---------- 啟動：還原上次排序 ---------- */
-    try {
-        const saved = localStorage.getItem('chatSearchSort');
-        if (saved === 'asc' || saved === 'desc') document.getElementById('sortSelect').value = saved;
-    } catch (e) {}
+    /* ---------- 啟動 ---------- */
+    (async function init() {
+        try {
+            const saved = localStorage.getItem('chatSearchSort');
+            if (saved === 'asc' || saved === 'desc') document.getElementById('sortSelect').value = saved;
+        } catch (e) {}
+
+        const sp = new URLSearchParams(location.search);
+        const kw0 = (sp.get('kw') || '').trim();
+        const session0 = (sp.get('session') || '').trim();
+        const role0 = (sp.get('role') || '').trim();
+        const sort0 = sp.get('sort');
+
+        await loadSessions();
+
+        if (role0) document.getElementById('roleSelect').value = role0;
+        if (kw0) document.getElementById('keywordInput').value = kw0;
+        if (session0) {
+            if (!SESSIONS.some(s => s.title === session0)) {
+                const o = document.createElement('option');
+                o.value = session0; o.textContent = session0;
+                document.getElementById('sessionSelect').appendChild(o);
+            }
+            document.getElementById('sessionSelect').value = session0;
+            if (!sort0) document.getElementById('sortSelect').value = 'asc';
+        }
+        if (sort0 === 'asc' || sort0 === 'desc') document.getElementById('sortSelect').value = sort0;
+
+        if (kw0 || session0) doSearch(parseInt(sp.get('page') || '1', 10) || 1);
+        else renderSessionGrid();
+    })();
 </script>
 </body>
 </html>

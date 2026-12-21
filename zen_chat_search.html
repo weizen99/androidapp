@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Zen AI · WorkBuddy 對話庫</title>
+<title>Zen AI · 對話庫</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
@@ -34,24 +34,30 @@
   .modal-content{background:var(--panel);border:1px solid var(--border);color:#e2e8f0;}
   .modal-body pre{white-space:pre-wrap;word-break:break-word;color:#cbd5e1;font-size:.88rem;background:#0b1220;border:1px solid var(--border);border-radius:8px;padding:14px;max-height:65vh;overflow:auto;}
   .session-row{cursor:pointer;}
+  .sess-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px 16px;display:block;color:#e2e8f0;text-decoration:none;transition:all .15s;height:100%;}
+  .sess-card:hover{border-color:var(--cyan);color:#fff;transform:translateY(-1px);}
+  .sess-title{font-weight:600;color:#fff;line-height:1.35;}
+  .sess-meta{font-size:.78rem;color:#94a3b8;margin-top:6px;}
+  a.title-link{color:#fff;text-decoration:none;}
+  a.title-link:hover{color:var(--cyan);text-decoration:underline;}
 </style>
 </head>
 <body>
 
-<div class="container py-3" style="max-width:1100px;">
+<div class="container py-3" style="max-width:1150px;">
 
   <!-- 標題 -->
-  <div class="d-flex justify-content-between align-items-start mb-3 pb-2 border-bottom border-secondary">
+  <div class="d-flex justify-content-between align-items-start mb-3 pb-2 border-bottom border-secondary flex-wrap gap-2">
     <div>
-      <h5 id="pageTitle" class="fw-bold mb-0 text-info"><i class="fa-solid fa-comments me-2"></i>WorkBuddy 對話庫</h5>
+      <h5 id="pageTitle" class="fw-bold mb-0 text-info"><i class="fa-solid fa-comments me-2"></i>對話庫</h5>
       <div class="meta mt-1">
         <span id="totalInfo">載入中…</span>
       </div>
     </div>
     <div class="d-flex gap-2 justify-content-end flex-wrap">
-      <a href="chat_search.html" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-brain me-1"></i>知識庫秒查</a>
-      <a href="zen_chat_search.html" class="btn btn-outline-info btn-sm"><i class="fa-solid fa-comments me-1"></i>WorkBuddy 對話庫</a>
-      <a href="zen_chat_search.html?account=pipi" class="btn btn-outline-warning btn-sm"><i class="fa-solid fa-robot me-1"></i>皮皮對話庫</a>
+      <a id="libGemini" href="chat_search.html" class="btn btn-outline-info btn-sm"><i class="fa-solid fa-brain me-1"></i>Gemini 對話庫</a>
+      <a id="libWorkbuddy" href="zen_chat_search.html?lib=workbuddy" class="btn btn-outline-info btn-sm"><i class="fa-solid fa-comments me-1"></i>WorkBuddy 對話庫</a>
+      <a id="libPipi" href="zen_chat_search.html?lib=pipi" class="btn btn-outline-warning btn-sm"><i class="fa-solid fa-robot me-1"></i>皮皮對話庫</a>
       <a href="../excelimport/warroom_cockpit_v3.html" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-house me-1"></i>回戰情室</a>
     </div>
   </div>
@@ -66,7 +72,7 @@
           <button class="btn btn-info fw-bold" onclick="doSearch(1)">搜尋</button>
         </div>
       </div>
-      <div class="col-6 col-md-2">
+      <div class="col-6 col-md-2" id="accountCol">
         <select id="account" class="form-select" onchange="onAccountChange()">
           <option value="">全部帳號</option>
         </select>
@@ -79,15 +85,15 @@
         </select>
       </div>
       <div class="col-6 col-md-3">
-        <select id="session" class="form-select" onchange="doSearch(1)">
+        <select id="session" class="form-select" onchange="onSessionChange()">
           <option value="">全部會話</option>
         </select>
       </div>
       <div class="col-6 col-md-3">
-        <input type="date" id="from" class="form-control" onchange="doSearch(1)">
+        <input type="date" id="from" class="form-control" onchange="doSearch(1)" title="起始日">
       </div>
       <div class="col-6 col-md-3">
-        <input type="date" id="to" class="form-control" onchange="doSearch(1)">
+        <input type="date" id="to" class="form-control" onchange="doSearch(1)" title="結束日">
       </div>
       <div class="col-6 col-md-2">
         <select id="pageSize" class="form-select" onchange="doSearch(1)">
@@ -111,7 +117,10 @@
   <!-- 統計列 -->
   <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
     <div id="summary" class="meta">準備就緒</div>
-    <div id="spinner" class="spinner-border spinner-border-sm text-info d-none"></div>
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn btn-outline-secondary btn-sm" onclick="copyLink()"><i class="fa-solid fa-link me-1"></i>複製本頁連結</button>
+      <div id="spinner" class="spinner-border spinner-border-sm text-info d-none"></div>
+    </div>
   </div>
 
   <!-- 結果 -->
@@ -124,23 +133,24 @@
 
 <!-- 全文 Modal -->
 <div class="modal fade" id="fullModal" tabindex="-1">
-  <div class="modal-dialog modal-lg modal-dialog-scrollable">
-    <div class="modal-content">
-      <div class="modal-header border-secondary">
-        <h6 class="modal-title" id="fullTitle">完整內容</h6>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body"><pre id="fullBody">載入中…</pre></div>
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header border-secondary">
+                <h6 class="modal-title" id="fullTitle">完整內容</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body"><pre id="fullBody">載入中…</pre></div>
+        </div>
     </div>
-  </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/bootstrap.bundle.min.js"></script>
 <script>
 const API = 'api_zen_chat_search.aspx';
 let META = { accounts: [], sessions: [] };
+let LIB = '';               // '' = 全部（舊連結）｜'workbuddy'｜'pipi'
 let CURRENT_PAGE = 1;
-const PREVIEWS = {};          // id → 較長的預覽內容（展開時用）
+const PREVIEWS = {};        // id → 較長的預覽內容（展開時用）
 
 /* ---------- 工具 ---------- */
 function esc(s){
@@ -152,9 +162,23 @@ function highlight(text, kw){
   let e = esc(text);
   if (!kw) return e;
   const k = esc(kw).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return e.replace(new RegExp(k, 'gi'), m => `<mark>${m}</mark>`);
+  try { return e.replace(new RegExp(k, 'gi'), m => `<mark>${m}</mark>`); }
+  catch(err){ return e; }
 }
 function q(id){ return document.getElementById(id).value.trim(); }
+
+/* ---------- 連結（一個對話庫一個連結；一個會話一個連結） ---------- */
+function libHref(lib){
+  return lib === 'pipi' ? 'zen_chat_search.html?lib=pipi'
+       : lib === 'workbuddy' ? 'zen_chat_search.html?lib=workbuddy'
+       : 'zen_chat_search.html';
+}
+function sessionHref(sid){
+  const p = new URLSearchParams();
+  if (LIB) p.set('lib', LIB);
+  p.set('session', sid);
+  return 'zen_chat_search.html?' + p.toString();
+}
 
 /* ---------- 初始化 ---------- */
 async function loadMeta(){
@@ -162,42 +186,93 @@ async function loadMeta(){
     const r = await fetch(`${API}?action=meta`);
     META = await r.json();
 
-    const accSel = document.getElementById('account');
-    META.accounts.forEach(a=>{
-      const o = document.createElement('option');
-      o.value = a.name;
-      const label = a.name === 'pipi' ? '皮皮 Muse' : a.name;
-      o.textContent = `${label}（${a.count} 則 / ${a.sessions} 會話）`;
-      accSel.appendChild(o);
-    });
-
-    fillSessions('');
-
-    // 網址帶 ?account=pipi → 直接切到皮皮對話庫（三個對話庫並列入口）
-    const wantAcc = (new URLSearchParams(location.search).get('account') || '').trim();
-    if (wantAcc && META.accounts.some(a => a.name === wantAcc)) {
-      accSel.value = wantAcc;
-      fillSessions(wantAcc);
+    // 對話庫鎖定：?lib=workbuddy / ?lib=pipi（相容舊的 ?account=pipi / ?account=main）
+    const sp = new URLSearchParams(location.search);
+    let wantAcc = (sp.get('account') || '').trim();
+    let libParam = (sp.get('lib') || '').trim().toLowerCase();
+    if (!libParam) {
+      if (wantAcc === 'pipi') libParam = 'pipi';
+      else if (wantAcc === 'main' || wantAcc === 'weizen99') libParam = 'workbuddy';
     }
-    if (wantAcc === 'pipi') {
+    LIB = (libParam === 'pipi' || libParam === 'workbuddy') ? libParam : '';
+
+    // 標題與按鈕狀態
+    const pt = document.getElementById('pageTitle');
+    document.getElementById('libGemini').className = 'btn btn-outline-info btn-sm';
+    if (LIB === 'pipi') {
       document.title = 'Zen AI · 皮皮對話庫 (Muse)';
-      const pt = document.getElementById('pageTitle');
-      if (pt) pt.innerHTML = '<i class="fa-solid fa-robot me-2"></i>皮皮對話庫 <small class="text-secondary" style="font-size:.6em;font-weight:400">Muse ✕ 皮皮軍團</small>';
+      pt.innerHTML = '<i class="fa-solid fa-robot me-2"></i>皮皮對話庫 <small class="text-secondary" style="font-size:.6em;font-weight:400">Muse ✕ 皮皮軍團</small>';
+      document.getElementById('libPipi').className = 'btn btn-warning btn-sm';
+      document.getElementById('libWorkbuddy').className = 'btn btn-outline-info btn-sm';
+      document.getElementById('libGemini').className = 'btn btn-outline-secondary btn-sm';
+    } else if (LIB === 'workbuddy') {
+      document.title = 'Zen AI · WorkBuddy 對話庫';
+      pt.innerHTML = '<i class="fa-solid fa-comments me-2"></i>WorkBuddy 對話庫 <small class="text-secondary" style="font-size:.6em;font-weight:400">main ✕ weizen99</small>';
+      document.getElementById('libWorkbuddy').className = 'btn btn-info btn-sm';
+      document.getElementById('libPipi').className = 'btn btn-outline-warning btn-sm';
+      document.getElementById('libGemini').className = 'btn btn-outline-secondary btn-sm';
+    } else {
+      document.title = 'Zen AI · 對話庫（全部）';
+      pt.innerHTML = '<i class="fa-solid fa-comments me-2"></i>對話庫 <small class="text-secondary" style="font-size:.6em;font-weight:400">WorkBuddy ✕ 皮皮（全部帳號）</small>';
     }
 
+    // 帳號下拉：只列本庫的帳號
+    const accSel = document.getElementById('account');
+    accSel.innerHTML = '<option value="">全部帳號</option>';
+    META.accounts
+      .filter(a => !LIB || (LIB === 'pipi' ? a.name === 'pipi' : a.name !== 'pipi'))
+      .forEach(a => {
+        const o = document.createElement('option');
+        o.value = a.name;
+        o.textContent = `${a.name === 'pipi' ? '皮皮 Muse' : a.name}（${a.count} 則 / ${a.sessions} 會話）`;
+        accSel.appendChild(o);
+      });
+    if (wantAcc && META.accounts.some(a => a.name === wantAcc)) accSel.value = wantAcc;
+
+    fillSessions(LIB === 'pipi' ? 'pipi' : (LIB === 'workbuddy' ? '' : q('account')));
+
+    // 統計（只算本庫）
+    const libAccs = META.accounts.filter(a => !LIB || (LIB === 'pipi' ? a.name === 'pipi' : a.name !== 'pipi'));
+    const libTotal = libAccs.reduce((s, a) => s + a.count, 0);
+    const libSess  = libAccs.reduce((s, a) => s + a.sessions, 0);
     document.getElementById('totalInfo').innerHTML =
-      `共 <b class="text-warning">${META.total.toLocaleString()}</b> 則對話 ｜ ` +
-      `<b class="text-info">${META.accounts.length}</b> 個帳號 ｜ ` +
-      `<b class="text-info">${META.sessions.length}</b> 個會話`;
+      `本庫共 <b class="text-warning">${libTotal.toLocaleString()}</b> 則對話 ｜ ` +
+      `<b class="text-info">${libAccs.length}</b> 個帳號 ｜ ` +
+      `<b class="text-info">${libSess}</b> 個會話`;
+
+    // 深層連結：?session=<SessionId> 直接開該會話
+    const sid0 = (sp.get('session') || '').trim();
+    const kw0  = (sp.get('kw') || '').trim();
+    const role0 = (sp.get('role') || '').trim();
+    const sort0 = sp.get('sort');
+    if (role0) document.getElementById('role').value = role0;
+    if (kw0) document.getElementById('kw').value = kw0;
+    if (sid0) {
+      if (![...document.getElementById('session').options].some(o => o.value === sid0)) {
+        const o = document.createElement('option');
+        o.value = sid0; o.textContent = '指定會話';
+        document.getElementById('session').appendChild(o);
+      }
+      document.getElementById('session').value = sid0;
+      if (!sort0) document.getElementById('sort').value = 'asc';
+    }
+    if (sort0 === 'asc' || sort0 === 'desc') document.getElementById('sort').value = sort0;
+
+    if (kw0 || sid0) return doSearch(parseInt(sp.get('page') || '1', 10) || 1);
+    renderSessionGrid();
   }catch(e){
     document.getElementById('totalInfo').textContent = '載入失敗：' + e.message;
   }
 }
 
+function libSessions(){
+  return META.sessions.filter(s => !LIB || (LIB === 'pipi' ? s.account === 'pipi' : s.account !== 'pipi'));
+}
+
 function fillSessions(account){
   const sel = document.getElementById('session');
   sel.innerHTML = '<option value="">全部會話</option>';
-  META.sessions
+  libSessions()
     .filter(s => !account || s.account === account)
     .forEach(s=>{
       const o = document.createElement('option');
@@ -207,8 +282,34 @@ function fillSessions(account){
     });
 }
 
+/* ---------- 會話清單（一個會話一個連結） ---------- */
+function renderSessionGrid(){
+  const box = document.getElementById('results');
+  const list = libSessions();
+  document.getElementById('summary').innerHTML =
+    `本庫共 <b class="text-warning">${list.length}</b> 個會話，點卡片即開啟該會話（一個會話一個連結）。`;
+  document.getElementById('pager').innerHTML = '';
+  if (!list.length) { box.innerHTML = '<div class="empty">沒有會話</div>'; return; }
+
+  box.innerHTML = '<div class="row g-3">' + list.map(s => `
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="sess-card d-flex flex-column">
+        <a class="sess-title title-link" href="${sessionHref(s.id)}"><i class="fa-regular fa-comments me-1 text-info"></i>${esc(s.title)}</a>
+        <div class="sess-meta mt-2">
+          <span class="badge badge-acc me-1">${esc(s.account)}</span>
+          <span class="text-warning fw-bold">${s.count}</span> 則
+        </div>
+        <div class="sess-meta">${esc((s.start || '').slice(0, 10))} ~ ${esc((s.end || '').slice(0, 10))}</div>
+        <div class="mt-2">
+          <a class="btn btn-sm btn-outline-info" href="${sessionHref(s.id)}"><i class="fa-solid fa-folder-open me-1"></i>開啟會話</a>
+        </div>
+      </div>
+    </div>`).join('') + '</div>';
+}
+
 function onAccountChange(){
   fillSessions(q('account'));
+  document.getElementById('session').value = '';
   doSearch(1);
 }
 
@@ -217,24 +318,42 @@ function onSortChange(){
   doSearch(1);
 }
 
+function onSessionChange(){
+  const sid = q('session');
+  if (sid && !q('kw')) document.getElementById('sort').value = 'asc';
+  doSearch(1);
+}
+
 function resetAll(){
   ['kw','from','to'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('account').value = '';
   document.getElementById('role').value = '';
-  fillSessions('');
+  document.getElementById('sort').value = 'desc';
+  fillSessions(LIB === 'pipi' ? 'pipi' : '');
   document.getElementById('session').value = '';
-  doSearch(1);
+  document.getElementById('summary').textContent = '準備就緒';
+  renderSessionGrid();
+  syncUrl();
 }
 
 /* ---------- 搜尋 ---------- */
 async function doSearch(page){
   CURRENT_PAGE = page || 1;
+  const kw = q('kw'), sid = q('session');
+
+  if (!kw && !sid && !q('role') && !q('from') && !q('to')) { renderSessionGrid(); syncUrl(); return; }
+
+  // 本庫鎖定：workbuddy → 丟 account=workbuddy 給 API（不含皮皮）
+  let acct;
+  if (LIB === 'pipi') acct = 'pipi';
+  else if (LIB === 'workbuddy') acct = q('account') || 'workbuddy';
+  else acct = q('account');
 
   const params = new URLSearchParams({
     action: 'search',
-    kw: q('kw'),
-    account: q('account'),
-    session: q('session'),
+    kw: kw,
+    account: acct,
+    session: sid,
     role: q('role'),
     from: q('from'),
     to: q('to'),
@@ -247,6 +366,7 @@ async function doSearch(page){
   const box = document.getElementById('results');
   spinner.classList.remove('d-none');
   document.getElementById('summary').textContent = '查詢中…';
+  syncUrl();
 
   try{
     const r = await fetch(`${API}?${params}`);
@@ -256,9 +376,14 @@ async function doSearch(page){
 
     spinner.classList.add('d-none');
 
-    const kw = q('kw');
     const sortArrow = document.getElementById('sort').value === 'asc' ? '↑ 由舊到新' : '↓ 最新在前';
+    let head = '';
+    if (sid) {
+      const s = META.sessions.find(x => x.id === sid);
+      head = `會話：<b class="text-info">${esc(s ? s.title : sid)}</b> ｜ `;
+    }
     document.getElementById('summary').innerHTML =
+      head +
       `共 <b class="text-warning">${(data.total||0).toLocaleString()}</b> 筆` +
       (data.pages > 1 ? ` ｜ 第 ${data.page} / ${data.pages} 頁` : '') +
       ` ｜ <span class="text-info">${sortArrow}</span>`;
@@ -272,7 +397,7 @@ async function doSearch(page){
     box.innerHTML = data.items.map(it => {
       PREVIEWS[it.id] = it.preview;
 
-      const isUser = it.role === 'USER';
+      const isUser = String(it.role || '').toUpperCase() === 'USER';
       const roleBadge = isUser
         ? '<span class="badge badge-user"><i class="fa-solid fa-user me-1"></i>USER</span>'
         : '<span class="badge badge-model"><i class="fa-solid fa-robot me-1"></i>MODEL</span>';
@@ -288,7 +413,7 @@ async function doSearch(page){
           <div>
             ${roleBadge}
             <span class="badge badge-acc ms-1">${esc(it.account)}</span>
-            <span class="fw-bold ms-2 text-white">${esc(it.sessionTitle)}</span>
+            <a class="fw-bold ms-2 title-link" href="${sessionHref(it.sessionId)}" title="開啟此會話（一個會話一個連結）">${esc(it.sessionTitle)}</a>
             <span class="meta ms-2">#${it.msgIndex}</span>
           </div>
           <div class="meta text-end">
@@ -299,7 +424,7 @@ async function doSearch(page){
         <div class="msg-text" id="t${it.id}">${highlight(it.snippet, kw)}</div>
         <div class="d-flex justify-content-between align-items-center mt-2 flex-wrap gap-1">
           <div class="meta">
-            <i class="fa-regular fa-file-lines me-1"></i>${it.charCount.toLocaleString()} 字
+            <i class="fa-regular fa-file-lines me-1"></i>${(it.charCount||0).toLocaleString()} 字
             ${toolChip}${ctxChip}
           </div>
           <div>
@@ -366,6 +491,26 @@ async function showFull(id){
   }
 }
 
+/* ---------- 連結同步 / 複製 ---------- */
+function syncUrl(){
+  const p = new URLSearchParams();
+  if (LIB) p.set('lib', LIB);
+  if (q('kw')) p.set('kw', q('kw'));
+  if (q('session')) p.set('session', q('session'));
+  if (q('role')) p.set('role', q('role'));
+  if (q('from')) p.set('from', q('from'));
+  if (q('to')) p.set('to', q('to'));
+  if (q('sort') !== 'desc') p.set('sort', q('sort'));
+  if (CURRENT_PAGE > 1) p.set('page', CURRENT_PAGE);
+  const qs = p.toString();
+  history.replaceState(null, '', qs ? '?' + qs : location.pathname);
+}
+function copyLink(){
+  const url = location.href;
+  if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => alert('已複製連結：\n' + url));
+  else prompt('複製連結', url);
+}
+
 /* ---------- Enter 搜尋 ---------- */
 document.getElementById('kw').addEventListener('keypress', e=>{
   if (e.key === 'Enter') doSearch(1);
@@ -377,7 +522,7 @@ try{
   if (saved === 'asc' || saved === 'desc') document.getElementById('sort').value = saved;
 }catch(e){}
 
-loadMeta().then(()=>doSearch(1));
+loadMeta();
 </script>
 </body>
 </html>

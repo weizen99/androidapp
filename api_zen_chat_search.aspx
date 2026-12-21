@@ -119,6 +119,7 @@
                         { "id",      dr["SessionId"].ToString() },
                         { "title",   dr["Title"] == DBNull.Value ? "" : dr["Title"].ToString() },
                         { "account", dr["Account"] == DBNull.Value ? "" : dr["Account"].ToString() },
+                        { "lib",     (dr["Account"] == DBNull.Value ? "" : dr["Account"].ToString()) == "pipi" ? "pipi" : "workbuddy" },
                         { "count",   Convert.ToInt32(dr["Cnt"]) },
                         { "start",   dr["StartTime"] == DBNull.Value ? "" : Convert.ToDateTime(dr["StartTime"]).ToString("yyyy-MM-dd HH:mm") },
                         { "end",     dr["EndTime"] == DBNull.Value ? "" : Convert.ToDateTime(dr["EndTime"]).ToString("yyyy-MM-dd HH:mm") }
@@ -141,6 +142,9 @@
     {
         string kw      = (Request.QueryString["kw"] ?? "").Trim();
         string account = (Request.QueryString["account"] ?? "").Trim();
+        // account=workbuddy → 只查 WorkBuddy 兩個帳號（main / weizen99），不含皮皮
+        int wbOnly = 0;
+        if (account.Equals("workbuddy", StringComparison.OrdinalIgnoreCase)) { wbOnly = 1; account = ""; }
         string session = (Request.QueryString["session"] ?? "").Trim();
         string from    = (Request.QueryString["from"] ?? "").Trim();
         string to      = (Request.QueryString["to"] ?? "").Trim();
@@ -162,6 +166,7 @@
         if (hasTo) dtTo = dtTo.AddDays(1);   // 含當天
 
         string where = @" WHERE 1=1
+            AND (@wbOnly = 0 OR Account <> 'pipi')
             AND (@kw = '' OR MsgContent LIKE @kwLike OR SessionTitle LIKE @kwLike)
             AND (@acct = '' OR Account = @acct)
             AND (@sid = '' OR SessionId = @sid)
@@ -178,7 +183,7 @@
 
             using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM " + AllLogsSql + where, conn))
             {
-                AddParams(cmd, kw, account, session, role, hasFrom, dtFrom, hasTo, dtTo);
+                AddParams(cmd, kw, account, session, role, hasFrom, dtFrom, hasTo, dtTo, wbOnly);
                 total = Convert.ToInt32(cmd.ExecuteScalar());
             }
 
@@ -193,7 +198,7 @@
 
                 using (SqlCommand cmd = new SqlCommand(sql, conn))
                 {
-                    AddParams(cmd, kw, account, session, role, hasFrom, dtFrom, hasTo, dtTo);
+                    AddParams(cmd, kw, account, session, role, hasFrom, dtFrom, hasTo, dtTo, wbOnly);
                     cmd.Parameters.Add("@offset", SqlDbType.Int).Value = offset;
                     cmd.Parameters.Add("@size", SqlDbType.Int).Value = size;
 
@@ -274,8 +279,9 @@
     // 共用
     // =========================================================================
     private void AddParams(SqlCommand cmd, string kw, string account, string session,
-                           string role, bool hasFrom, DateTime dtFrom, bool hasTo, DateTime dtTo)
+                           string role, bool hasFrom, DateTime dtFrom, bool hasTo, DateTime dtTo, int wbOnly = 0)
     {
+        cmd.Parameters.Add("@wbOnly", SqlDbType.Int).Value = wbOnly;
         cmd.Parameters.Add("@kw", SqlDbType.NVarChar, 400).Value = kw;
         cmd.Parameters.Add("@kwLike", SqlDbType.NVarChar, 420).Value = "%" + kw + "%";
         cmd.Parameters.Add("@acct", SqlDbType.VarChar, 64).Value = account;

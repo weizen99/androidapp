@@ -4,16 +4,26 @@
 <%@ Import Namespace="System.Data.SqlClient" %>
 <%@ Import Namespace="System.Web.Script.Serialization" %>
 <%@ Import Namespace="System.Collections.Generic" %>
+<%@ Import Namespace="System.IO" %>
 
 <%--
 =============================================================================
-  api_chat_search.aspx ── 舊對話庫（Gemini 時期）查詢 API
+  api_chat_search.aspx ── 對話庫 A：Gemini 時期（Google AI Studio）
   資料來源：stockchange.dbo.AI_Studio_ChatLogs
+  原始匯出檔：androidapp/Google AI Studioinfo/<FileName>
 
-  向後相容：不帶 page 參數時，仍回傳原本的扁平陣列（既有頁面不受影響）
-  新增功能：帶 page 參數 → 回傳分頁物件；支援 sort=asc|desc
+  action=sessions 會話清單（一個會話一筆，含則數、起訖、原檔連結）
+  action=search   分頁搜尋（kw / session / role / page / pageSize / sort）
+                  不帶 page 時維持舊版扁平陣列（相容舊頁面）
+  action=full     取單則完整內容（id = LogID）
 
-  action=full&id=LogID   取單則完整內容
+  修正（2026-12-21）：
+  1. 搜尋會話標題時不再「整段會話 390 筆全倒出來」假裝命中 → 改回傳 sessionHit，
+     由前端顯示「找到會話 → 開啟會話／看原檔」，搜尋結果只列真正含關鍵字的訊息。
+  2. Role 正規化：user/USER → USER，其餘（model/assistant/MODEL）→ MODEL。
+  3. 排序改用 TRY_CONVERT(datetime2)（空字串與 Z 結尾時間都能排），
+     並以 COUNT(*) OVER() 一次取得總筆數（少掃一次 11,000 筆全表）。
+  4. 新增 session 參數：?session=<SessionTitle> 直接開某個會話（一個連結對應一個會話）。
 =============================================================================
 --%>
 
@@ -23,10 +33,17 @@
     private const int MaxPageSize = 50;
     private const int SnippetLen = 400;
     private const int PreviewLen = 4000;
+    private const string ExportDir = "Google AI Studioinfo";
 
-    // MsgTime 有近 3 成是空字串 → 用 FileModifyTime 補位，避免舊資料全擠在最前面
-    private const string OrderExpr =
-        "ISNULL(NULLIF(MsgTime, ''), CONVERT(varchar(19), FileModifyTime, 120))";
+    // MsgTime 有近 3 成是空字串 → 用 FileModifyTime 補位；Z 結尾視為 UTC 轉 +8
+    private const string TimeExpr =
+        "COALESCE(CASE WHEN LTRIM(RTRIM(ISNULL(MsgTime,''))) LIKE '%Z' " +
+        "THEN DATEADD(hour, 8, TRY_CONVERT(datetime2, LEFT(LTRIM(RTRIM(MsgTime)), 19))) " +
+        "ELSE TRY_CONVERT(datetime2, NULLIF(LTRIM(RTRIM(MsgTime)), '')) END, FileModifyTime)";
+
+    // user/USER → USER；model/assistant/MODEL → MODEL
+    private const string RoleExpr =
+        "CASE WHEN UPPER(LTRIM(RTRIM(ISNULL(Role,'')))) = 'USER' THEN 'USER' ELSE 'MODEL' END";
 
     protected void Page_Load(object sender, EventArgs e)
     {
@@ -43,24 +60,86 @@
         try
         {
             if (action == "full") { WriteFull(); return; }
+            if (action == "sessions") { WriteSessions(); return; }
 
-            if (string.IsNullOrEmpty(kw))
-            {
-                Response.Write("[]");
-                return;
-            }
-
-            // 帶 page 參數 → 分頁模式；否則維持舊行為
-            bool paged = !string.IsNullOrEmpty(Request.QueryString["page"]);
+            // 帶 page 參數（或帶 session）→ 分頁模式；否則維持舊行為
+            bool paged = !string.IsNullOrEmpty(Request.QueryString["page"])
+                      || !string.IsNullOrEmpty(Request.QueryString["session"]);
             string sort = (Request.QueryString["sort"] ?? "desc").Trim().ToLower() == "asc" ? "ASC" : "DESC";
 
             if (paged) WritePaged(kw, sort);
+            else if (string.IsNullOrEmpty(kw)) { Response.Write("[]"); }
             else WriteLegacy(kw, sort);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            Response.Write("[]");
+            WriteJson(new Dictionary<string, object> {
+                { "error", ex.Message },
+                { "total", 0 },
+                { "items", new List<object>() }
+            });
         }
+    }
+
+    // =========================================================================
+    // action=sessions ── 會話清單（一個會話一筆，帶原檔連結）
+    // =========================================================================
+    private void WriteSessions()
+    {
+        var list = new List<object>();
+        string sql = @"SELECT SessionTitle, COUNT(*) AS Cnt,
+                              MIN(" + TimeExpr + @") AS StartTime,
+                              MAX(" + TimeExpr + @") AS EndTime,
+                              MAX(FileName) AS FileName,
+                              MAX(MsgIndex) AS MaxMsgIndex
+                       FROM dbo.AI_Studio_ChatLogs
+                       GROUP BY SessionTitle
+                       ORDER BY MAX(" + TimeExpr + ") DESC";
+
+        using (SqlConnection conn = new SqlConnection(ConnStr))
+        {
+            conn.Open();
+            using (SqlCommand cmd = new SqlCommand(sql, conn))
+            using (SqlDataReader dr = cmd.ExecuteReader())
+            {
+                while (dr.Read())
+                {
+                    string fileName = dr["FileName"] == DBNull.Value ? "" : dr["FileName"].ToString();
+                    list.Add(new Dictionary<string, object> {
+                        { "title",    dr["SessionTitle"] == DBNull.Value ? "" : dr["SessionTitle"].ToString() },
+                        { "count",    Convert.ToInt32(dr["Cnt"]) },
+                        { "start",    FmtTime(dr["StartTime"]) },
+                        { "end",      FmtTime(dr["EndTime"]) },
+                        { "fileName", fileName },
+                        { "exportUrl", ExportUrl(fileName) }
+                    });
+                }
+            }
+        }
+
+        WriteJson(new Dictionary<string, object> { { "sessions", list }, { "total", list.Count } });
+    }
+
+    private string ExportUrl(string fileName)
+    {
+        if (string.IsNullOrEmpty(fileName)) return "";
+        if (!fileName.EndsWith(".html", StringComparison.OrdinalIgnoreCase)) return "";
+        try
+        {
+            string phys = Server.MapPath("~/" + ExportDir + "/" + fileName);
+            if (!File.Exists(phys)) return "";
+            return ExportDir + "/" + Uri.EscapeDataString(fileName);
+        }
+        catch { return ""; }
+    }
+
+    private static string FmtTime(object o)
+    {
+        if (o == null || o == DBNull.Value) return "";
+        DateTime dt;
+        if (o is DateTime) dt = (DateTime)o;
+        else if (!DateTime.TryParse(o.ToString(), out dt)) return "";
+        return dt.ToString("yyyy-MM-dd HH:mm");
     }
 
     // =========================================================================
@@ -68,22 +147,14 @@
     // =========================================================================
     private void WriteLegacy(string kw, string sort)
     {
-        bool exact = IsExactSession(kw);
-        string sql = exact
-            ? @"SELECT TOP 2000 SessionTitle, MsgIndex, Role, MsgTime,
-                       MentionedPrograms, ImageUrls, MsgContent,
-                       CONVERT(varchar, FileModifyTime, 120) AS FileModifyTime
-                FROM dbo.AI_Studio_ChatLogs
-                WHERE SessionTitle = @kw
-                ORDER BY " + OrderExpr + " " + sort + ", MsgIndex " + sort
-            : @"SELECT TOP 2000 SessionTitle, MsgIndex, Role, MsgTime,
+        string sql = @"SELECT TOP 2000 SessionTitle, MsgIndex, " + RoleExpr + @" AS Role, MsgTime,
                        MentionedPrograms, ImageUrls, MsgContent,
                        CONVERT(varchar, FileModifyTime, 120) AS FileModifyTime
                 FROM dbo.AI_Studio_ChatLogs
                 WHERE MentionedPrograms LIKE @kwLike
                    OR MsgContent LIKE @kwLike
                    OR SessionTitle LIKE @kwLike
-                ORDER BY " + OrderExpr + " " + sort + ", MsgIndex " + sort;
+                ORDER BY " + TimeExpr + " " + sort + ", MsgIndex " + sort;
 
         var list = new List<object>();
 
@@ -92,7 +163,7 @@
             conn.Open();
             using (SqlCommand cmd = new SqlCommand(sql, conn))
             {
-                AddKw(cmd, kw, exact);
+                cmd.Parameters.Add("@kwLike", SqlDbType.NVarChar, 420).Value = "%" + kw + "%";
 
                 using (SqlDataReader dr = cmd.ExecuteReader())
                 {
@@ -119,44 +190,83 @@
         if (size > MaxPageSize) size = MaxPageSize;
         int offset = (page - 1) * size;
 
-        bool exact = IsExactSession(kw);
+        string session = (Request.QueryString["session"] ?? "").Trim();
+        string role = (Request.QueryString["role"] ?? "").Trim().ToUpper();
 
-        string where = exact
-            ? " WHERE SessionTitle = @kw "
-            : " WHERE MentionedPrograms LIKE @kwLike OR MsgContent LIKE @kwLike OR SessionTitle LIKE @kwLike ";
+        string where = " WHERE 1=1 ";
+        if (session != "") where += " AND SessionTitle = @session ";
+        // 訊息命中只看內文與提及程式；會話標題命中另外用 sessionHits 呈現（不再把整段會話倒成一堆結果）
+        if (kw != "") where += " AND (MsgContent LIKE @kwLike OR MentionedPrograms LIKE @kwLike) ";
+        if (role == "USER" || role == "MODEL") where += " AND (" + RoleExpr + ") = @role ";
 
         var items = new List<object>();
+        var sessionHits = new List<object>();
         int total = 0;
 
         using (SqlConnection conn = new SqlConnection(ConnStr))
         {
             conn.Open();
 
-            using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM dbo.AI_Studio_ChatLogs" + where, conn))
+            string sql = @"SELECT LogID, SessionTitle, MsgIndex, " + RoleExpr + @" AS Role, MsgTime,
+                                  MentionedPrograms, ImageUrls, MsgContent, FileName,
+                                  CONVERT(varchar, FileModifyTime, 120) AS FileModifyTime,
+                                  COUNT(*) OVER() AS TotalRows
+                           FROM dbo.AI_Studio_ChatLogs" + where +
+                         " ORDER BY " + TimeExpr + " " + sort + ", MsgIndex " + sort +
+                         " OFFSET @offset ROWS FETCH NEXT @size ROWS ONLY";
+
+            using (SqlCommand cmd = new SqlCommand(sql, conn))
             {
-                AddKw(cmd, kw, exact);
-                total = Convert.ToInt32(cmd.ExecuteScalar());
+                AddFilterParams(cmd, kw, session, role);
+                cmd.Parameters.Add("@offset", SqlDbType.Int).Value = offset;
+                cmd.Parameters.Add("@size", SqlDbType.Int).Value = size;
+
+                using (SqlDataReader dr = cmd.ExecuteReader())
+                {
+                    while (dr.Read())
+                    {
+                        total = Convert.ToInt32(dr["TotalRows"]);
+                        items.Add(ReadRow(dr, true, kw));
+                    }
+                }
             }
 
-            if (total > 0)
+            // 超出頁碼範圍（0 列）或完全沒資料 → 另外取總數
+            if (items.Count == 0)
             {
-                string sql = @"SELECT LogID, SessionTitle, MsgIndex, Role, MsgTime,
-                                      MentionedPrograms, ImageUrls, MsgContent,
-                                      CONVERT(varchar, FileModifyTime, 120) AS FileModifyTime
-                               FROM dbo.AI_Studio_ChatLogs" + where +
-                             " ORDER BY " + OrderExpr + " " + sort + ", MsgIndex " + sort +
-                             " OFFSET @offset ROWS FETCH NEXT @size ROWS ONLY";
-
-                using (SqlCommand cmd = new SqlCommand(sql, conn))
+                using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM dbo.AI_Studio_ChatLogs" + where, conn))
                 {
-                    AddKw(cmd, kw, exact);
-                    cmd.Parameters.Add("@offset", SqlDbType.Int).Value = offset;
-                    cmd.Parameters.Add("@size", SqlDbType.Int).Value = size;
+                    AddFilterParams(cmd, kw, session, role);
+                    total = Convert.ToInt32(cmd.ExecuteScalar());
+                }
+            }
 
+            // 關鍵字符合會話標題（完整或部分）→ 另外列出「符合的會話」卡片，點了直接開該會話
+            if (kw != "" && session == "")
+            {
+                string hitSql = @"SELECT TOP 20 SessionTitle, COUNT(*) AS Cnt, MAX(FileName) AS FileName,
+                                         MIN(" + TimeExpr + @") AS StartTime, MAX(" + TimeExpr + @") AS EndTime
+                                  FROM dbo.AI_Studio_ChatLogs
+                                  WHERE SessionTitle LIKE @kwLike
+                                  GROUP BY SessionTitle
+                                  ORDER BY CASE WHEN SessionTitle = @kw THEN 0 ELSE 1 END, COUNT(*) DESC";
+                using (SqlCommand cmd = new SqlCommand(hitSql, conn))
+                {
+                    cmd.Parameters.Add("@kwLike", SqlDbType.NVarChar, 420).Value = "%" + kw + "%";
+                    cmd.Parameters.Add("@kw", SqlDbType.NVarChar, 400).Value = kw;
                     using (SqlDataReader dr = cmd.ExecuteReader())
                     {
                         while (dr.Read())
-                            items.Add(ReadRow(dr, true, kw));
+                        {
+                            string fn = dr["FileName"] == DBNull.Value ? "" : dr["FileName"].ToString();
+                            sessionHits.Add(new Dictionary<string, object> {
+                                { "title", dr["SessionTitle"].ToString() },
+                                { "count", Convert.ToInt32(dr["Cnt"]) },
+                                { "start", FmtTime(dr["StartTime"]) },
+                                { "end", FmtTime(dr["EndTime"]) },
+                                { "exportUrl", ExportUrl(fn) }
+                            });
+                        }
                     }
                 }
             }
@@ -167,8 +277,17 @@
             { "page", page },
             { "pageSize", size },
             { "pages", (int)Math.Ceiling(total / (double)size) },
+            { "session", session },
+            { "sessionHits", sessionHits },
             { "items", items }
         });
+    }
+
+    private void AddFilterParams(SqlCommand cmd, string kw, string session, string role)
+    {
+        if (kw != "") cmd.Parameters.Add("@kwLike", SqlDbType.NVarChar, 420).Value = "%" + kw + "%";
+        if (session != "") cmd.Parameters.Add("@session", SqlDbType.NVarChar, 400).Value = session;
+        if (role == "USER" || role == "MODEL") cmd.Parameters.Add("@role", SqlDbType.VarChar, 10).Value = role;
     }
 
     // =========================================================================
@@ -212,9 +331,10 @@
         string programs = dr["MentionedPrograms"] == DBNull.Value ? "" : dr["MentionedPrograms"].ToString();
         string imgs = dr["ImageUrls"] == DBNull.Value ? "" : dr["ImageUrls"].ToString();
         string fmt = dr["FileModifyTime"] == DBNull.Value ? "" : dr["FileModifyTime"].ToString();
+        string title = dr["SessionTitle"] == DBNull.Value ? "" : dr["SessionTitle"].ToString();
 
         var row = new Dictionary<string, object> {
-            { "SessionTitle",      dr["SessionTitle"] == DBNull.Value ? "" : dr["SessionTitle"].ToString() },
+            { "SessionTitle",      title },
             { "MsgIndex",          dr["MsgIndex"] },
             { "Role",              dr["Role"].ToString() },
             { "MsgTime",           mt },
@@ -231,6 +351,9 @@
             row["snippet"] = MakeSnippet(content, kw);
             row["preview"] = content.Length > PreviewLen ? content.Substring(0, PreviewLen) : content;
             row["truncated"] = content.Length > PreviewLen;
+            string fn = "";
+            try { fn = dr["FileName"] == DBNull.Value ? "" : dr["FileName"].ToString(); } catch { }
+            row["exportUrl"] = ExportUrl(fn);
         }
         else
         {
@@ -238,25 +361,6 @@
         }
 
         return row;
-    }
-
-    private bool IsExactSession(string kw)
-    {
-        using (SqlConnection conn = new SqlConnection(ConnStr))
-        {
-            conn.Open();
-            using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM dbo.AI_Studio_ChatLogs WHERE SessionTitle = @t", conn))
-            {
-                cmd.Parameters.Add("@t", SqlDbType.NVarChar, 400).Value = kw;
-                return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
-            }
-        }
-    }
-
-    private void AddKw(SqlCommand cmd, string kw, bool exact)
-    {
-        if (exact) cmd.Parameters.Add("@kw", SqlDbType.NVarChar, 400).Value = kw;
-        else cmd.Parameters.Add("@kwLike", SqlDbType.NVarChar, 420).Value = "%" + kw + "%";
     }
 
     private static int ParseInt(string s, int def)
