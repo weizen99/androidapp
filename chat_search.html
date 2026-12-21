@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Zen AI Studio 知識庫秒查大屏 · Gemini 對話庫</title>
+    <link rel="icon" href="data:,">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -58,10 +59,15 @@
             <input type="text" id="keywordInput" class="form-control bg-dark text-white border-secondary" placeholder="輸入程式檔名、報錯、關鍵字；或直接輸入完整會話標題..." autofocus>
             <button class="btn btn-info px-4 fw-bold" onclick="doSearch(1)"><i class="fa-solid fa-bolt me-1"></i>秒查</button>
         </div>
-        <div class="row g-2 mb-3">
-            <div class="col-12 col-md-5">
+        <div class="row g-2 mb-2">
+            <div class="col-12 col-md-4">
                 <select id="sessionSelect" class="form-select" onchange="onSessionChange()" title="會話（一個會話一個連結）">
                     <option value="">全部會話（載入中…）</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-4">
+                <select id="fileSelect" class="form-select" onchange="onFileChange()" title="FileName（同一檔名只列一筆）">
+                    <option value="">全部檔案（載入中…）</option>
                 </select>
             </div>
             <div class="col-6 col-md-2">
@@ -72,20 +78,22 @@
                 </select>
             </div>
             <div class="col-6 col-md-2">
-                <select id="sortSelect" class="form-select" onchange="onSortChange()" title="排序方向">
-                    <option value="desc">↓ 最新在前</option>
-                    <option value="asc">↑ 由舊到新</option>
-                </select>
-            </div>
-            <div class="col-6 col-md-2">
                 <select id="pageSizeSelect" class="form-select" onchange="doSearch(1)">
                     <option value="10">10 筆 / 頁</option>
                     <option value="20" selected>20 筆 / 頁</option>
                     <option value="50">50 筆 / 頁</option>
                 </select>
             </div>
-            <div class="col-6 col-md-1 d-grid">
-                <button class="btn btn-outline-secondary" onclick="resetAll()" title="重設"><i class="fa-solid fa-rotate-left"></i></button>
+        </div>
+        <div class="row g-2 mb-3">
+            <div class="col-6 col-md-2">
+                <select id="sortSelect" class="form-select" onchange="onSortChange()" title="排序方向">
+                    <option value="desc">↓ 最新在前</option>
+                    <option value="asc">↑ 由舊到新</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2 d-grid">
+                <button class="btn btn-outline-secondary" onclick="resetAll()" title="重設"><i class="fa-solid fa-rotate-left me-1"></i>重設</button>
             </div>
         </div>
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -138,6 +146,7 @@
     const TRUNCATED = {};     // LogID → 是否還有更長內容
     const EXPORTS = {};       // SessionTitle → 原檔 URL
     let SESSIONS = [];
+    let FILES = [];
     let CURRENT_KW = '';
     let CURRENT_PAGE = 1;
 
@@ -172,8 +181,32 @@
                 o.textContent = `${s.title}（${s.count} 則 · ${(s.end || '').slice(0, 10)}）`;
                 sel.appendChild(o);
             });
+
+            // FileName 下拉：去重，同一檔名只一筆
+            const fmap = new Map();
+            (d.files || []).forEach(f => {
+                if (f.fileName && !fmap.has(f.fileName)) fmap.set(f.fileName, { fileName: f.fileName, count: f.count, sessions: f.sessions });
+            });
+            // 保險：若 API 沒回 files，就從 sessions 去重
+            if (!fmap.size) {
+                SESSIONS.forEach(s => {
+                    if (!s.fileName) return;
+                    if (!fmap.has(s.fileName)) fmap.set(s.fileName, { fileName: s.fileName, count: 0, sessions: 0 });
+                    const x = fmap.get(s.fileName); x.count += s.count; x.sessions += 1;
+                });
+            }
+            FILES = [...fmap.values()].sort((a, b) => (b.count || 0) - (a.count || 0));
+            const fsel = document.getElementById('fileSelect');
+            fsel.innerHTML = `<option value="">全部檔案（${FILES.length} 個）</option>`;
+            FILES.forEach(f => {
+                const o = document.createElement('option');
+                o.value = f.fileName;
+                o.textContent = `${f.fileName}（${f.count} 則${f.sessions > 1 ? ' · ' + f.sessions + ' 會話' : ''}）`;
+                fsel.appendChild(o);
+            });
         } catch (e) {
             document.getElementById('sessionSelect').innerHTML = '<option value="">會話清單載入失敗</option>';
+            document.getElementById('fileSelect').innerHTML = '<option value="">檔案清單載入失敗</option>';
         }
     }
 
@@ -205,7 +238,8 @@
     async function doSearch(page) {
         const kw = val('keywordInput');
         const session = val('sessionSelect');
-        if (!kw && !session) { renderSessionGrid(); syncUrl(); return; }
+        const file = val('fileSelect');
+        if (!kw && !session && !file) { renderSessionGrid(); syncUrl(); return; }
 
         CURRENT_KW = kw;
         CURRENT_PAGE = page || 1;
@@ -216,7 +250,7 @@
         const pager = document.getElementById('pager');
 
         spinner.classList.remove('d-none');
-        summary.innerText = `正在檢索中${session ? '【' + session + '】' : ''}${kw ? '【' + kw + '】' : ''}...`;
+        summary.innerText = `正在檢索中${session ? '【' + session + '】' : ''}${file ? '【' + file + '】' : ''}${kw ? '【' + kw + '】' : ''}...`;
         container.innerHTML = '';
         pager.innerHTML = '';
         document.getElementById('sessionHit').innerHTML = '';
@@ -224,6 +258,7 @@
         const params = new URLSearchParams({
             kw: kw,
             session: session,
+            file: file,
             role: val('roleSelect'),
             page: CURRENT_PAGE,
             pageSize: val('pageSizeSelect'),
@@ -264,6 +299,8 @@
             let head = '';
             if (session) {
                 head = `會話：<span class="text-info fw-bold">${escapeHtml(session)}</span> ｜ `;
+            } else if (file) {
+                head = `檔案：<span class="text-info fw-bold">${escapeHtml(file)}</span> ｜ `;
             }
             summary.innerHTML = head
                 + `${kw ? '含「' + escapeHtml(kw) + '」' : '全部訊息'} `
@@ -368,15 +405,22 @@
     }
     function onSessionChange() {
         const s = val('sessionSelect');
+        if (s) document.getElementById('fileSelect').value = '';
         if (s && !val('keywordInput')) {
             // 開會話：預設由舊到新順讀
             document.getElementById('sortSelect').value = 'asc';
         }
         doSearch(1);
     }
+    function onFileChange() {
+        const f = val('fileSelect');
+        if (f) document.getElementById('sessionSelect').value = '';
+        doSearch(1);
+    }
     function resetAll() {
         document.getElementById('keywordInput').value = '';
         document.getElementById('sessionSelect').value = '';
+        document.getElementById('fileSelect').value = '';
         document.getElementById('roleSelect').value = '';
         document.getElementById('resultSummary').textContent = '準備就緒，請輸入關鍵字檢索，或直接點選下方會話。';
         renderSessionGrid();
@@ -385,6 +429,7 @@
     function quickSearch(tag) {
         document.getElementById('keywordInput').value = tag;
         document.getElementById('sessionSelect').value = '';
+        document.getElementById('fileSelect').value = '';
         doSearch(1);
     }
     function copyLink() {
@@ -394,12 +439,13 @@
     }
     function syncUrl() {
         const p = new URLSearchParams();
-        const kw = val('keywordInput'), session = val('sessionSelect');
+        const kw = val('keywordInput'), session = val('sessionSelect'), file = val('fileSelect');
         if (kw) p.set('kw', kw);
         if (session) p.set('session', session);
+        if (file) p.set('file', file);
         if (val('roleSelect')) p.set('role', val('roleSelect'));
         if (val('sortSelect') !== 'desc') p.set('sort', val('sortSelect'));
-        if (CURRENT_PAGE > 1 && (kw || session)) p.set('page', CURRENT_PAGE);
+        if (CURRENT_PAGE > 1 && (kw || session || file)) p.set('page', CURRENT_PAGE);
         const qs = p.toString();
         history.replaceState(null, '', qs ? '?' + qs : location.pathname);
     }
@@ -445,6 +491,7 @@
         const sp = new URLSearchParams(location.search);
         const kw0 = (sp.get('kw') || '').trim();
         const session0 = (sp.get('session') || '').trim();
+        const file0 = (sp.get('file') || '').trim();
         const role0 = (sp.get('role') || '').trim();
         const sort0 = sp.get('sort');
 
@@ -452,6 +499,15 @@
 
         if (role0) document.getElementById('roleSelect').value = role0;
         if (kw0) document.getElementById('keywordInput').value = kw0;
+        if (file0) {
+            const fsel = document.getElementById('fileSelect');
+            if (![...fsel.options].some(o => o.value === file0)) {
+                const o = document.createElement('option');
+                o.value = file0; o.textContent = file0;
+                fsel.appendChild(o);
+            }
+            fsel.value = file0;
+        }
         if (session0) {
             if (!SESSIONS.some(s => s.title === session0)) {
                 const o = document.createElement('option');
@@ -463,7 +519,7 @@
         }
         if (sort0 === 'asc' || sort0 === 'desc') document.getElementById('sortSelect').value = sort0;
 
-        if (kw0 || session0) doSearch(parseInt(sp.get('page') || '1', 10) || 1);
+        if (kw0 || session0 || file0) doSearch(parseInt(sp.get('page') || '1', 10) || 1);
         else renderSessionGrid();
     })();
 </script>

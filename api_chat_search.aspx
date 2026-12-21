@@ -87,6 +87,7 @@
     private void WriteSessions()
     {
         var list = new List<object>();
+        var files = new List<object>();
         string sql = @"SELECT SessionTitle, COUNT(*) AS Cnt,
                               MIN(" + TimeExpr + @") AS StartTime,
                               MAX(" + TimeExpr + @") AS EndTime,
@@ -115,9 +116,30 @@
                     });
                 }
             }
+
+            // FileName 去重清單（一個檔名一筆，CrossAccount_Sync 等多會話共用只算一次）
+            using (SqlCommand cmd = new SqlCommand(@"
+                SELECT FileName, COUNT(*) AS Cnt, COUNT(DISTINCT SessionTitle) AS Sess,
+                       MAX(" + TimeExpr + @") AS EndTime
+                FROM dbo.AI_Studio_ChatLogs
+                GROUP BY FileName
+                ORDER BY MAX(" + TimeExpr + @") DESC", conn))
+            using (SqlDataReader dr = cmd.ExecuteReader())
+            {
+                while (dr.Read())
+                {
+                    string fileName = dr["FileName"] == DBNull.Value ? "" : dr["FileName"].ToString();
+                    files.Add(new Dictionary<string, object> {
+                        { "fileName", fileName },
+                        { "count",    Convert.ToInt32(dr["Cnt"]) },
+                        { "sessions", Convert.ToInt32(dr["Sess"]) },
+                        { "end",      FmtTime(dr["EndTime"]) }
+                    });
+                }
+            }
         }
 
-        WriteJson(new Dictionary<string, object> { { "sessions", list }, { "total", list.Count } });
+        WriteJson(new Dictionary<string, object> { { "sessions", list }, { "files", files }, { "total", list.Count } });
     }
 
     private string ExportUrl(string fileName)
@@ -191,10 +213,12 @@
         int offset = (page - 1) * size;
 
         string session = (Request.QueryString["session"] ?? "").Trim();
+        string file = (Request.QueryString["file"] ?? "").Trim();
         string role = (Request.QueryString["role"] ?? "").Trim().ToUpper();
 
         string where = " WHERE 1=1 ";
         if (session != "") where += " AND SessionTitle = @session ";
+        if (file != "") where += " AND FileName = @file ";
         // 訊息命中只看內文與提及程式；會話標題命中另外用 sessionHits 呈現（不再把整段會話倒成一堆結果）
         if (kw != "") where += " AND (MsgContent LIKE @kwLike OR MentionedPrograms LIKE @kwLike) ";
         if (role == "USER" || role == "MODEL") where += " AND (" + RoleExpr + ") = @role ";
@@ -217,7 +241,7 @@
 
             using (SqlCommand cmd = new SqlCommand(sql, conn))
             {
-                AddFilterParams(cmd, kw, session, role);
+                AddFilterParams(cmd, kw, session, role, file);
                 cmd.Parameters.Add("@offset", SqlDbType.Int).Value = offset;
                 cmd.Parameters.Add("@size", SqlDbType.Int).Value = size;
 
@@ -236,7 +260,7 @@
             {
                 using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM dbo.AI_Studio_ChatLogs" + where, conn))
                 {
-                    AddFilterParams(cmd, kw, session, role);
+                    AddFilterParams(cmd, kw, session, role, file);
                     total = Convert.ToInt32(cmd.ExecuteScalar());
                 }
             }
@@ -283,10 +307,11 @@
         });
     }
 
-    private void AddFilterParams(SqlCommand cmd, string kw, string session, string role)
+    private void AddFilterParams(SqlCommand cmd, string kw, string session, string role, string file = "")
     {
         if (kw != "") cmd.Parameters.Add("@kwLike", SqlDbType.NVarChar, 420).Value = "%" + kw + "%";
         if (session != "") cmd.Parameters.Add("@session", SqlDbType.NVarChar, 400).Value = session;
+        if (!string.IsNullOrEmpty(file)) cmd.Parameters.Add("@file", SqlDbType.NVarChar, 400).Value = file;
         if (role == "USER" || role == "MODEL") cmd.Parameters.Add("@role", SqlDbType.VarChar, 10).Value = role;
     }
 
@@ -353,6 +378,7 @@
             row["truncated"] = content.Length > PreviewLen;
             string fn = "";
             try { fn = dr["FileName"] == DBNull.Value ? "" : dr["FileName"].ToString(); } catch { }
+            row["fileName"] = fn;
             row["exportUrl"] = ExportUrl(fn);
         }
         else
