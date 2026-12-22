@@ -9,23 +9,23 @@
     <hr style="border: 1px solid #334155;">
     <pre style="font-family: Consolas, monospace; white-space: pre-wrap; word-break: break-all; line-height: 1.5;"># Zen 三庫交接摘要
 
-更新時間：2026-12-22 23:51:28（自動產生，來源 stockchange.dbo.v_Zen_AllChatLogs）
+更新時間：2026-12-23 00:06:25（自動產生，來源 stockchange.dbo.v_Zen_AllChatLogs）
 線上版：https://weizen99.github.io/androidapp/memory/myword_37.html
 
 ## 一、總覽
-- WorkBuddy（workbuddy）：20 會話 / 1999 則 / 最後 2026-12-22 23:50
+- WorkBuddy（workbuddy）：20 會話 / 2000 則 / 最後 2026-12-22 23:52
 - 皮皮 Muse（pipi）：1 會話 / 100 則 / 最後 2026-12-18 16:26
-- 千問 QwenWork（qwen）：1 會話 / 2 則 / 最後 2026-12-22 22:53
+- 千問 QwenWork（qwen）：1 會話 / 4 則 / 最後 2026-12-23 00:03
 
 ## 二、各庫最新進度
 
 ### WorkBuddy（workbuddy）
 
-#### 1. 查看影片链接与拍摄进度（main｜128 則｜最後 12-22 23:50）
+#### 1. 查看影片链接与拍摄进度（main｜129 則｜最後 12-22 23:52）
 - 開頭提問：最新進度:查看影片链接与拍摄进度,剛列出修改細項 準備好就說一下
-- 最後進度（USER｜deepseek-v4.1-flash）：
-  一鍵交接摘要.bat,會先自動更新對話庫嗎
-- 全文 FullId=3845（api_zen_chat_search.aspx?action=full 帶 id=3845）
+- 最後進度（MODEL｜deepseek-v4.1-flash）：
+  答案是：**原本不會，現在已經改成會了。** 原本的 `一鍵交接摘要.bat` 只會拿資料庫「當下的內容」產生摘要，所以在千問聊完之後，如果沒有先按過 `千問對話庫_一鍵更新.bat`，新對話就不會出現在摘要裡。我剛才已經把這支 bat 改成五步全自動： 1. **[1/5] 更新 WorkBuddy 對話庫** — 執行 `import_workbuddy_chats.py --upsert`（會讀取最新的 jsonl 檔案，寫入 `Zen_ChatLogs`） 2. **[2/5] 更新千問對話庫** — 執行 `import_qwen_chats.py --upsert`（讀取 QwenWork 的 `agents.db`，寫入 `Zen_Qwen_ChatLogs`） 3. **[3/5] 產生網頁版摘要** — 寫入 myword2 id=37 4. **[4/5] 產生純文字版摘要** — 寫入 myword2 id…
+- 全文 FullId=3846（api_zen_chat_search.aspx?action=full 帶 id=3846）
 - 會話頁：https://zen2965.duckdns.org:8888/androidapp/zen_chat_search.html?lib=workbuddy
 
 #### 2. 查看影片链接与拍摄进度（weizen99｜109 則｜最後 12-21 21:51）
@@ -53,11 +53,11 @@
 
 ### 千問 QwenWork（qwen）
 
-#### 1. 询问模型信息（qwen｜2 則｜最後 12-22 22:53）
+#### 1. 询问模型信息（qwen｜4 則｜最後 12-23 00:03）
 - 開頭提問：你好,你的模型?
 - 最後進度（MODEL｜deepseek-flash）：
-  你好，我是 QwenWork，是你本機上的 AI 助理，可以幫你處理檔案、撰寫文件、分析資料、上網查詢與自動化操作等工作。 至於底層用的是哪個模型、哪個版本，我不便透露，這部分也不影響我能幫你做的事。有甚麼需要我協助的，直接說就行。
-- 全文 FullId=2000002（api_zen_chat_search.aspx?action=full 帶 id=2000002）
+  已載入（AGENTS.md、wiki/00、01_V19_0、04、MEMORY.md）並補完傳承庫：`import_workbuddy_chats.py --upsert` 回報 2,000 筆、無新資料，`myword_37.html` 已讀。 **基準日：20261222**（以下為剛實測回查） | 項目 | 實測值 | 狀態 | |---|---|---| | MasterStockAnalysis | 20261222 / 1,940 檔 | ✅ | | Pattern_W_Bottom（4P） | 20261222 / 1,190 筆 | ✅ | | Foreigner / threemasternumber | MAX 日期 20261222 | ✅ | | basicinfo | 2,002 筆 | ✅ | | TWSELending | 20261211 / 1,380 筆 | ⚠️ 停在 12/11 | |…
+- 全文 FullId=2000004（api_zen_chat_search.aspx?action=full 帶 id=2000004）
 - 會話頁：https://zen2965.duckdns.org:8888/androidapp/zen_chat_search.html?lib=qwen
 
 ## 三、查詢入口
