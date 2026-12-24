@@ -59,6 +59,7 @@
       <a id="libGemini" href="chat_search.html" class="btn btn-outline-info btn-sm"><i class="fa-solid fa-brain me-1"></i>Gemini 對話庫</a>
       <a id="libWorkbuddy" href="zen_chat_search.html?lib=workbuddy" class="btn btn-outline-info btn-sm"><i class="fa-solid fa-comments me-1"></i>WorkBuddy 對話庫</a>
       <a id="libPipi" href="zen_chat_search.html?lib=pipi" class="btn btn-outline-warning btn-sm"><i class="fa-solid fa-robot me-1"></i>皮皮對話庫</a>
+      <a id="libQwen" href="zen_chat_search.html?lib=qwen" class="btn btn-outline-success btn-sm"><i class="fa-solid fa-bolt me-1"></i>千問對話庫</a>
       <a href="../excelimport/warroom_cockpit_v3.html" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-house me-1"></i>回戰情室</a>
     </div>
   </div>
@@ -149,7 +150,7 @@
 <script>
 const API = 'api_zen_chat_search.aspx';
 let META = { accounts: [], sessions: [] };
-let LIB = '';               // '' = 全部（舊連結）｜'workbuddy'｜'pipi'
+let LIB = '';               // '' = 全部（舊連結）｜'workbuddy'｜'pipi'｜'qwen'
 let CURRENT_PAGE = 1;
 const PREVIEWS = {};        // id → 較長的預覽內容（展開時用）
 
@@ -171,8 +172,19 @@ function q(id){ return document.getElementById(id).value.trim(); }
 /* ---------- 連結（一個對話庫一個連結；一個會話一個連結） ---------- */
 function libHref(lib){
   return lib === 'pipi' ? 'zen_chat_search.html?lib=pipi'
+       : lib === 'qwen' ? 'zen_chat_search.html?lib=qwen'
        : lib === 'workbuddy' ? 'zen_chat_search.html?lib=workbuddy'
        : 'zen_chat_search.html';
+}
+/* 某帳號是否屬於目前對話庫 */
+function inLib(acc){
+  if (!LIB) return true;
+  if (LIB === 'pipi') return acc === 'pipi';
+  if (LIB === 'qwen') return acc === 'qwen';
+  return acc !== 'pipi' && acc !== 'qwen';
+}
+function libLabel(acc){
+  return acc === 'pipi' ? '皮皮 Muse' : (acc === 'qwen' ? '千問 QwenWork' : acc);
 }
 function sessionHref(sid){
   const p = new URLSearchParams();
@@ -187,53 +199,57 @@ async function loadMeta(){
     const r = await fetch(`${API}?action=meta`);
     META = await r.json();
 
-    // 對話庫鎖定：?lib=workbuddy / ?lib=pipi（相容舊的 ?account=pipi / ?account=main）
+    // 對話庫鎖定：?lib=workbuddy / ?lib=pipi / ?lib=qwen（相容舊的 ?account=pipi / ?account=main）
     const sp = new URLSearchParams(location.search);
     let wantAcc = (sp.get('account') || '').trim();
     let libParam = (sp.get('lib') || '').trim().toLowerCase();
     if (!libParam) {
       if (wantAcc === 'pipi') libParam = 'pipi';
+      else if (wantAcc === 'qwen') libParam = 'qwen';
       else if (wantAcc === 'main' || wantAcc === 'weizen99') libParam = 'workbuddy';
     }
-    LIB = (libParam === 'pipi' || libParam === 'workbuddy') ? libParam : '';
+    LIB = (libParam === 'pipi' || libParam === 'workbuddy' || libParam === 'qwen') ? libParam : '';
 
     // 標題與按鈕狀態
     const pt = document.getElementById('pageTitle');
-    document.getElementById('libGemini').className = 'btn btn-outline-info btn-sm';
+    document.getElementById('libWorkbuddy').className = 'btn btn-outline-info btn-sm';
+    document.getElementById('libPipi').className = 'btn btn-outline-warning btn-sm';
+    document.getElementById('libQwen').className = 'btn btn-outline-success btn-sm';
+    document.getElementById('libGemini').className = 'btn btn-outline-secondary btn-sm';
     if (LIB === 'pipi') {
       document.title = 'Zen AI · 皮皮對話庫 (Muse)';
       pt.innerHTML = '<i class="fa-solid fa-robot me-2"></i>皮皮對話庫 <small class="text-secondary" style="font-size:.6em;font-weight:400">Muse ✕ 皮皮軍團</small>';
       document.getElementById('libPipi').className = 'btn btn-warning btn-sm';
-      document.getElementById('libWorkbuddy').className = 'btn btn-outline-info btn-sm';
-      document.getElementById('libGemini').className = 'btn btn-outline-secondary btn-sm';
+    } else if (LIB === 'qwen') {
+      document.title = 'Zen AI · 千問對話庫 (QwenWork)';
+      pt.innerHTML = '<i class="fa-solid fa-bolt me-2"></i>千問對話庫 <small class="text-secondary" style="font-size:.6em;font-weight:400">QwenWork ✕ 千問辦公</small>';
+      document.getElementById('libQwen').className = 'btn btn-success btn-sm';
     } else if (LIB === 'workbuddy') {
       document.title = 'Zen AI · WorkBuddy 對話庫';
       pt.innerHTML = '<i class="fa-solid fa-comments me-2"></i>WorkBuddy 對話庫 <small class="text-secondary" style="font-size:.6em;font-weight:400">main ✕ weizen99</small>';
       document.getElementById('libWorkbuddy').className = 'btn btn-info btn-sm';
-      document.getElementById('libPipi').className = 'btn btn-outline-warning btn-sm';
-      document.getElementById('libGemini').className = 'btn btn-outline-secondary btn-sm';
     } else {
       document.title = 'Zen AI · 對話庫（全部）';
-      pt.innerHTML = '<i class="fa-solid fa-comments me-2"></i>對話庫 <small class="text-secondary" style="font-size:.6em;font-weight:400">WorkBuddy ✕ 皮皮（全部帳號）</small>';
+      pt.innerHTML = '<i class="fa-solid fa-comments me-2"></i>對話庫 <small class="text-secondary" style="font-size:.6em;font-weight:400">WorkBuddy ✕ 皮皮 ✕ 千問（全部帳號）</small>';
     }
 
     // 帳號下拉：只列本庫的帳號
     const accSel = document.getElementById('account');
     accSel.innerHTML = '<option value="">全部帳號</option>';
     META.accounts
-      .filter(a => !LIB || (LIB === 'pipi' ? a.name === 'pipi' : a.name !== 'pipi'))
+      .filter(a => inLib(a.name))
       .forEach(a => {
         const o = document.createElement('option');
         o.value = a.name;
-        o.textContent = `${a.name === 'pipi' ? '皮皮 Muse' : a.name}（${a.count} 則 / ${a.sessions} 會話）`;
+        o.textContent = `${libLabel(a.name)}（${a.count} 則 / ${a.sessions} 會話）`;
         accSel.appendChild(o);
       });
     if (wantAcc && META.accounts.some(a => a.name === wantAcc)) accSel.value = wantAcc;
 
-    fillSessions(LIB === 'pipi' ? 'pipi' : (LIB === 'workbuddy' ? '' : q('account')));
+    fillSessions(LIB === 'pipi' ? 'pipi' : (LIB === 'qwen' ? 'qwen' : (LIB === 'workbuddy' ? '' : q('account'))));
 
     // 統計（只算本庫）
-    const libAccs = META.accounts.filter(a => !LIB || (LIB === 'pipi' ? a.name === 'pipi' : a.name !== 'pipi'));
+    const libAccs = META.accounts.filter(a => inLib(a.name));
     const libTotal = libAccs.reduce((s, a) => s + a.count, 0);
     const libSess  = libAccs.reduce((s, a) => s + a.sessions, 0);
     document.getElementById('totalInfo').innerHTML =
@@ -267,7 +283,7 @@ async function loadMeta(){
 }
 
 function libSessions(){
-  return META.sessions.filter(s => !LIB || (LIB === 'pipi' ? s.account === 'pipi' : s.account !== 'pipi'));
+  return META.sessions.filter(s => inLib(s.account));
 }
 
 function fillSessions(account){
@@ -330,7 +346,7 @@ function resetAll(){
   document.getElementById('account').value = '';
   document.getElementById('role').value = '';
   document.getElementById('sort').value = 'desc';
-  fillSessions(LIB === 'pipi' ? 'pipi' : '');
+  fillSessions(LIB === 'pipi' ? 'pipi' : (LIB === 'qwen' ? 'qwen' : ''));
   document.getElementById('session').value = '';
   document.getElementById('summary').textContent = '準備就緒';
   renderSessionGrid();
@@ -344,9 +360,10 @@ async function doSearch(page){
 
   if (!kw && !sid && !q('role') && !q('from') && !q('to')) { renderSessionGrid(); syncUrl(); return; }
 
-  // 本庫鎖定：workbuddy → 丟 account=workbuddy 給 API（不含皮皮）
+  // 本庫鎖定：workbuddy → 丟 account=workbuddy 給 API（不含皮皮/千問）
   let acct;
   if (LIB === 'pipi') acct = 'pipi';
+  else if (LIB === 'qwen') acct = q('account') || 'qwen';
   else if (LIB === 'workbuddy') acct = q('account') || 'workbuddy';
   else acct = q('account');
 

@@ -1,0 +1,5589 @@
+{
+ "updated": "2026-12-24 13:45:05",
+ "trade_date": 20261224,
+ "mode": "close",
+ "stats": {
+  "monitored": 1963,
+  "positions": 99,
+  "breakeven": 46,
+  "warn": 34,
+  "critical": 24,
+  "watchlist": 1963,
+  "watch_alerts": 148,
+  "alerts_today": 277,
+  "alerts_new": 277,
+  "alerts_updated": 0
+ },
+ "rules": {
+  "breakeven_pct": 5.0,
+  "lock1_pct": 10.0,
+  "lock2_pct": 15.0,
+  "lock1_add": 0.03,
+  "lock2_add": 0.08,
+  "peak_min_favor": 15.0,
+  "peak_drawdown_pp": 8.0,
+  "watch_min_vol": 1000.0
+ },
+ "items": [
+  {
+   "code": "8937",
+   "name": "合騏*",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 24.2,
+   "entry_date": 20261211,
+   "current_price": 27.8,
+   "change_pct": 0.36,
+   "ret_pct": 14.88,
+   "max_favor_pct": 19.21,
+   "breakeven_armed": true,
+   "trail_stop_price": 26.14,
+   "stop_rule": "鎖利二階",
+   "defense_price": 28.01,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 28.01,
+   "bias_pct": -0.75,
+   "ma5": 28.01,
+   "ma10": 26.69,
+   "ma20": 24.27,
+   "gate_status": "⚠️ 均線跌破 (動能掙扎中)",
+   "level": "🔴",
+   "level_label": "危急",
+   "levels": [
+    "🟡",
+    "🟠",
+    "🔴"
+   ],
+   "alerts": [
+    {
+     "type": "LOCK2",
+     "level": "🟠",
+     "label": "鎖利二階 +8%",
+     "message": "浮盈曾達 +19.2% → 鎖利二階，防守價上移至成本+8%（26.14）"
+    },
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 27.80 < 5MA 28.01，乖離 -0.75%）"
+    },
+    {
+     "type": "BREAK_OPTIMAL",
+     "level": "🔴",
+     "label": "跌破專屬防守線",
+     "message": "跌破專屬 5MA 防守線（現價 27.80 < 28.01，乖離 -0.75%）｜最適：🏃 5MA勝出 (極短打快進快出)｜三線歷史：5MA 勝率 27.5%/期望 -0.50%、10MA 勝率 25.5%/期望 -0.83%、20MA 勝率 29.4%/期望 -1.05%"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 51,
+    "date": 20261224,
+    "win5": 27.5,
+    "ret5": -0.5,
+    "win10": 25.5,
+    "ret10": -0.83,
+    "win20": 29.4,
+    "ret20": -1.05
+   },
+   "industry": "傳產-汽車"
+  },
+  {
+   "code": "3285",
+   "name": "微端",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 65.5,
+   "entry_date": 20261211,
+   "current_price": 50.1,
+   "change_pct": -3.28,
+   "ret_pct": -23.51,
+   "max_favor_pct": 9.92,
+   "breakeven_armed": true,
+   "trail_stop_price": 65.5,
+   "stop_rule": "保本",
+   "defense_price": 65.5,
+   "defense_type": "保本",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 52.62,
+   "bias_pct": -4.79,
+   "ma5": 52.62,
+   "ma10": 55.09,
+   "ma20": 57.08,
+   "gate_status": "⚠️ 均線跌破 (動能掙扎中)",
+   "level": "🔴",
+   "level_label": "危急",
+   "levels": [
+    "🟡",
+    "🟠",
+    "🔴"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +9.9% → 啟動保本，防守價上移至成本（65.50）"
+    },
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 50.10 < 5MA 52.62，乖離 -4.79%）"
+    },
+    {
+     "type": "BREAK_10MA",
+     "level": "🟠",
+     "label": "跌破 10MA",
+     "message": "跌破 10MA（現價 50.10 < 10MA 55.09，乖離 -9.06%）"
+    },
+    {
+     "type": "BREAK_OPTIMAL",
+     "level": "🔴",
+     "label": "跌破專屬防守線",
+     "message": "跌破專屬 5MA 防守線（現價 50.10 < 52.62，乖離 -4.79%）｜最適：🏃 5MA勝出 (極短打快進快出)｜三線歷史：5MA 勝率 28.8%/期望 -0.33%、10MA 勝率 21.2%/期望 -0.82%、20MA 勝率 21.2%/期望 -1.11%"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 66,
+    "date": 20261224,
+    "win5": 28.8,
+    "ret5": -0.33,
+    "win10": 21.2,
+    "ret10": -0.82,
+    "win20": 21.2,
+    "ret20": -1.11
+   },
+   "industry": "電子下游-消費電子"
+  },
+  {
+   "code": "6221",
+   "name": "晉泰",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 50.1,
+   "entry_date": 20261215,
+   "current_price": 43.65,
+   "change_pct": -0.8,
+   "ret_pct": -12.87,
+   "max_favor_pct": 8.78,
+   "breakeven_armed": true,
+   "trail_stop_price": 50.1,
+   "stop_rule": "保本",
+   "defense_price": 50.1,
+   "defense_type": "保本",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 46.61,
+   "bias_pct": -6.35,
+   "ma5": 46.61,
+   "ma10": 45.7,
+   "ma20": 40.92,
+   "gate_status": "⚠️ 均線跌破 (動能掙扎中)",
+   "level": "🔴",
+   "level_label": "危急",
+   "levels": [
+    "🟡",
+    "🟠",
+    "🔴"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +8.8% → 啟動保本，防守價上移至成本（50.10）"
+    },
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 43.65 < 5MA 46.61，乖離 -6.35%）"
+    },
+    {
+     "type": "BREAK_10MA",
+     "level": "🟠",
+     "label": "跌破 10MA",
+     "message": "跌破 10MA（現價 43.65 < 10MA 45.70，乖離 -4.49%）"
+    },
+    {
+     "type": "BREAK_OPTIMAL",
+     "level": "🔴",
+     "label": "跌破專屬防守線",
+     "message": "跌破專屬 5MA 防守線（現價 43.65 < 46.61，乖離 -6.35%）｜最適：🏃 5MA勝出 (極短打快進快出)｜三線歷史：5MA 勝率 23.1%/期望 -0.34%、10MA 勝率 21.2%/期望 -0.69%、20MA 勝率 25.0%/期望 -1.21%"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 52,
+    "date": 20261224,
+    "win5": 23.1,
+    "ret5": -0.34,
+    "win10": 21.2,
+    "ret10": -0.69,
+    "win20": 25.0,
+    "ret20": -1.21
+   },
+   "industry": "軟體-系統整合"
+  },
+  {
+   "code": "2466",
+   "name": "冠西電",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 404.0,
+   "entry_date": 20261215,
+   "current_price": 345.5,
+   "change_pct": -0.29,
+   "ret_pct": -14.48,
+   "max_favor_pct": 7.67,
+   "breakeven_armed": true,
+   "trail_stop_price": 404.0,
+   "stop_rule": "保本",
+   "defense_price": 404.0,
+   "defense_type": "保本",
+   "defense_ma_name": "20MA",
+   "defense_ma_price": 391.68,
+   "bias_pct": -11.79,
+   "ma5": 385.8,
+   "ma10": 387.4,
+   "ma20": 391.68,
+   "gate_status": "🚨 破位離場警報 (跌破專屬均線+動能翻負)",
+   "level": "🔴",
+   "level_label": "危急",
+   "levels": [
+    "🟡",
+    "🟠",
+    "🔴"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +7.7% → 啟動保本，防守價上移至成本（404.00）"
+    },
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 345.50 < 5MA 385.80，乖離 -10.45%）"
+    },
+    {
+     "type": "BREAK_10MA",
+     "level": "🟠",
+     "label": "跌破 10MA",
+     "message": "跌破 10MA（現價 345.50 < 10MA 387.40，乖離 -10.82%）"
+    },
+    {
+     "type": "BREAK_OPTIMAL",
+     "level": "🔴",
+     "label": "跌破專屬防守線",
+     "message": "跌破專屬 20MA 防守線（現價 345.50 < 391.68，乖離 -11.79%）｜最適：🔥 20MA勝出 (抱波段利潤最高)｜三線歷史：5MA 勝率 30.8%/期望 +4.60%、10MA 勝率 34.6%/期望 +15.64%、20MA 勝率 34.6%/期望 +18.22%"
+    }
+   ],
+   "exits3": {
+    "optimal": "🔥 20MA勝出 (抱波段利潤最高)",
+    "ma": "20MA",
+    "n": 52,
+    "date": 20261224,
+    "win5": 30.8,
+    "ret5": 4.6,
+    "win10": 34.6,
+    "ret10": 15.64,
+    "win20": 34.6,
+    "ret20": 18.22
+   },
+   "industry": "電子上游-LED照明及光元件"
+  },
+  {
+   "code": "6743",
+   "name": "安普新",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 35.3,
+   "entry_date": 20261211,
+   "current_price": 31.85,
+   "change_pct": 0.0,
+   "ret_pct": -9.77,
+   "max_favor_pct": 7.65,
+   "breakeven_armed": true,
+   "trail_stop_price": 35.3,
+   "stop_rule": "保本",
+   "defense_price": 35.3,
+   "defense_type": "保本",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 34.32,
+   "bias_pct": -7.2,
+   "ma5": 34.32,
+   "ma10": 34.41,
+   "ma20": 32.66,
+   "gate_status": "🚨 破位離場警報 (跌破專屬均線+動能翻負)",
+   "level": "🔴",
+   "level_label": "危急",
+   "levels": [
+    "🟡",
+    "🟠",
+    "🔴"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +7.6% → 啟動保本，防守價上移至成本（35.30）"
+    },
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 31.85 < 5MA 34.32，乖離 -7.20%）"
+    },
+    {
+     "type": "BREAK_10MA",
+     "level": "🟠",
+     "label": "跌破 10MA",
+     "message": "跌破 10MA（現價 31.85 < 10MA 34.41，乖離 -7.44%）"
+    },
+    {
+     "type": "BREAK_OPTIMAL",
+     "level": "🔴",
+     "label": "跌破專屬防守線",
+     "message": "跌破專屬 5MA 防守線（現價 31.85 < 34.32，乖離 -7.20%）｜最適：🏃 5MA勝出 (極短打快進快出)｜三線歷史：5MA 勝率 38.9%/期望 +0.10%、10MA 勝率 29.6%/期望 -0.66%、20MA 勝率 31.5%/期望 -0.94%"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 54,
+    "date": 20261224,
+    "win5": 38.9,
+    "ret5": 0.1,
+    "win10": 29.6,
+    "ret10": -0.66,
+    "win20": 31.5,
+    "ret20": -0.94
+   },
+   "industry": "電子下游-消費電子"
+  },
+  {
+   "code": "6150",
+   "name": "撼訊",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 91.0,
+   "entry_date": 20261217,
+   "current_price": 79.5,
+   "change_pct": -0.75,
+   "ret_pct": -12.64,
+   "max_favor_pct": 6.59,
+   "breakeven_armed": true,
+   "trail_stop_price": 91.0,
+   "stop_rule": "保本",
+   "defense_price": 91.0,
+   "defense_type": "保本",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 86.34,
+   "bias_pct": -7.92,
+   "ma5": 86.34,
+   "ma10": 86.06,
+   "ma20": 82.0,
+   "gate_status": "⚠️ 均線跌破 (動能掙扎中)",
+   "level": "🔴",
+   "level_label": "危急",
+   "levels": [
+    "🟡",
+    "🟠",
+    "🔴"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +6.6% → 啟動保本，防守價上移至成本（91.00）"
+    },
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 79.50 < 5MA 86.34，乖離 -7.92%）"
+    },
+    {
+     "type": "BREAK_10MA",
+     "level": "🟠",
+     "label": "跌破 10MA",
+     "message": "跌破 10MA（現價 79.50 < 10MA 86.06，乖離 -7.62%）"
+    },
+    {
+     "type": "BREAK_OPTIMAL",
+     "level": "🔴",
+     "label": "跌破專屬防守線",
+     "message": "跌破專屬 5MA 防守線（現價 79.50 < 86.34，乖離 -7.92%）｜最適：🏃 5MA勝出 (極短打快進快出)｜三線歷史：5MA 勝率 30.5%/期望 -0.09%、10MA 勝率 27.1%/期望 -0.58%、20MA 勝率 27.1%/期望 -0.87%"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 59,
+    "date": 20261224,
+    "win5": 30.5,
+    "ret5": -0.09,
+    "win10": 27.1,
+    "ret10": -0.58,
+    "win20": 27.1,
+    "ret20": -0.87
+   },
+   "industry": "電子中游-PC介面卡"
+  },
+  {
+   "code": "6811",
+   "name": "宏碁資訊",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 276.0,
+   "entry_date": 20261215,
+   "current_price": 276.0,
+   "change_pct": -1.43,
+   "ret_pct": 0.0,
+   "max_favor_pct": 5.8,
+   "breakeven_armed": true,
+   "trail_stop_price": 276.0,
+   "stop_rule": "保本",
+   "defense_price": 276.1,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 276.1,
+   "bias_pct": -0.04,
+   "ma5": 276.1,
+   "ma10": 267.55,
+   "ma20": 256.85,
+   "gate_status": "⚠️ 均線跌破 (動能掙扎中)",
+   "level": "🔴",
+   "level_label": "危急",
+   "levels": [
+    "🟡",
+    "🔴"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +5.8% → 啟動保本，防守價上移至成本（276.00）"
+    },
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 276.00 < 5MA 276.10，乖離 -0.04%）"
+    },
+    {
+     "type": "BREAK_OPTIMAL",
+     "level": "🔴",
+     "label": "跌破專屬防守線",
+     "message": "跌破專屬 5MA 防守線（現價 276.00 < 276.10，乖離 -0.04%）｜最適：🏃 5MA勝出 (極短打快進快出)｜三線歷史：5MA 勝率 32.1%/期望 +0.77%、10MA 勝率 28.6%/期望 +0.10%、20MA 勝率 35.7%/期望 +0.47%"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 56,
+    "date": 20261224,
+    "win5": 32.1,
+    "ret5": 0.77,
+    "win10": 28.6,
+    "ret10": 0.1,
+    "win20": 35.7,
+    "ret20": 0.47
+   },
+   "industry": "軟體-系統整合"
+  },
+  {
+   "code": "5475",
+   "name": "德宏",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 169.0,
+   "entry_date": 20261217,
+   "current_price": 132.5,
+   "change_pct": 0.76,
+   "ret_pct": -21.6,
+   "max_favor_pct": 5.03,
+   "breakeven_armed": true,
+   "trail_stop_price": 169.0,
+   "stop_rule": "保本",
+   "defense_price": 169.0,
+   "defense_type": "保本",
+   "defense_ma_name": "20MA",
+   "defense_ma_price": 155.18,
+   "bias_pct": -14.62,
+   "ma5": 149.6,
+   "ma10": 152.5,
+   "ma20": 155.18,
+   "gate_status": "⚠️ 均線跌破 (動能掙扎中)",
+   "level": "🔴",
+   "level_label": "危急",
+   "levels": [
+    "🟡",
+    "🟠",
+    "🔴"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +5.0% → 啟動保本，防守價上移至成本（169.00）"
+    },
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 132.50 < 5MA 149.60，乖離 -11.43%）"
+    },
+    {
+     "type": "BREAK_10MA",
+     "level": "🟠",
+     "label": "跌破 10MA",
+     "message": "跌破 10MA（現價 132.50 < 10MA 152.50，乖離 -13.11%）"
+    },
+    {
+     "type": "BREAK_OPTIMAL",
+     "level": "🔴",
+     "label": "跌破專屬防守線",
+     "message": "跌破專屬 20MA 防守線（現價 132.50 < 155.18，乖離 -14.62%）｜最適：🔥 20MA勝出 (抱波段利潤最高)｜三線歷史：5MA 勝率 45.5%/期望 +4.80%、10MA 勝率 41.8%/期望 +8.72%、20MA 勝率 52.7%/期望 +25.70%"
+    }
+   ],
+   "exits3": {
+    "optimal": "🔥 20MA勝出 (抱波段利潤最高)",
+    "ma": "20MA",
+    "n": 55,
+    "date": 20261224,
+    "win5": 45.5,
+    "ret5": 4.8,
+    "win10": 41.8,
+    "ret10": 8.72,
+    "win20": 52.7,
+    "ret20": 25.7
+   },
+   "industry": "電子上游-PCB-材料設備"
+  },
+  {
+   "code": "6425",
+   "name": "易發",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 74.3,
+   "entry_date": 20261211,
+   "current_price": 69.0,
+   "change_pct": 0.0,
+   "ret_pct": -7.13,
+   "max_favor_pct": 4.98,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 72.24,
+   "defense_type": "10MA 專屬防守線",
+   "defense_ma_name": "10MA",
+   "defense_ma_price": 72.24,
+   "bias_pct": -4.49,
+   "ma5": 73.2,
+   "ma10": 72.24,
+   "ma20": 70.09,
+   "gate_status": "⚠️ 均線跌破 (動能掙扎中)",
+   "level": "🔴",
+   "level_label": "危急",
+   "levels": [
+    "🟡",
+    "🟠",
+    "🔴"
+   ],
+   "alerts": [
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 69.00 < 5MA 73.20，乖離 -5.74%）"
+    },
+    {
+     "type": "BREAK_10MA",
+     "level": "🟠",
+     "label": "跌破 10MA",
+     "message": "跌破 10MA（現價 69.00 < 10MA 72.24，乖離 -4.49%）"
+    },
+    {
+     "type": "BREAK_OPTIMAL",
+     "level": "🔴",
+     "label": "跌破專屬防守線",
+     "message": "跌破專屬 10MA 防守線（現價 69.00 < 72.24，乖離 -4.49%）｜最適：⚡ 10MA勝出 (短打落袋更穩)｜三線歷史：5MA 勝率 35.0%/期望 +0.83%、10MA 勝率 40.0%/期望 +1.46%、20MA 勝率 38.3%/期望 +0.65%"
+    }
+   ],
+   "exits3": {
+    "optimal": "⚡ 10MA勝出 (短打落袋更穩)",
+    "ma": "10MA",
+    "n": 60,
+    "date": 20261224,
+    "win5": 35.0,
+    "ret5": 0.83,
+    "win10": 40.0,
+    "ret10": 1.46,
+    "win20": 38.3,
+    "ret20": 0.65
+   },
+   "industry": "電子上游-IC-其他"
+  },
+  {
+   "code": "3715",
+   "name": "定穎投控",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 170.0,
+   "entry_date": 20261217,
+   "current_price": 150.5,
+   "change_pct": -0.66,
+   "ret_pct": -11.47,
+   "max_favor_pct": 3.82,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 156.1,
+   "defense_type": "10MA 專屬防守線",
+   "defense_ma_name": "10MA",
+   "defense_ma_price": 156.1,
+   "bias_pct": -3.59,
+   "ma5": 157.4,
+   "ma10": 156.1,
+   "ma20": 154.68,
+   "gate_status": "🚨 破位離場警報 (跌破專屬均線+動能翻負)",
+   "level": "🔴",
+   "level_label": "危急",
+   "levels": [
+    "🟡",
+    "🟠",
+    "🔴"
+   ],
+   "alerts": [
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 150.50 < 5MA 157.40，乖離 -4.38%）"
+    },
+    {
+     "type": "BREAK_10MA",
+     "level": "🟠",
+     "label": "跌破 10MA",
+     "message": "跌破 10MA（現價 150.50 < 10MA 156.10，乖離 -3.59%）"
+    },
+    {
+     "type": "BREAK_OPTIMAL",
+     "level": "🔴",
+     "label": "跌破專屬防守線",
+     "message": "跌破專屬 10MA 防守線（現價 150.50 < 156.10，乖離 -3.59%）｜最適：⚡ 10MA勝出 (短打落袋更穩)｜三線歷史：5MA 勝率 44.0%/期望 +2.07%、10MA 勝率 32.0%/期望 +3.04%、20MA 勝率 32.0%/期望 +2.42%"
+    }
+   ],
+   "exits3": {
+    "optimal": "⚡ 10MA勝出 (短打落袋更穩)",
+    "ma": "10MA",
+    "n": 50,
+    "date": 20261224,
+    "win5": 44.0,
+    "ret5": 2.07,
+    "win10": 32.0,
+    "ret10": 3.04,
+    "win20": 32.0,
+    "ret20": 2.42
+   },
+   "industry": "電子上游-PCB-製造"
+  },
+  {
+   "code": "3147",
+   "name": "大綜",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 396.5,
+   "entry_date": 20261218,
+   "current_price": 337.5,
+   "change_pct": -4.26,
+   "ret_pct": -14.88,
+   "max_favor_pct": 3.28,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 343.25,
+   "defense_type": "10MA 專屬防守線",
+   "defense_ma_name": "10MA",
+   "defense_ma_price": 343.25,
+   "bias_pct": -1.68,
+   "ma5": 378.2,
+   "ma10": 343.25,
+   "ma20": 314.23,
+   "gate_status": "⚠️ 均線跌破 (動能掙扎中)",
+   "level": "🔴",
+   "level_label": "危急",
+   "levels": [
+    "🟡",
+    "🟠",
+    "🔴"
+   ],
+   "alerts": [
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 337.50 < 5MA 378.20，乖離 -10.76%）"
+    },
+    {
+     "type": "BREAK_10MA",
+     "level": "🟠",
+     "label": "跌破 10MA",
+     "message": "跌破 10MA（現價 337.50 < 10MA 343.25，乖離 -1.68%）"
+    },
+    {
+     "type": "BREAK_OPTIMAL",
+     "level": "🔴",
+     "label": "跌破專屬防守線",
+     "message": "跌破專屬 10MA 防守線（現價 337.50 < 343.25，乖離 -1.68%）｜最適：⚡ 10MA勝出 (短打落袋更穩)｜三線歷史：5MA 勝率 24.1%/期望 +1.25%、10MA 勝率 22.4%/期望 +1.31%、20MA 勝率 31.0%/期望 +0.37%"
+    }
+   ],
+   "exits3": {
+    "optimal": "⚡ 10MA勝出 (短打落袋更穩)",
+    "ma": "10MA",
+    "n": 58,
+    "date": 20261224,
+    "win5": 24.1,
+    "ret5": 1.25,
+    "win10": 22.4,
+    "ret10": 1.31,
+    "win20": 31.0,
+    "ret20": 0.37
+   },
+   "industry": "軟體-系統整合"
+  },
+  {
+   "code": "1259",
+   "name": "安心",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 72.8,
+   "entry_date": 20261217,
+   "current_price": 70.6,
+   "change_pct": 1.73,
+   "ret_pct": -3.02,
+   "max_favor_pct": 3.02,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 70.96,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 70.96,
+   "bias_pct": -0.51,
+   "ma5": 70.96,
+   "ma10": 72.46,
+   "ma20": 71.38,
+   "gate_status": "⚠️ 均線跌破 (動能掙扎中)",
+   "level": "🔴",
+   "level_label": "危急",
+   "levels": [
+    "🟡",
+    "🟠",
+    "🔴"
+   ],
+   "alerts": [
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 70.60 < 5MA 70.96，乖離 -0.51%）"
+    },
+    {
+     "type": "BREAK_10MA",
+     "level": "🟠",
+     "label": "跌破 10MA",
+     "message": "跌破 10MA（現價 70.60 < 10MA 72.46，乖離 -2.57%）"
+    },
+    {
+     "type": "BREAK_OPTIMAL",
+     "level": "🔴",
+     "label": "跌破專屬防守線",
+     "message": "跌破專屬 5MA 防守線（現價 70.60 < 70.96，乖離 -0.51%）｜最適：🏃 5MA勝出 (極短打快進快出)｜三線歷史：5MA 勝率 15.5%/期望 -2.56%、10MA 勝率 12.7%/期望 -2.73%、20MA 勝率 16.9%/期望 -3.14%"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 71,
+    "date": 20261224,
+    "win5": 15.5,
+    "ret5": -2.56,
+    "win10": 12.7,
+    "ret10": -2.73,
+    "win20": 16.9,
+    "ret20": -3.14
+   },
+   "industry": "傳產-觀光"
+  },
+  {
+   "code": "2610",
+   "name": "華航",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 21.65,
+   "entry_date": 20261217,
+   "current_price": 21.2,
+   "change_pct": 0.71,
+   "ret_pct": -2.08,
+   "max_favor_pct": 2.77,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 21.51,
+   "defense_type": "20MA 專屬防守線",
+   "defense_ma_name": "20MA",
+   "defense_ma_price": 21.51,
+   "bias_pct": -1.44,
+   "ma5": 21.49,
+   "ma10": 21.45,
+   "ma20": 21.51,
+   "gate_status": "🚨 破位離場警報 (跌破專屬均線+動能翻負)",
+   "level": "🔴",
+   "level_label": "危急",
+   "levels": [
+    "🟡",
+    "🟠",
+    "🔴"
+   ],
+   "alerts": [
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 21.20 < 5MA 21.49，乖離 -1.35%）"
+    },
+    {
+     "type": "BREAK_10MA",
+     "level": "🟠",
+     "label": "跌破 10MA",
+     "message": "跌破 10MA（現價 21.20 < 10MA 21.45，乖離 -1.17%）"
+    },
+    {
+     "type": "BREAK_OPTIMAL",
+     "level": "🔴",
+     "label": "跌破專屬防守線",
+     "message": "跌破專屬 20MA 防守線（現價 21.20 < 21.51，乖離 -1.44%）｜最適：🔥 20MA勝出 (抱波段利潤最高)｜三線歷史：5MA 勝率 21.5%/期望 -0.38%、10MA 勝率 15.4%/期望 -0.70%、20MA 勝率 29.2%/期望 -0.24%"
+    }
+   ],
+   "exits3": {
+    "optimal": "🔥 20MA勝出 (抱波段利潤最高)",
+    "ma": "20MA",
+    "n": 65,
+    "date": 20261224,
+    "win5": 21.5,
+    "ret5": -0.38,
+    "win10": 15.4,
+    "ret10": -0.7,
+    "win20": 29.2,
+    "ret20": -0.24
+   },
+   "industry": "傳產-航運"
+  },
+  {
+   "code": "2923",
+   "name": "鼎固-KY",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 30.5,
+   "entry_date": 20261221,
+   "current_price": 28.25,
+   "change_pct": -2.42,
+   "ret_pct": -7.38,
+   "max_favor_pct": 2.62,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 28.67,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 28.67,
+   "bias_pct": -1.46,
+   "ma5": 28.67,
+   "ma10": 28.18,
+   "ma20": 30.55,
+   "gate_status": "🚨 破位離場警報 (跌破專屬均線+動能翻負)",
+   "level": "🔴",
+   "level_label": "危急",
+   "levels": [
+    "🟡",
+    "🔴"
+   ],
+   "alerts": [
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 28.25 < 5MA 28.67，乖離 -1.46%）"
+    },
+    {
+     "type": "BREAK_OPTIMAL",
+     "level": "🔴",
+     "label": "跌破專屬防守線",
+     "message": "跌破專屬 5MA 防守線（現價 28.25 < 28.67，乖離 -1.46%）｜最適：🏃 5MA勝出 (極短打快進快出)｜三線歷史：5MA 勝率 28.8%/期望 +0.78%、10MA 勝率 28.8%/期望 +0.24%、20MA 勝率 28.8%/期望 -0.32%"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 66,
+    "date": 20261224,
+    "win5": 28.8,
+    "ret5": 0.78,
+    "win10": 28.8,
+    "ret10": 0.24,
+    "win20": 28.8,
+    "ret20": -0.32
+   },
+   "industry": "傳產-營建"
+  },
+  {
+   "code": "6161",
+   "name": "捷波",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 50.6,
+   "entry_date": 20261211,
+   "current_price": 47.3,
+   "change_pct": 0.0,
+   "ret_pct": -6.52,
+   "max_favor_pct": 2.57,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 47.39,
+   "defense_type": "10MA 專屬防守線",
+   "defense_ma_name": "10MA",
+   "defense_ma_price": 47.39,
+   "bias_pct": -0.19,
+   "ma5": 47.63,
+   "ma10": 47.39,
+   "ma20": 45.52,
+   "gate_status": "⚠️ 均線跌破 (動能掙扎中)",
+   "level": "🔴",
+   "level_label": "危急",
+   "levels": [
+    "🟡",
+    "🟠",
+    "🔴"
+   ],
+   "alerts": [
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 47.30 < 5MA 47.63，乖離 -0.69%）"
+    },
+    {
+     "type": "BREAK_10MA",
+     "level": "🟠",
+     "label": "跌破 10MA",
+     "message": "跌破 10MA（現價 47.30 < 10MA 47.39，乖離 -0.19%）"
+    },
+    {
+     "type": "BREAK_OPTIMAL",
+     "level": "🔴",
+     "label": "跌破專屬防守線",
+     "message": "跌破專屬 10MA 防守線（現價 47.30 < 47.39，乖離 -0.19%）｜最適：⚡ 10MA勝出 (短打落袋更穩)｜三線歷史：5MA 勝率 32.7%/期望 -0.12%、10MA 勝率 32.7%/期望 +0.26%、20MA 勝率 32.7%/期望 -0.50%"
+    }
+   ],
+   "exits3": {
+    "optimal": "⚡ 10MA勝出 (短打落袋更穩)",
+    "ma": "10MA",
+    "n": 55,
+    "date": 20261224,
+    "win5": 32.7,
+    "ret5": -0.12,
+    "win10": 32.7,
+    "ret10": 0.26,
+    "win20": 32.7,
+    "ret20": -0.5
+   },
+   "industry": "電子下游-工業電腦"
+  },
+  {
+   "code": "2618",
+   "name": "長榮航",
+   "sources": [
+    "CHIEF"
+   ],
+   "source_label": "總參謀長在倉",
+   "entry_price": 47.9,
+   "entry_date": 20261203,
+   "current_price": 45.25,
+   "change_pct": -0.98,
+   "ret_pct": -5.53,
+   "max_favor_pct": 2.19,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 46.15,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 46.15,
+   "bias_pct": -1.95,
+   "ma5": 46.15,
+   "ma10": 45.0,
+   "ma20": 45.5,
+   "gate_status": "🚨 破位離場警報 (跌破專屬均線+動能翻負)",
+   "level": "🔴",
+   "level_label": "危急",
+   "levels": [
+    "🟡",
+    "🔴"
+   ],
+   "alerts": [
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 45.25 < 5MA 46.15，乖離 -1.95%）"
+    },
+    {
+     "type": "BREAK_OPTIMAL",
+     "level": "🔴",
+     "label": "跌破專屬防守線",
+     "message": "跌破專屬 5MA 防守線（現價 45.25 < 46.15，乖離 -1.95%）｜最適：🏃 5MA勝出 (極短打快進快出)｜三線歷史：5MA 勝率 26.2%/期望 -0.19%、10MA 勝率 24.6%/期望 -0.52%、20MA 勝率 32.8%/期望 -0.38%"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 61,
+    "date": 20261224,
+    "win5": 26.2,
+    "ret5": -0.19,
+    "win10": 24.6,
+    "ret10": -0.52,
+    "win20": 32.8,
+    "ret20": -0.38
+   },
+   "industry": "傳產-航運"
+  },
+  {
+   "code": "6206",
+   "name": "飛捷",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 124.5,
+   "entry_date": 20261223,
+   "current_price": 124.0,
+   "change_pct": -0.4,
+   "ret_pct": -0.4,
+   "max_favor_pct": 2.01,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 125.1,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 125.1,
+   "bias_pct": -0.88,
+   "ma5": 125.1,
+   "ma10": 115.45,
+   "ma20": 113.63,
+   "gate_status": "🚨 破位離場警報 (跌破專屬均線+動能翻負)",
+   "level": "🔴",
+   "level_label": "危急",
+   "levels": [
+    "🟡",
+    "🔴"
+   ],
+   "alerts": [
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 124.00 < 5MA 125.10，乖離 -0.88%）"
+    },
+    {
+     "type": "BREAK_OPTIMAL",
+     "level": "🔴",
+     "label": "跌破專屬防守線",
+     "message": "跌破專屬 5MA 防守線（現價 124.00 < 125.10，乖離 -0.88%）｜最適：🏃 5MA勝出 (極短打快進快出)｜三線歷史：5MA 勝率 32.2%/期望 +0.19%、10MA 勝率 22.0%/期望 -0.69%、20MA 勝率 22.0%/期望 -0.73%"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 59,
+    "date": 20261224,
+    "win5": 32.2,
+    "ret5": 0.19,
+    "win10": 22.0,
+    "ret10": -0.69,
+    "win20": 22.0,
+    "ret20": -0.73
+   },
+   "industry": "電子下游-商業自動化"
+  },
+  {
+   "code": "3293",
+   "name": "鈊象",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 839.0,
+   "entry_date": 20261221,
+   "current_price": 802.0,
+   "change_pct": -1.23,
+   "ret_pct": -4.41,
+   "max_favor_pct": 1.19,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 809.9,
+   "defense_type": "10MA 專屬防守線",
+   "defense_ma_name": "10MA",
+   "defense_ma_price": 809.9,
+   "bias_pct": -0.98,
+   "ma5": 823.0,
+   "ma10": 809.9,
+   "ma20": 808.15,
+   "gate_status": "⚠️ 均線跌破 (動能掙扎中)",
+   "level": "🔴",
+   "level_label": "危急",
+   "levels": [
+    "🟡",
+    "🟠",
+    "🔴"
+   ],
+   "alerts": [
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 802.00 < 5MA 823.00，乖離 -2.55%）"
+    },
+    {
+     "type": "BREAK_10MA",
+     "level": "🟠",
+     "label": "跌破 10MA",
+     "message": "跌破 10MA（現價 802.00 < 10MA 809.90，乖離 -0.98%）"
+    },
+    {
+     "type": "BREAK_OPTIMAL",
+     "level": "🔴",
+     "label": "跌破專屬防守線",
+     "message": "跌破專屬 10MA 防守線（現價 802.00 < 809.90，乖離 -0.98%）｜最適：⚡ 10MA勝出 (短打落袋更穩)｜三線歷史：5MA 勝率 37.7%/期望 -0.37%、10MA 勝率 37.7%/期望 -0.24%、20MA 勝率 22.6%/期望 -0.85%"
+    }
+   ],
+   "exits3": {
+    "optimal": "⚡ 10MA勝出 (短打落袋更穩)",
+    "ma": "10MA",
+    "n": 53,
+    "date": 20261224,
+    "win5": 37.7,
+    "ret5": -0.37,
+    "win10": 37.7,
+    "ret10": -0.24,
+    "win20": 22.6,
+    "ret20": -0.85
+   },
+   "industry": "軟體-遊戲"
+  },
+  {
+   "code": "4502",
+   "name": "健信",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 16.15,
+   "entry_date": 20261216,
+   "current_price": 15.9,
+   "change_pct": -1.55,
+   "ret_pct": -1.55,
+   "max_favor_pct": 0.93,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 16.14,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 16.14,
+   "bias_pct": -1.49,
+   "ma5": 16.14,
+   "ma10": 16.11,
+   "ma20": 16.05,
+   "gate_status": "⚠️ 均線跌破 (動能掙扎中)",
+   "level": "🔴",
+   "level_label": "危急",
+   "levels": [
+    "🟡",
+    "🟠",
+    "🔴"
+   ],
+   "alerts": [
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 15.90 < 5MA 16.14，乖離 -1.49%）"
+    },
+    {
+     "type": "BREAK_10MA",
+     "level": "🟠",
+     "label": "跌破 10MA",
+     "message": "跌破 10MA（現價 15.90 < 10MA 16.11，乖離 -1.30%）"
+    },
+    {
+     "type": "BREAK_OPTIMAL",
+     "level": "🔴",
+     "label": "跌破專屬防守線",
+     "message": "跌破專屬 5MA 防守線（現價 15.90 < 16.14，乖離 -1.49%）｜最適：🏃 5MA勝出 (極短打快進快出)｜三線歷史：5MA 勝率 8.7%/期望 -1.01%、10MA 勝率 4.3%/期望 -1.18%、20MA 勝率 10.1%/期望 -1.09%"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 69,
+    "date": 20261224,
+    "win5": 8.7,
+    "ret5": -1.01,
+    "win10": 4.3,
+    "ret10": -1.18,
+    "win20": 10.1,
+    "ret20": -1.09
+   },
+   "industry": "傳產-汽車零組件"
+  },
+  {
+   "code": "1232",
+   "name": "大統益",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 181.0,
+   "entry_date": 20261221,
+   "current_price": 175.5,
+   "change_pct": 0.57,
+   "ret_pct": -3.04,
+   "max_favor_pct": 0.83,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 177.7,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 177.7,
+   "bias_pct": -1.24,
+   "ma5": 177.7,
+   "ma10": 175.55,
+   "ma20": 169.53,
+   "gate_status": "🚨 破位離場警報 (跌破專屬均線+動能翻負)",
+   "level": "🔴",
+   "level_label": "危急",
+   "levels": [
+    "🟡",
+    "🟠",
+    "🔴"
+   ],
+   "alerts": [
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 175.50 < 5MA 177.70，乖離 -1.24%）"
+    },
+    {
+     "type": "BREAK_10MA",
+     "level": "🟠",
+     "label": "跌破 10MA",
+     "message": "跌破 10MA（現價 175.50 < 10MA 175.55，乖離 -0.03%）"
+    },
+    {
+     "type": "BREAK_OPTIMAL",
+     "level": "🔴",
+     "label": "跌破專屬防守線",
+     "message": "跌破專屬 5MA 防守線（現價 175.50 < 177.70，乖離 -1.24%）｜最適：🏃 5MA勝出 (極短打快進快出)｜三線歷史：5MA 勝率 21.9%/期望 -0.12%、10MA 勝率 15.6%/期望 -0.25%、20MA 勝率 15.6%/期望 -0.35%"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 64,
+    "date": 20261224,
+    "win5": 21.9,
+    "ret5": -0.12,
+    "win10": 15.6,
+    "ret10": -0.25,
+    "win20": 15.6,
+    "ret20": -0.35
+   },
+   "industry": "傳產-食品"
+  },
+  {
+   "code": "1323",
+   "name": "永裕",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 22.85,
+   "entry_date": 20261222,
+   "current_price": 22.3,
+   "change_pct": -1.33,
+   "ret_pct": -2.41,
+   "max_favor_pct": 0.44,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 22.7,
+   "defense_type": "10MA 專屬防守線",
+   "defense_ma_name": "10MA",
+   "defense_ma_price": 22.7,
+   "bias_pct": -1.76,
+   "ma5": 22.81,
+   "ma10": 22.7,
+   "ma20": 22.51,
+   "gate_status": "🚨 破位離場警報 (跌破專屬均線+動能翻負)",
+   "level": "🔴",
+   "level_label": "危急",
+   "levels": [
+    "🟡",
+    "🟠",
+    "🔴"
+   ],
+   "alerts": [
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 22.30 < 5MA 22.81，乖離 -2.24%）"
+    },
+    {
+     "type": "BREAK_10MA",
+     "level": "🟠",
+     "label": "跌破 10MA",
+     "message": "跌破 10MA（現價 22.30 < 10MA 22.70，乖離 -1.76%）"
+    },
+    {
+     "type": "BREAK_OPTIMAL",
+     "level": "🔴",
+     "label": "跌破專屬防守線",
+     "message": "跌破專屬 10MA 防守線（現價 22.30 < 22.70，乖離 -1.76%）｜最適：⚡ 10MA勝出 (短打落袋更穩)｜三線歷史：5MA 勝率 15.6%/期望 -0.51%、10MA 勝率 15.6%/期望 -0.17%、20MA 勝率 15.6%/期望 -0.52%"
+    }
+   ],
+   "exits3": {
+    "optimal": "⚡ 10MA勝出 (短打落袋更穩)",
+    "ma": "10MA",
+    "n": 64,
+    "date": 20261224,
+    "win5": 15.6,
+    "ret5": -0.51,
+    "win10": 15.6,
+    "ret10": -0.17,
+    "win20": 15.6,
+    "ret20": -0.52
+   },
+   "industry": "傳產-塑膠"
+  },
+  {
+   "code": "2880",
+   "name": "華南金",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 41.75,
+   "entry_date": 20261214,
+   "current_price": 35.2,
+   "change_pct": -0.71,
+   "ret_pct": -15.69,
+   "max_favor_pct": 0.24,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 38.46,
+   "defense_type": "10MA 專屬防守線",
+   "defense_ma_name": "10MA",
+   "defense_ma_price": 38.46,
+   "bias_pct": -8.48,
+   "ma5": 36.31,
+   "ma10": 38.46,
+   "ma20": 40.45,
+   "gate_status": "⚠️ 均線跌破 (動能掙扎中)",
+   "level": "🔴",
+   "level_label": "危急",
+   "levels": [
+    "🟡",
+    "🟠",
+    "🔴"
+   ],
+   "alerts": [
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 35.20 < 5MA 36.31，乖離 -3.06%）"
+    },
+    {
+     "type": "BREAK_10MA",
+     "level": "🟠",
+     "label": "跌破 10MA",
+     "message": "跌破 10MA（現價 35.20 < 10MA 38.46，乖離 -8.48%）"
+    },
+    {
+     "type": "BREAK_OPTIMAL",
+     "level": "🔴",
+     "label": "跌破專屬防守線",
+     "message": "跌破專屬 10MA 防守線（現價 35.20 < 38.46，乖離 -8.48%）｜最適：⚡ 10MA勝出 (短打落袋更穩)｜三線歷史：5MA 勝率 40.0%/期望 +0.53%、10MA 勝率 38.2%/期望 +1.20%、20MA 勝率 32.7%/期望 -0.44%"
+    }
+   ],
+   "exits3": {
+    "optimal": "⚡ 10MA勝出 (短打落袋更穩)",
+    "ma": "10MA",
+    "n": 55,
+    "date": 20261224,
+    "win5": 40.0,
+    "ret5": 0.53,
+    "win10": 38.2,
+    "ret10": 1.2,
+    "win20": 32.7,
+    "ret20": -0.44
+   },
+   "industry": "金融-金控"
+  },
+  {
+   "code": "2908",
+   "name": "特力",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 21.95,
+   "entry_date": 20261221,
+   "current_price": 21.85,
+   "change_pct": 0.0,
+   "ret_pct": -0.46,
+   "max_favor_pct": 0.23,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 21.89,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 21.89,
+   "bias_pct": -0.18,
+   "ma5": 21.89,
+   "ma10": 21.88,
+   "ma20": 21.91,
+   "gate_status": "🚨 破位離場警報 (跌破專屬均線+動能翻負)",
+   "level": "🔴",
+   "level_label": "危急",
+   "levels": [
+    "🟡",
+    "🟠",
+    "🔴"
+   ],
+   "alerts": [
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 21.85 < 5MA 21.89，乖離 -0.18%）"
+    },
+    {
+     "type": "BREAK_10MA",
+     "level": "🟠",
+     "label": "跌破 10MA",
+     "message": "跌破 10MA（現價 21.85 < 10MA 21.88，乖離 -0.14%）"
+    },
+    {
+     "type": "BREAK_OPTIMAL",
+     "level": "🔴",
+     "label": "跌破專屬防守線",
+     "message": "跌破專屬 5MA 防守線（現價 21.85 < 21.89，乖離 -0.18%）｜最適：🏃 5MA勝出 (極短打快進快出)｜三線歷史：5MA 勝率 26.2%/期望 -0.14%、10MA 勝率 14.8%/期望 -0.24%、20MA 勝率 19.7%/期望 -0.21%"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 61,
+    "date": 20261224,
+    "win5": 26.2,
+    "ret5": -0.14,
+    "win10": 14.8,
+    "ret10": -0.24,
+    "win20": 19.7,
+    "ret20": -0.21
+   },
+   "industry": "傳產-百貨"
+  },
+  {
+   "code": "1468",
+   "name": "昶和",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 13.5,
+   "entry_date": 20261217,
+   "current_price": 13.35,
+   "change_pct": 0.38,
+   "ret_pct": -1.11,
+   "max_favor_pct": 0.0,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 13.43,
+   "defense_type": "10MA 專屬防守線",
+   "defense_ma_name": "10MA",
+   "defense_ma_price": 13.43,
+   "bias_pct": -0.6,
+   "ma5": 13.39,
+   "ma10": 13.43,
+   "ma20": 13.55,
+   "gate_status": "🚨 破位離場警報 (跌破專屬均線+動能翻負)",
+   "level": "🔴",
+   "level_label": "危急",
+   "levels": [
+    "🟡",
+    "🟠",
+    "🔴"
+   ],
+   "alerts": [
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 13.35 < 5MA 13.39，乖離 -0.30%）"
+    },
+    {
+     "type": "BREAK_10MA",
+     "level": "🟠",
+     "label": "跌破 10MA",
+     "message": "跌破 10MA（現價 13.35 < 10MA 13.43，乖離 -0.60%）"
+    },
+    {
+     "type": "BREAK_OPTIMAL",
+     "level": "🔴",
+     "label": "跌破專屬防守線",
+     "message": "跌破專屬 10MA 防守線（現價 13.35 < 13.43，乖離 -0.60%）｜最適：⚡ 10MA勝出 (短打落袋更穩)｜三線歷史：5MA 勝率 23.9%/期望 -0.76%、10MA 勝率 19.4%/期望 -0.70%、20MA 勝率 26.9%/期望 -1.08%"
+    }
+   ],
+   "exits3": {
+    "optimal": "⚡ 10MA勝出 (短打落袋更穩)",
+    "ma": "10MA",
+    "n": 67,
+    "date": 20261224,
+    "win5": 23.9,
+    "ret5": -0.76,
+    "win10": 19.4,
+    "ret10": -0.7,
+    "win20": 26.9,
+    "ret20": -1.08
+   },
+   "industry": "傳產-紡織纖維"
+  },
+  {
+   "code": "4174",
+   "name": "浩鼎",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 111.0,
+   "entry_date": 20261217,
+   "current_price": 158.5,
+   "change_pct": 8.93,
+   "ret_pct": 42.79,
+   "max_favor_pct": 42.79,
+   "breakeven_armed": true,
+   "trail_stop_price": 119.88,
+   "stop_rule": "鎖利二階",
+   "defense_price": 124.8,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 124.8,
+   "bias_pct": 27.0,
+   "ma5": 124.8,
+   "ma10": 115.66,
+   "ma20": 94.67,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟠",
+   "level_label": "警戒",
+   "levels": [
+    "🟠"
+   ],
+   "alerts": [
+    {
+     "type": "LOCK2",
+     "level": "🟠",
+     "label": "鎖利二階 +8%",
+     "message": "浮盈曾達 +42.8% → 鎖利二階，防守價上移至成本+8%（119.88）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 54,
+    "date": 20261224,
+    "win5": 14.8,
+    "ret5": 2.82,
+    "win10": 11.1,
+    "ret10": 1.53,
+    "win20": 25.9,
+    "ret20": 0.77
+   },
+   "industry": "傳產-生技"
+  },
+  {
+   "code": "6590",
+   "name": "普鴻",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 178.0,
+   "entry_date": 20261216,
+   "current_price": 221.0,
+   "change_pct": -3.07,
+   "ret_pct": 24.16,
+   "max_favor_pct": 37.08,
+   "breakeven_armed": true,
+   "trail_stop_price": 192.24,
+   "stop_rule": "鎖利二階",
+   "defense_price": 192.24,
+   "defense_type": "鎖利二階",
+   "defense_ma_name": "20MA",
+   "defense_ma_price": 147.72,
+   "bias_pct": 49.61,
+   "ma5": 214.4,
+   "ma10": 192.75,
+   "ma20": 147.72,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟠",
+   "level_label": "警戒",
+   "levels": [
+    "🟠"
+   ],
+   "alerts": [
+    {
+     "type": "LOCK2",
+     "level": "🟠",
+     "label": "鎖利二階 +8%",
+     "message": "浮盈曾達 +37.1% → 鎖利二階，防守價上移至成本+8%（192.24）"
+    },
+    {
+     "type": "PEAK_DRAWDOWN",
+     "level": "🟠",
+     "label": "尖峰回撤 ≥8pp",
+     "message": "尖峰回撤：最大浮盈 +37.1% → 目前 +24.2%（回吐 12.9pp ≥ 8pp）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🔥 20MA勝出 (抱波段利潤最高)",
+    "ma": "20MA",
+    "n": 56,
+    "date": 20261224,
+    "win5": 32.1,
+    "ret5": -0.03,
+    "win10": 33.9,
+    "ret10": 0.09,
+    "win20": 37.5,
+    "ret20": 0.14
+   },
+   "industry": "軟體-系統整合"
+  },
+  {
+   "code": "4430",
+   "name": "耀億",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 21.0,
+   "entry_date": 20261216,
+   "current_price": 23.3,
+   "change_pct": 0.0,
+   "ret_pct": 10.95,
+   "max_favor_pct": 31.9,
+   "breakeven_armed": true,
+   "trail_stop_price": 22.68,
+   "stop_rule": "鎖利二階",
+   "defense_price": 22.68,
+   "defense_type": "鎖利二階",
+   "defense_ma_name": "10MA",
+   "defense_ma_price": 22.45,
+   "bias_pct": 3.79,
+   "ma5": 23.95,
+   "ma10": 22.45,
+   "ma20": 21.45,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟠",
+   "level_label": "警戒",
+   "levels": [
+    "🟡",
+    "🟠"
+   ],
+   "alerts": [
+    {
+     "type": "LOCK2",
+     "level": "🟠",
+     "label": "鎖利二階 +8%",
+     "message": "浮盈曾達 +31.9% → 鎖利二階，防守價上移至成本+8%（22.68）"
+    },
+    {
+     "type": "PEAK_DRAWDOWN",
+     "level": "🟠",
+     "label": "尖峰回撤 ≥8pp",
+     "message": "尖峰回撤：最大浮盈 +31.9% → 目前 +11.0%（回吐 21.0pp ≥ 8pp）"
+    },
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 23.30 < 5MA 23.95，乖離 -2.71%）"
+    }
+   ],
+   "exits3": {
+    "optimal": "⚡ 10MA勝出 (短打落袋更穩)",
+    "ma": "10MA",
+    "n": 66,
+    "date": 20261224,
+    "win5": 15.2,
+    "ret5": -0.75,
+    "win10": 15.2,
+    "ret10": -0.24,
+    "win20": 21.2,
+    "ret20": -0.49
+   },
+   "industry": "傳產-其他"
+  },
+  {
+   "code": "6214",
+   "name": "精誠",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 192.0,
+   "entry_date": 20261218,
+   "current_price": 238.0,
+   "change_pct": 1.28,
+   "ret_pct": 23.96,
+   "max_favor_pct": 23.96,
+   "breakeven_armed": true,
+   "trail_stop_price": 207.36,
+   "stop_rule": "鎖利二階",
+   "defense_price": 208.6,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 208.6,
+   "bias_pct": 14.09,
+   "ma5": 208.6,
+   "ma10": 195.5,
+   "ma20": 187.45,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟠",
+   "level_label": "警戒",
+   "levels": [
+    "🟠"
+   ],
+   "alerts": [
+    {
+     "type": "LOCK2",
+     "level": "🟠",
+     "label": "鎖利二階 +8%",
+     "message": "浮盈曾達 +24.0% → 鎖利二階，防守價上移至成本+8%（207.36）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 61,
+    "date": 20261224,
+    "win5": 32.8,
+    "ret5": -0.26,
+    "win10": 21.3,
+    "ret10": -0.91,
+    "win20": 24.6,
+    "ret20": -1.12
+   },
+   "industry": "軟體-系統整合"
+  },
+  {
+   "code": "5490",
+   "name": "同亨",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 48.4,
+   "entry_date": 20261217,
+   "current_price": 53.7,
+   "change_pct": 1.9,
+   "ret_pct": 10.95,
+   "max_favor_pct": 22.73,
+   "breakeven_armed": true,
+   "trail_stop_price": 52.27,
+   "stop_rule": "鎖利二階",
+   "defense_price": 52.36,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 52.36,
+   "bias_pct": 2.56,
+   "ma5": 52.36,
+   "ma10": 47.27,
+   "ma20": 38.98,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟠",
+   "level_label": "警戒",
+   "levels": [
+    "🟠"
+   ],
+   "alerts": [
+    {
+     "type": "LOCK2",
+     "level": "🟠",
+     "label": "鎖利二階 +8%",
+     "message": "浮盈曾達 +22.7% → 鎖利二階，防守價上移至成本+8%（52.27）"
+    },
+    {
+     "type": "PEAK_DRAWDOWN",
+     "level": "🟠",
+     "label": "尖峰回撤 ≥8pp",
+     "message": "尖峰回撤：最大浮盈 +22.7% → 目前 +11.0%（回吐 11.8pp ≥ 8pp）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 52,
+    "date": 20261224,
+    "win5": 25.0,
+    "ret5": 0.77,
+    "win10": 17.3,
+    "ret10": -0.34,
+    "win20": 25.0,
+    "ret20": -0.58
+   },
+   "industry": "電子下游-商業自動化"
+  },
+  {
+   "code": "6245",
+   "name": "立端",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 140.0,
+   "entry_date": 20261218,
+   "current_price": 154.0,
+   "change_pct": -0.65,
+   "ret_pct": 10.0,
+   "max_favor_pct": 22.5,
+   "breakeven_armed": true,
+   "trail_stop_price": 151.2,
+   "stop_rule": "鎖利二階",
+   "defense_price": 151.2,
+   "defense_type": "鎖利二階",
+   "defense_ma_name": "20MA",
+   "defense_ma_price": 111.9,
+   "bias_pct": 37.62,
+   "ma5": 147.4,
+   "ma10": 133.25,
+   "ma20": 111.9,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟠",
+   "level_label": "警戒",
+   "levels": [
+    "🟠"
+   ],
+   "alerts": [
+    {
+     "type": "LOCK2",
+     "level": "🟠",
+     "label": "鎖利二階 +8%",
+     "message": "浮盈曾達 +22.5% → 鎖利二階，防守價上移至成本+8%（151.20）"
+    },
+    {
+     "type": "PEAK_DRAWDOWN",
+     "level": "🟠",
+     "label": "尖峰回撤 ≥8pp",
+     "message": "尖峰回撤：最大浮盈 +22.5% → 目前 +10.0%（回吐 12.5pp ≥ 8pp）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🔥 20MA勝出 (抱波段利潤最高)",
+    "ma": "20MA",
+    "n": 52,
+    "date": 20261224,
+    "win5": 26.9,
+    "ret5": -0.02,
+    "win10": 30.8,
+    "ret10": -0.36,
+    "win20": 38.5,
+    "ret20": 0.36
+   },
+   "industry": "電子中游-網通"
+  },
+  {
+   "code": "3596",
+   "name": "智易",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 172.5,
+   "entry_date": 20261221,
+   "current_price": 209.0,
+   "change_pct": 0.48,
+   "ret_pct": 21.16,
+   "max_favor_pct": 21.16,
+   "breakeven_armed": true,
+   "trail_stop_price": 186.3,
+   "stop_rule": "鎖利二階",
+   "defense_price": 186.3,
+   "defense_type": "鎖利二階",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 176.0,
+   "bias_pct": 18.75,
+   "ma5": 176.0,
+   "ma10": 159.6,
+   "ma20": 148.72,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟠",
+   "level_label": "警戒",
+   "levels": [
+    "🟠"
+   ],
+   "alerts": [
+    {
+     "type": "LOCK2",
+     "level": "🟠",
+     "label": "鎖利二階 +8%",
+     "message": "浮盈曾達 +21.2% → 鎖利二階，防守價上移至成本+8%（186.30）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 55,
+    "date": 20261224,
+    "win5": 18.2,
+    "ret5": -0.93,
+    "win10": 20.0,
+    "ret10": -0.97,
+    "win20": 18.2,
+    "ret20": -1.55
+   },
+   "industry": "電子中游-網通"
+  },
+  {
+   "code": "4198",
+   "name": "欣大健康",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 101.5,
+   "entry_date": 20261222,
+   "current_price": 118.0,
+   "change_pct": 9.77,
+   "ret_pct": 16.26,
+   "max_favor_pct": 16.26,
+   "breakeven_armed": true,
+   "trail_stop_price": 109.62,
+   "stop_rule": "鎖利二階",
+   "defense_price": 109.62,
+   "defense_type": "鎖利二階",
+   "defense_ma_name": "10MA",
+   "defense_ma_price": 78.42,
+   "bias_pct": 50.47,
+   "ma5": 92.48,
+   "ma10": 78.42,
+   "ma20": 63.98,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟠",
+   "level_label": "警戒",
+   "levels": [
+    "🟠"
+   ],
+   "alerts": [
+    {
+     "type": "LOCK2",
+     "level": "🟠",
+     "label": "鎖利二階 +8%",
+     "message": "浮盈曾達 +16.3% → 鎖利二階，防守價上移至成本+8%（109.62）"
+    }
+   ],
+   "exits3": {
+    "optimal": "⚡ 10MA勝出 (短打落袋更穩)",
+    "ma": "10MA",
+    "n": 56,
+    "date": 20261224,
+    "win5": 23.2,
+    "ret5": -1.26,
+    "win10": 21.4,
+    "ret10": -0.35,
+    "win20": 30.4,
+    "ret20": -1.38
+   },
+   "industry": "傳產-生技"
+  },
+  {
+   "code": "7717",
+   "name": "萊德光電-KY",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 730.0,
+   "entry_date": 20261215,
+   "current_price": 706.0,
+   "change_pct": -0.84,
+   "ret_pct": -3.29,
+   "max_favor_pct": 16.03,
+   "breakeven_armed": true,
+   "trail_stop_price": 788.4,
+   "stop_rule": "鎖利二階",
+   "defense_price": 788.4,
+   "defense_type": "鎖利二階",
+   "defense_ma_name": "20MA",
+   "defense_ma_price": 690.9,
+   "bias_pct": 2.19,
+   "ma5": 752.2,
+   "ma10": 738.5,
+   "ma20": 690.9,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟠",
+   "level_label": "警戒",
+   "levels": [
+    "🟡",
+    "🟠"
+   ],
+   "alerts": [
+    {
+     "type": "LOCK2",
+     "level": "🟠",
+     "label": "鎖利二階 +8%",
+     "message": "浮盈曾達 +16.0% → 鎖利二階，防守價上移至成本+8%（788.40）"
+    },
+    {
+     "type": "PEAK_DRAWDOWN",
+     "level": "🟠",
+     "label": "尖峰回撤 ≥8pp",
+     "message": "尖峰回撤：最大浮盈 +16.0% → 目前 -3.3%（回吐 19.3pp ≥ 8pp）"
+    },
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 706.00 < 5MA 752.20，乖離 -6.14%）"
+    },
+    {
+     "type": "BREAK_10MA",
+     "level": "🟠",
+     "label": "跌破 10MA",
+     "message": "跌破 10MA（現價 706.00 < 10MA 738.50，乖離 -4.40%）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🔥 20MA勝出 (抱波段利潤最高)",
+    "ma": "20MA",
+    "n": 26,
+    "date": 20261224,
+    "win5": 50.0,
+    "ret5": 4.58,
+    "win10": 38.5,
+    "ret10": 5.53,
+    "win20": 50.0,
+    "ret20": 16.41
+   },
+   "industry": "電子上游-LED照明及光元件"
+  },
+  {
+   "code": "5403",
+   "name": "中菲",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 101.0,
+   "entry_date": 20261218,
+   "current_price": 106.0,
+   "change_pct": -2.75,
+   "ret_pct": 4.95,
+   "max_favor_pct": 13.86,
+   "breakeven_armed": true,
+   "trail_stop_price": 104.03,
+   "stop_rule": "鎖利一階",
+   "defense_price": 104.52,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 104.52,
+   "bias_pct": 1.42,
+   "ma5": 104.52,
+   "ma10": 96.99,
+   "ma20": 92.37,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟠",
+   "level_label": "警戒",
+   "levels": [
+    "🟠"
+   ],
+   "alerts": [
+    {
+     "type": "LOCK1",
+     "level": "🟠",
+     "label": "鎖利一階 +3%",
+     "message": "浮盈曾達 +13.9% → 鎖利一階，防守價上移至成本+3%（104.03）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 56,
+    "date": 20261224,
+    "win5": 17.9,
+    "ret5": -0.33,
+    "win10": 14.3,
+    "ret10": -0.54,
+    "win20": 21.4,
+    "ret20": -0.57
+   },
+   "industry": "軟體-系統整合"
+  },
+  {
+   "code": "8272",
+   "name": "全景軟體",
+   "sources": [
+    "CHIEF",
+    "F5"
+   ],
+   "source_label": "總參謀長在倉＋F5實盤訊號",
+   "entry_price": 214.0,
+   "entry_date": 20261224,
+   "current_price": 242.5,
+   "change_pct": 9.98,
+   "ret_pct": 13.32,
+   "max_favor_pct": 13.66,
+   "breakeven_armed": true,
+   "trail_stop_price": 220.42,
+   "stop_rule": "鎖利一階",
+   "defense_price": 220.42,
+   "defense_type": "鎖利一階",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 184.1,
+   "bias_pct": 31.72,
+   "ma5": 184.1,
+   "ma10": 157.75,
+   "ma20": 126.24,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟠",
+   "level_label": "警戒",
+   "levels": [
+    "🟠"
+   ],
+   "alerts": [
+    {
+     "type": "LOCK1",
+     "level": "🟠",
+     "label": "鎖利一階 +3%",
+     "message": "浮盈曾達 +13.7% → 鎖利一階，防守價上移至成本+3%（220.42）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 55,
+    "date": 20261224,
+    "win5": 21.8,
+    "ret5": 0.19,
+    "win10": 16.4,
+    "ret10": -0.15,
+    "win20": 20.0,
+    "ret20": -0.61
+   },
+   "industry": "軟體-其他"
+  },
+  {
+   "code": "3704",
+   "name": "合勤控",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 50.8,
+   "entry_date": 20261221,
+   "current_price": 54.7,
+   "change_pct": -2.15,
+   "ret_pct": 7.68,
+   "max_favor_pct": 13.58,
+   "breakeven_armed": true,
+   "trail_stop_price": 52.32,
+   "stop_rule": "鎖利一階",
+   "defense_price": 52.32,
+   "defense_type": "鎖利一階",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 51.27,
+   "bias_pct": 6.69,
+   "ma5": 51.27,
+   "ma10": 46.94,
+   "ma20": 41.89,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟠",
+   "level_label": "警戒",
+   "levels": [
+    "🟠"
+   ],
+   "alerts": [
+    {
+     "type": "LOCK1",
+     "level": "🟠",
+     "label": "鎖利一階 +3%",
+     "message": "浮盈曾達 +13.6% → 鎖利一階，防守價上移至成本+3%（52.32）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 62,
+    "date": 20261224,
+    "win5": 29.0,
+    "ret5": -0.5,
+    "win10": 24.2,
+    "ret10": -0.75,
+    "win20": 25.8,
+    "ret20": -1.62
+   },
+   "industry": "電子中游-網通"
+  },
+  {
+   "code": "5353",
+   "name": "台林",
+   "sources": [
+    "CHIEF",
+    "F5"
+   ],
+   "source_label": "總參謀長在倉＋F5實盤訊號",
+   "entry_price": 30.75,
+   "entry_date": 20261224,
+   "current_price": 34.85,
+   "change_pct": 9.76,
+   "ret_pct": 13.33,
+   "max_favor_pct": 13.33,
+   "breakeven_armed": true,
+   "trail_stop_price": 31.67,
+   "stop_rule": "鎖利一階",
+   "defense_price": 31.67,
+   "defense_type": "鎖利一階",
+   "defense_ma_name": "10MA",
+   "defense_ma_price": 26.49,
+   "bias_pct": 31.56,
+   "ma5": 27.61,
+   "ma10": 26.49,
+   "ma20": 25.66,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟠",
+   "level_label": "警戒",
+   "levels": [
+    "🟠"
+   ],
+   "alerts": [
+    {
+     "type": "LOCK1",
+     "level": "🟠",
+     "label": "鎖利一階 +3%",
+     "message": "浮盈曾達 +13.3% → 鎖利一階，防守價上移至成本+3%（31.67）"
+    }
+   ],
+   "exits3": {
+    "optimal": "⚡ 10MA勝出 (短打落袋更穩)",
+    "ma": "10MA",
+    "n": 47,
+    "date": 20261224,
+    "win5": 36.2,
+    "ret5": 0.24,
+    "win10": 40.4,
+    "ret10": 0.5,
+    "win20": 44.7,
+    "ret20": 0.09
+   },
+   "industry": "電子中游-網通"
+  },
+  {
+   "code": "2471",
+   "name": "資通",
+   "sources": [
+    "CHIEF"
+   ],
+   "source_label": "總參謀長在倉",
+   "entry_price": 95.75,
+   "entry_date": 20261217,
+   "current_price": 100.5,
+   "change_pct": -1.47,
+   "ret_pct": 4.96,
+   "max_favor_pct": 12.79,
+   "breakeven_armed": true,
+   "trail_stop_price": 98.62,
+   "stop_rule": "鎖利一階",
+   "defense_price": 99.14,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 99.14,
+   "bias_pct": 1.37,
+   "ma5": 99.14,
+   "ma10": 92.82,
+   "ma20": 83.57,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟠",
+   "level_label": "警戒",
+   "levels": [
+    "🟠"
+   ],
+   "alerts": [
+    {
+     "type": "LOCK1",
+     "level": "🟠",
+     "label": "鎖利一階 +3%",
+     "message": "浮盈曾達 +12.8% → 鎖利一階，防守價上移至成本+3%（98.62）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 50,
+    "date": 20261224,
+    "win5": 30.0,
+    "ret5": -0.21,
+    "win10": 38.0,
+    "ret10": -0.63,
+    "win20": 34.0,
+    "ret20": -0.8
+   },
+   "industry": "軟體-系統整合"
+  },
+  {
+   "code": "3022",
+   "name": "威強電",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 87.3,
+   "entry_date": 20261217,
+   "current_price": 94.3,
+   "change_pct": 2.61,
+   "ret_pct": 8.02,
+   "max_favor_pct": 12.71,
+   "breakeven_armed": true,
+   "trail_stop_price": 89.92,
+   "stop_rule": "鎖利一階",
+   "defense_price": 92.62,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 92.62,
+   "bias_pct": 1.81,
+   "ma5": 92.62,
+   "ma10": 85.58,
+   "ma20": 78.92,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟠",
+   "level_label": "警戒",
+   "levels": [
+    "🟠"
+   ],
+   "alerts": [
+    {
+     "type": "LOCK1",
+     "level": "🟠",
+     "label": "鎖利一階 +3%",
+     "message": "浮盈曾達 +12.7% → 鎖利一階，防守價上移至成本+3%（89.92）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 55,
+    "date": 20261224,
+    "win5": 34.5,
+    "ret5": 0.14,
+    "win10": 23.6,
+    "ret10": -0.54,
+    "win20": 21.8,
+    "ret20": -1.04
+   },
+   "industry": "電子下游-工業電腦"
+  },
+  {
+   "code": "7547",
+   "name": "碩網",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 67.9,
+   "entry_date": 20261222,
+   "current_price": 76.4,
+   "change_pct": 2.41,
+   "ret_pct": 12.52,
+   "max_favor_pct": 12.52,
+   "breakeven_armed": true,
+   "trail_stop_price": 69.94,
+   "stop_rule": "鎖利一階",
+   "defense_price": 69.94,
+   "defense_type": "鎖利一階",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 63.9,
+   "bias_pct": 19.56,
+   "ma5": 63.9,
+   "ma10": 57.57,
+   "ma20": 53.05,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟠",
+   "level_label": "警戒",
+   "levels": [
+    "🟠"
+   ],
+   "alerts": [
+    {
+     "type": "LOCK1",
+     "level": "🟠",
+     "label": "鎖利一階 +3%",
+     "message": "浮盈曾達 +12.5% → 鎖利一階，防守價上移至成本+3%（69.94）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 40,
+    "date": 20261224,
+    "win5": 25.0,
+    "ret5": 0.5,
+    "win10": 27.5,
+    "ret10": -0.16,
+    "win20": 32.5,
+    "ret20": -0.16
+   },
+   "industry": "軟體-系統整合"
+  },
+  {
+   "code": "8415",
+   "name": "大國鋼",
+   "sources": [
+    "CHIEF",
+    "F5"
+   ],
+   "source_label": "總參謀長在倉＋F5實盤訊號",
+   "entry_price": 49.0,
+   "entry_date": 20261217,
+   "current_price": 53.2,
+   "change_pct": 0.19,
+   "ret_pct": 8.57,
+   "max_favor_pct": 12.04,
+   "breakeven_armed": true,
+   "trail_stop_price": 50.47,
+   "stop_rule": "鎖利一階",
+   "defense_price": 52.96,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 52.96,
+   "bias_pct": 0.45,
+   "ma5": 52.96,
+   "ma10": 51.88,
+   "ma20": 49.52,
+   "gate_status": "🟡 逼近防守線 (戒備中)",
+   "level": "🟠",
+   "level_label": "警戒",
+   "levels": [
+    "🟠"
+   ],
+   "alerts": [
+    {
+     "type": "LOCK1",
+     "level": "🟠",
+     "label": "鎖利一階 +3%",
+     "message": "浮盈曾達 +12.0% → 鎖利一階，防守價上移至成本+3%（50.47）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 61,
+    "date": 20261224,
+    "win5": 29.5,
+    "ret5": -0.36,
+    "win10": 21.3,
+    "ret10": -0.5,
+    "win20": 23.0,
+    "ret20": -0.78
+   },
+   "industry": "傳產-鋼鐵"
+  },
+  {
+   "code": "4576",
+   "name": "大銀微系統",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 288.0,
+   "entry_date": 20261218,
+   "current_price": 287.5,
+   "change_pct": 0.52,
+   "ret_pct": -0.17,
+   "max_favor_pct": 11.46,
+   "breakeven_armed": true,
+   "trail_stop_price": 296.64,
+   "stop_rule": "鎖利一階",
+   "defense_price": 296.64,
+   "defense_type": "鎖利一階",
+   "defense_ma_name": "20MA",
+   "defense_ma_price": 238.03,
+   "bias_pct": 20.78,
+   "ma5": 292.9,
+   "ma10": 263.1,
+   "ma20": 238.03,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟠",
+   "level_label": "警戒",
+   "levels": [
+    "🟡",
+    "🟠"
+   ],
+   "alerts": [
+    {
+     "type": "LOCK1",
+     "level": "🟠",
+     "label": "鎖利一階 +3%",
+     "message": "浮盈曾達 +11.5% → 鎖利一階，防守價上移至成本+3%（296.64）"
+    },
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 287.50 < 5MA 292.90，乖離 -1.84%）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🔥 20MA勝出 (抱波段利潤最高)",
+    "ma": "20MA",
+    "n": 62,
+    "date": 20261224,
+    "win5": 25.8,
+    "ret5": 0.72,
+    "win10": 24.2,
+    "ret10": 0.07,
+    "win20": 25.8,
+    "ret20": 0.93
+   },
+   "industry": "傳產-電機"
+  },
+  {
+   "code": "910322",
+   "name": "康師傅-DR",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 28.55,
+   "entry_date": 20261215,
+   "current_price": 27.9,
+   "change_pct": -1.06,
+   "ret_pct": -2.28,
+   "max_favor_pct": 0.0,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 27.74,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 27.74,
+   "bias_pct": 0.58,
+   "ma5": 27.74,
+   "ma10": 28.2,
+   "ma20": 28.04,
+   "gate_status": "🟡 逼近防守線 (戒備中)",
+   "level": "🟠",
+   "level_label": "警戒",
+   "levels": [
+    "🟠"
+   ],
+   "alerts": [
+    {
+     "type": "BREAK_10MA",
+     "level": "🟠",
+     "label": "跌破 10MA",
+     "message": "跌破 10MA（現價 27.90 < 10MA 28.20，乖離 -1.06%）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 44,
+    "date": 20261224,
+    "win5": 47.7,
+    "ret5": 0.74,
+    "win10": 43.2,
+    "ret10": 0.23,
+    "win20": 40.9,
+    "ret20": -0.17
+   },
+   "industry": "傳產-食品"
+  },
+  {
+   "code": "6865",
+   "name": "偉康科技",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 66.1,
+   "entry_date": 20261223,
+   "current_price": 72.7,
+   "change_pct": 9.98,
+   "ret_pct": 9.98,
+   "max_favor_pct": 9.98,
+   "breakeven_armed": true,
+   "trail_stop_price": 66.1,
+   "stop_rule": "保本",
+   "defense_price": 66.1,
+   "defense_type": "保本",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 55.61,
+   "bias_pct": 30.73,
+   "ma5": 55.61,
+   "ma10": 50.93,
+   "ma20": 41.83,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟡",
+   "level_label": "注意",
+   "levels": [
+    "🟡"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +10.0% → 啟動保本，防守價上移至成本（66.10）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 57,
+    "date": 20261224,
+    "win5": 26.3,
+    "ret5": -1.92,
+    "win10": 14.0,
+    "ret10": -4.25,
+    "win20": 24.6,
+    "ret20": -3.76
+   },
+   "industry": "軟體-其他"
+  },
+  {
+   "code": "6884",
+   "name": "海柏特",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 34.85,
+   "entry_date": 20261223,
+   "current_price": 38.3,
+   "change_pct": 9.9,
+   "ret_pct": 9.9,
+   "max_favor_pct": 9.9,
+   "breakeven_armed": true,
+   "trail_stop_price": 34.85,
+   "stop_rule": "保本",
+   "defense_price": 34.85,
+   "defense_type": "保本",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 32.35,
+   "bias_pct": 18.39,
+   "ma5": 32.35,
+   "ma10": 31.64,
+   "ma20": 31.03,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟡",
+   "level_label": "注意",
+   "levels": [
+    "🟡"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +9.9% → 啟動保本，防守價上移至成本（34.85）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 31,
+    "date": 20261224,
+    "win5": 16.1,
+    "ret5": -2.08,
+    "win10": 9.7,
+    "ret10": -2.3,
+    "win20": 16.1,
+    "ret20": -2.08
+   },
+   "industry": "電子下游-其他"
+  },
+  {
+   "code": "6183",
+   "name": "關貿",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 127.0,
+   "entry_date": 20261222,
+   "current_price": 129.5,
+   "change_pct": 1.17,
+   "ret_pct": 1.97,
+   "max_favor_pct": 9.84,
+   "breakeven_armed": true,
+   "trail_stop_price": 127.0,
+   "stop_rule": "保本",
+   "defense_price": 127.0,
+   "defense_type": "保本",
+   "defense_ma_name": "20MA",
+   "defense_ma_price": 99.3,
+   "bias_pct": 30.41,
+   "ma5": 117.2,
+   "ma10": 109.84,
+   "ma20": 99.3,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟡",
+   "level_label": "注意",
+   "levels": [
+    "🟡"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +9.8% → 啟動保本，防守價上移至成本（127.00）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🔥 20MA勝出 (抱波段利潤最高)",
+    "ma": "20MA",
+    "n": 64,
+    "date": 20261224,
+    "win5": 23.4,
+    "ret5": -0.46,
+    "win10": 23.4,
+    "ret10": -0.51,
+    "win20": 32.8,
+    "ret20": -0.25
+   },
+   "industry": "軟體-其他"
+  },
+  {
+   "code": "5489",
+   "name": "彩富",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 46.9,
+   "entry_date": 20261222,
+   "current_price": 44.3,
+   "change_pct": -9.96,
+   "ret_pct": -5.54,
+   "max_favor_pct": 9.81,
+   "breakeven_armed": true,
+   "trail_stop_price": 46.9,
+   "stop_rule": "保本",
+   "defense_price": 46.9,
+   "defense_type": "保本",
+   "defense_ma_name": "10MA",
+   "defense_ma_price": 42.48,
+   "bias_pct": 4.28,
+   "ma5": 44.6,
+   "ma10": 42.48,
+   "ma20": 41.43,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟡",
+   "level_label": "注意",
+   "levels": [
+    "🟡"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +9.8% → 啟動保本，防守價上移至成本（46.90）"
+    },
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 44.30 < 5MA 44.60，乖離 -0.67%）"
+    }
+   ],
+   "exits3": {
+    "optimal": "⚡ 10MA勝出 (短打落袋更穩)",
+    "ma": "10MA",
+    "n": 60,
+    "date": 20261224,
+    "win5": 25.0,
+    "ret5": 0.15,
+    "win10": 25.0,
+    "ret10": 1.23,
+    "win20": 28.3,
+    "ret20": 0.29
+   },
+   "industry": "電子下游-安全監控"
+  },
+  {
+   "code": "8477",
+   "name": "創業家",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 16.5,
+   "entry_date": 20261223,
+   "current_price": 18.05,
+   "change_pct": 9.39,
+   "ret_pct": 9.39,
+   "max_favor_pct": 9.39,
+   "breakeven_armed": true,
+   "trail_stop_price": 16.5,
+   "stop_rule": "保本",
+   "defense_price": 16.5,
+   "defense_type": "保本",
+   "defense_ma_name": "20MA",
+   "defense_ma_price": 12.8,
+   "bias_pct": 41.02,
+   "ma5": 14.07,
+   "ma10": 13.88,
+   "ma20": 12.8,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟡",
+   "level_label": "注意",
+   "levels": [
+    "🟡"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +9.4% → 啟動保本，防守價上移至成本（16.50）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🔥 20MA勝出 (抱波段利潤最高)",
+    "ma": "20MA",
+    "n": 62,
+    "date": 20261224,
+    "win5": 16.1,
+    "ret5": -1.28,
+    "win10": 16.1,
+    "ret10": -1.26,
+    "win20": 21.0,
+    "ret20": -1.13
+   },
+   "industry": "軟體-其他"
+  },
+  {
+   "code": "4561",
+   "name": "健椿",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 49.3,
+   "entry_date": 20261218,
+   "current_price": 53.4,
+   "change_pct": 4.09,
+   "ret_pct": 8.32,
+   "max_favor_pct": 9.33,
+   "breakeven_armed": true,
+   "trail_stop_price": 49.3,
+   "stop_rule": "保本",
+   "defense_price": 49.3,
+   "defense_type": "保本",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 49.09,
+   "bias_pct": 8.78,
+   "ma5": 49.09,
+   "ma10": 45.07,
+   "ma20": 43.11,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟡",
+   "level_label": "注意",
+   "levels": [
+    "🟡"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +9.3% → 啟動保本，防守價上移至成本（49.30）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 59,
+    "date": 20261224,
+    "win5": 23.7,
+    "ret5": 0.1,
+    "win10": 18.6,
+    "ret10": -0.85,
+    "win20": 22.0,
+    "ret20": -1.46
+   },
+   "industry": "傳產-電機"
+  },
+  {
+   "code": "4105",
+   "name": "東洋",
+   "sources": [
+    "CHIEF",
+    "F5"
+   ],
+   "source_label": "總參謀長在倉＋F5實盤訊號",
+   "entry_price": 90.5,
+   "entry_date": 20261224,
+   "current_price": 92.1,
+   "change_pct": 0.22,
+   "ret_pct": 1.77,
+   "max_favor_pct": 7.65,
+   "breakeven_armed": true,
+   "trail_stop_price": 90.5,
+   "stop_rule": "保本",
+   "defense_price": 90.5,
+   "defense_type": "保本",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 89.82,
+   "bias_pct": 2.54,
+   "ma5": 89.82,
+   "ma10": 88.01,
+   "ma20": 84.31,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟡",
+   "level_label": "注意",
+   "levels": [
+    "🟡"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +7.7% → 啟動保本，防守價上移至成本（90.50）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 54,
+    "date": 20261224,
+    "win5": 40.7,
+    "ret5": -0.05,
+    "win10": 25.9,
+    "ret10": -0.28,
+    "win20": 37.0,
+    "ret20": -0.55
+   },
+   "industry": "傳產-生技"
+  },
+  {
+   "code": "6263",
+   "name": "普萊德",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 218.0,
+   "entry_date": 20261222,
+   "current_price": 212.0,
+   "change_pct": -8.42,
+   "ret_pct": -2.75,
+   "max_favor_pct": 7.57,
+   "breakeven_armed": true,
+   "trail_stop_price": 218.0,
+   "stop_rule": "保本",
+   "defense_price": 218.0,
+   "defense_type": "保本",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 200.9,
+   "bias_pct": 5.53,
+   "ma5": 200.9,
+   "ma10": 184.0,
+   "ma20": 167.2,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟡",
+   "level_label": "注意",
+   "levels": [
+    "🟡"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +7.6% → 啟動保本，防守價上移至成本（218.00）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 53,
+    "date": 20261224,
+    "win5": 28.3,
+    "ret5": 0.52,
+    "win10": 24.5,
+    "ret10": 0.0,
+    "win20": 30.2,
+    "ret20": 0.34
+   },
+   "industry": "電子中游-網通"
+  },
+  {
+   "code": "3594",
+   "name": "磐儀",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 49.3,
+   "entry_date": 20261217,
+   "current_price": 51.2,
+   "change_pct": 4.49,
+   "ret_pct": 3.85,
+   "max_favor_pct": 7.51,
+   "breakeven_armed": true,
+   "trail_stop_price": 49.3,
+   "stop_rule": "保本",
+   "defense_price": 50.14,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 50.14,
+   "bias_pct": 2.11,
+   "ma5": 50.14,
+   "ma10": 46.58,
+   "ma20": 43.04,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟡",
+   "level_label": "注意",
+   "levels": [
+    "🟡"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +7.5% → 啟動保本，防守價上移至成本（49.30）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 56,
+    "date": 20261224,
+    "win5": 23.2,
+    "ret5": -0.38,
+    "win10": 19.6,
+    "ret10": -1.31,
+    "win20": 26.8,
+    "ret20": -1.81
+   },
+   "industry": "電子下游-工業電腦"
+  },
+  {
+   "code": "6697",
+   "name": "東捷資訊",
+   "sources": [
+    "CHIEF",
+    "F5"
+   ],
+   "source_label": "總參謀長在倉＋F5實盤訊號",
+   "entry_price": 77.75,
+   "entry_date": 20261223,
+   "current_price": 77.1,
+   "change_pct": -2.41,
+   "ret_pct": -0.84,
+   "max_favor_pct": 7.4,
+   "breakeven_armed": true,
+   "trail_stop_price": 77.75,
+   "stop_rule": "保本",
+   "defense_price": 77.75,
+   "defense_type": "保本",
+   "defense_ma_name": "20MA",
+   "defense_ma_price": 62.23,
+   "bias_pct": 23.9,
+   "ma5": 74.54,
+   "ma10": 66.72,
+   "ma20": 62.23,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟡",
+   "level_label": "注意",
+   "levels": [
+    "🟡"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +7.4% → 啟動保本，防守價上移至成本（77.75）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🔥 20MA勝出 (抱波段利潤最高)",
+    "ma": "20MA",
+    "n": 53,
+    "date": 20261224,
+    "win5": 32.1,
+    "ret5": 0.84,
+    "win10": 24.5,
+    "ret10": 0.76,
+    "win20": 37.7,
+    "ret20": 0.94
+   },
+   "industry": "軟體-系統整合"
+  },
+  {
+   "code": "6902",
+   "name": "GOGOLOOK",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 141.0,
+   "entry_date": 20261222,
+   "current_price": 135.0,
+   "change_pct": -0.74,
+   "ret_pct": -4.26,
+   "max_favor_pct": 7.09,
+   "breakeven_armed": true,
+   "trail_stop_price": 141.0,
+   "stop_rule": "保本",
+   "defense_price": 141.0,
+   "defense_type": "保本",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 130.2,
+   "bias_pct": 3.69,
+   "ma5": 130.2,
+   "ma10": 125.55,
+   "ma20": 124.45,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟡",
+   "level_label": "注意",
+   "levels": [
+    "🟡"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +7.1% → 啟動保本，防守價上移至成本（141.00）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 41,
+    "date": 20261224,
+    "win5": 41.5,
+    "ret5": 2.64,
+    "win10": 36.6,
+    "ret10": 0.99,
+    "win20": 36.6,
+    "ret20": 0.16
+   },
+   "industry": "軟體-系統整合"
+  },
+  {
+   "code": "8234",
+   "name": "新漢",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 78.4,
+   "entry_date": 20261218,
+   "current_price": 81.6,
+   "change_pct": 3.16,
+   "ret_pct": 4.08,
+   "max_favor_pct": 6.89,
+   "breakeven_armed": true,
+   "trail_stop_price": 78.4,
+   "stop_rule": "保本",
+   "defense_price": 78.48,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 78.48,
+   "bias_pct": 3.98,
+   "ma5": 78.48,
+   "ma10": 71.7,
+   "ma20": 62.46,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟡",
+   "level_label": "注意",
+   "levels": [
+    "🟡"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +6.9% → 啟動保本，防守價上移至成本（78.40）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 56,
+    "date": 20261224,
+    "win5": 32.1,
+    "ret5": 0.17,
+    "win10": 23.2,
+    "ret10": -0.99,
+    "win20": 33.9,
+    "ret20": -0.92
+   },
+   "industry": "電子下游-工業電腦"
+  },
+  {
+   "code": "3056",
+   "name": "富華新",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 12.9,
+   "entry_date": 20261217,
+   "current_price": 13.15,
+   "change_pct": -1.13,
+   "ret_pct": 1.94,
+   "max_favor_pct": 6.2,
+   "breakeven_armed": true,
+   "trail_stop_price": 12.9,
+   "stop_rule": "保本",
+   "defense_price": 13.11,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 13.11,
+   "bias_pct": 0.31,
+   "ma5": 13.11,
+   "ma10": 12.86,
+   "ma20": 12.4,
+   "gate_status": "🟡 逼近防守線 (戒備中)",
+   "level": "🟡",
+   "level_label": "注意",
+   "levels": [
+    "🟡"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +6.2% → 啟動保本，防守價上移至成本（12.90）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 51,
+    "date": 20261224,
+    "win5": 21.6,
+    "ret5": -0.84,
+    "win10": 7.8,
+    "ret10": -1.46,
+    "win20": 21.6,
+    "ret20": -1.05
+   },
+   "industry": "傳產-營建"
+  },
+  {
+   "code": "6751",
+   "name": "智聯服務",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 84.5,
+   "entry_date": 20261223,
+   "current_price": 89.5,
+   "change_pct": 5.92,
+   "ret_pct": 5.92,
+   "max_favor_pct": 5.92,
+   "breakeven_armed": true,
+   "trail_stop_price": 84.5,
+   "stop_rule": "保本",
+   "defense_price": 84.5,
+   "defense_type": "保本",
+   "defense_ma_name": "20MA",
+   "defense_ma_price": 78.33,
+   "bias_pct": 14.26,
+   "ma5": 79.38,
+   "ma10": 75.43,
+   "ma20": 78.33,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟡",
+   "level_label": "注意",
+   "levels": [
+    "🟡"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +5.9% → 啟動保本，防守價上移至成本（84.50）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🔥 20MA勝出 (抱波段利潤最高)",
+    "ma": "20MA",
+    "n": 51,
+    "date": 20261224,
+    "win5": 35.3,
+    "ret5": 1.31,
+    "win10": 27.5,
+    "ret10": 3.04,
+    "win20": 35.3,
+    "ret20": 3.37
+   },
+   "industry": "軟體-系統整合"
+  },
+  {
+   "code": "5258",
+   "name": "虹堡",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 56.9,
+   "entry_date": 20261218,
+   "current_price": 55.0,
+   "change_pct": 1.48,
+   "ret_pct": -3.34,
+   "max_favor_pct": 5.8,
+   "breakeven_armed": true,
+   "trail_stop_price": 56.9,
+   "stop_rule": "保本",
+   "defense_price": 56.9,
+   "defense_type": "保本",
+   "defense_ma_name": "10MA",
+   "defense_ma_price": 51.04,
+   "bias_pct": 7.76,
+   "ma5": 55.3,
+   "ma10": 51.04,
+   "ma20": 45.92,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟡",
+   "level_label": "注意",
+   "levels": [
+    "🟡"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +5.8% → 啟動保本，防守價上移至成本（56.90）"
+    },
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 55.00 < 5MA 55.30，乖離 -0.54%）"
+    }
+   ],
+   "exits3": {
+    "optimal": "⚡ 10MA勝出 (短打落袋更穩)",
+    "ma": "10MA",
+    "n": 56,
+    "date": 20261224,
+    "win5": 23.2,
+    "ret5": -1.2,
+    "win10": 28.6,
+    "ret10": -0.88,
+    "win20": 28.6,
+    "ret20": -1.38
+   },
+   "industry": "電子下游-商業自動化"
+  },
+  {
+   "code": "2464",
+   "name": "盟立",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 198.5,
+   "entry_date": 20261218,
+   "current_price": 180.5,
+   "change_pct": 2.56,
+   "ret_pct": -9.07,
+   "max_favor_pct": 5.79,
+   "breakeven_armed": true,
+   "trail_stop_price": 198.5,
+   "stop_rule": "保本",
+   "defense_price": 198.5,
+   "defense_type": "保本",
+   "defense_ma_name": "10MA",
+   "defense_ma_price": 176.75,
+   "bias_pct": 2.12,
+   "ma5": 188.3,
+   "ma10": 176.75,
+   "ma20": 169.68,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟡",
+   "level_label": "注意",
+   "levels": [
+    "🟡"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +5.8% → 啟動保本，防守價上移至成本（198.50）"
+    },
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 180.50 < 5MA 188.30，乖離 -4.14%）"
+    }
+   ],
+   "exits3": {
+    "optimal": "⚡ 10MA勝出 (短打落袋更穩)",
+    "ma": "10MA",
+    "n": 52,
+    "date": 20261224,
+    "win5": 34.6,
+    "ret5": 1.65,
+    "win10": 32.7,
+    "ret10": 1.89,
+    "win20": 46.2,
+    "ret20": 1.57
+   },
+   "industry": "電子中游-儀器設備工程"
+  },
+  {
+   "code": "3609",
+   "name": "三一東林",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 38.85,
+   "entry_date": 20261217,
+   "current_price": 37.2,
+   "change_pct": 1.78,
+   "ret_pct": -4.25,
+   "max_favor_pct": 5.53,
+   "breakeven_armed": true,
+   "trail_stop_price": 38.85,
+   "stop_rule": "保本",
+   "defense_price": 38.85,
+   "defense_type": "保本",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 37.04,
+   "bias_pct": 0.43,
+   "ma5": 37.04,
+   "ma10": 36.95,
+   "ma20": 35.37,
+   "gate_status": "🟡 逼近防守線 (戒備中)",
+   "level": "🟡",
+   "level_label": "注意",
+   "levels": [
+    "🟡"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +5.5% → 啟動保本，防守價上移至成本（38.85）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 47,
+    "date": 20261224,
+    "win5": 31.9,
+    "ret5": 0.01,
+    "win10": 21.3,
+    "ret10": -0.98,
+    "win20": 31.9,
+    "ret20": -0.26
+   },
+   "industry": "電子上游-LED照明及光元件"
+  },
+  {
+   "code": "3703",
+   "name": "欣陸",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 22.15,
+   "entry_date": 20261211,
+   "current_price": 22.7,
+   "change_pct": -0.22,
+   "ret_pct": 2.48,
+   "max_favor_pct": 5.42,
+   "breakeven_armed": true,
+   "trail_stop_price": 22.15,
+   "stop_rule": "保本",
+   "defense_price": 22.44,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 22.44,
+   "bias_pct": 1.16,
+   "ma5": 22.44,
+   "ma10": 22.17,
+   "ma20": 21.7,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟡",
+   "level_label": "注意",
+   "levels": [
+    "🟡"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +5.4% → 啟動保本，防守價上移至成本（22.15）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 52,
+    "date": 20261224,
+    "win5": 28.8,
+    "ret5": -0.08,
+    "win10": 21.2,
+    "ret10": -0.44,
+    "win20": 23.1,
+    "ret20": -0.92
+   },
+   "industry": "傳產-營建"
+  },
+  {
+   "code": "9933",
+   "name": "中鼎",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 56.9,
+   "entry_date": 20261218,
+   "current_price": 59.3,
+   "change_pct": 0.51,
+   "ret_pct": 4.22,
+   "max_favor_pct": 5.27,
+   "breakeven_armed": true,
+   "trail_stop_price": 56.9,
+   "stop_rule": "保本",
+   "defense_price": 57.96,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 57.96,
+   "bias_pct": 2.31,
+   "ma5": 57.96,
+   "ma10": 56.79,
+   "ma20": 57.79,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟡",
+   "level_label": "注意",
+   "levels": [
+    "🟡"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +5.3% → 啟動保本，防守價上移至成本（56.90）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 57,
+    "date": 20261224,
+    "win5": 29.8,
+    "ret5": 0.19,
+    "win10": 24.6,
+    "ret10": -0.89,
+    "win20": 40.4,
+    "ret20": -0.33
+   },
+   "industry": "傳產-營建"
+  },
+  {
+   "code": "6241",
+   "name": "鑫永洋",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 28.5,
+   "entry_date": 20261223,
+   "current_price": 30.0,
+   "change_pct": 5.26,
+   "ret_pct": 5.26,
+   "max_favor_pct": 5.26,
+   "breakeven_armed": true,
+   "trail_stop_price": 28.5,
+   "stop_rule": "保本",
+   "defense_price": 28.5,
+   "defense_type": "保本",
+   "defense_ma_name": "20MA",
+   "defense_ma_price": 19.1,
+   "bias_pct": 57.07,
+   "ma5": 27.66,
+   "ma10": 23.48,
+   "ma20": 19.1,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟡",
+   "level_label": "注意",
+   "levels": [
+    "🟡"
+   ],
+   "alerts": [
+    {
+     "type": "BREAKEVEN",
+     "level": "🟡",
+     "label": "啟動保本",
+     "message": "浮盈曾達 +5.3% → 啟動保本，防守價上移至成本（28.50）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🔥 20MA勝出 (抱波段利潤最高)",
+    "ma": "20MA",
+    "n": 54,
+    "date": 20261224,
+    "win5": 25.9,
+    "ret5": -0.53,
+    "win10": 29.6,
+    "ret10": -0.3,
+    "win20": 29.6,
+    "ret20": -0.09
+   },
+   "industry": "電子中游-網通"
+  },
+  {
+   "code": "6585",
+   "name": "鼎基",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 95.2,
+   "entry_date": 20261217,
+   "current_price": 96.4,
+   "change_pct": -0.1,
+   "ret_pct": 1.26,
+   "max_favor_pct": 4.41,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 94.33,
+   "defense_type": "10MA 專屬防守線",
+   "defense_ma_name": "10MA",
+   "defense_ma_price": 94.33,
+   "bias_pct": 2.19,
+   "ma5": 96.88,
+   "ma10": 94.33,
+   "ma20": 92.75,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟡",
+   "level_label": "注意",
+   "levels": [
+    "🟡"
+   ],
+   "alerts": [
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 96.40 < 5MA 96.88，乖離 -0.50%）"
+    }
+   ],
+   "exits3": {
+    "optimal": "⚡ 10MA勝出 (短打落袋更穩)",
+    "ma": "10MA",
+    "n": 57,
+    "date": 20261224,
+    "win5": 26.3,
+    "ret5": -0.23,
+    "win10": 26.3,
+    "ret10": 0.24,
+    "win20": 36.8,
+    "ret20": 0.23
+   },
+   "industry": "傳產-塑膠"
+  },
+  {
+   "code": "1477",
+   "name": "聚陽",
+   "sources": [
+    "CHIEF",
+    "F5"
+   ],
+   "source_label": "總參謀長在倉＋F5實盤訊號",
+   "entry_price": 289.0,
+   "entry_date": 20261223,
+   "current_price": 294.0,
+   "change_pct": 1.2,
+   "ret_pct": 1.73,
+   "max_favor_pct": 2.94,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 282.75,
+   "defense_type": "10MA 專屬防守線",
+   "defense_ma_name": "10MA",
+   "defense_ma_price": 282.75,
+   "bias_pct": 3.98,
+   "ma5": 295.6,
+   "ma10": 282.75,
+   "ma20": 266.9,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟡",
+   "level_label": "注意",
+   "levels": [
+    "🟡"
+   ],
+   "alerts": [
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 294.00 < 5MA 295.60，乖離 -0.54%）"
+    }
+   ],
+   "exits3": {
+    "optimal": "⚡ 10MA勝出 (短打落袋更穩)",
+    "ma": "10MA",
+    "n": 51,
+    "date": 20261224,
+    "win5": 23.5,
+    "ret5": -0.52,
+    "win10": 21.6,
+    "ret10": -0.43,
+    "win20": 23.5,
+    "ret20": -0.68
+   },
+   "industry": "傳產-紡織纖維"
+  },
+  {
+   "code": "3685",
+   "name": "元創精密",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 38.4,
+   "entry_date": 20261218,
+   "current_price": 37.7,
+   "change_pct": 0.13,
+   "ret_pct": -1.82,
+   "max_favor_pct": 2.6,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 34.18,
+   "defense_type": "20MA 專屬防守線",
+   "defense_ma_name": "20MA",
+   "defense_ma_price": 34.18,
+   "bias_pct": 10.3,
+   "ma5": 38.09,
+   "ma10": 37.05,
+   "ma20": 34.18,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "🟡",
+   "level_label": "注意",
+   "levels": [
+    "🟡"
+   ],
+   "alerts": [
+    {
+     "type": "BREAK_5MA",
+     "level": "🟡",
+     "label": "跌破 5MA",
+     "message": "跌破 5MA（現價 37.70 < 5MA 38.09，乖離 -1.02%）"
+    }
+   ],
+   "exits3": {
+    "optimal": "🔥 20MA勝出 (抱波段利潤最高)",
+    "ma": "20MA",
+    "n": 54,
+    "date": 20261224,
+    "win5": 27.8,
+    "ret5": 2.98,
+    "win10": 27.8,
+    "ret10": 2.68,
+    "win20": 29.6,
+    "ret20": 3.39
+   },
+   "industry": "傳產-電機"
+  },
+  {
+   "code": "6614",
+   "name": "資拓宏宇",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 83.9,
+   "entry_date": 20261221,
+   "current_price": 86.5,
+   "change_pct": 1.29,
+   "ret_pct": 3.1,
+   "max_favor_pct": 4.29,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 61.59,
+   "defense_type": "20MA 專屬防守線",
+   "defense_ma_name": "20MA",
+   "defense_ma_price": 61.59,
+   "bias_pct": 40.44,
+   "ma5": 82.5,
+   "ma10": 72.24,
+   "ma20": 61.59,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "🔥 20MA勝出 (抱波段利潤最高)",
+    "ma": "20MA",
+    "n": 35,
+    "date": 20261224,
+    "win5": 11.4,
+    "ret5": -1.04,
+    "win10": 14.3,
+    "ret10": -1.01,
+    "win20": 22.9,
+    "ret20": -0.87
+   },
+   "industry": "軟體-系統整合"
+  },
+  {
+   "code": "3029",
+   "name": "零壹",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 172.5,
+   "entry_date": 20261222,
+   "current_price": 167.0,
+   "change_pct": 1.52,
+   "ret_pct": -3.19,
+   "max_favor_pct": 4.06,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 165.9,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 165.9,
+   "bias_pct": 0.66,
+   "ma5": 165.9,
+   "ma10": 157.25,
+   "ma20": 146.13,
+   "gate_status": "🟡 逼近防守線 (戒備中)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 54,
+    "date": 20261224,
+    "win5": 29.6,
+    "ret5": 0.11,
+    "win10": 16.7,
+    "ret10": -1.08,
+    "win20": 24.1,
+    "ret20": -1.22
+   },
+   "industry": "軟體-系統整合"
+  },
+  {
+   "code": "3130",
+   "name": "一零四",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 211.5,
+   "entry_date": 20261215,
+   "current_price": 219.0,
+   "change_pct": 0.23,
+   "ret_pct": 3.55,
+   "max_favor_pct": 3.78,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 213.55,
+   "defense_type": "10MA 專屬防守線",
+   "defense_ma_name": "10MA",
+   "defense_ma_price": 213.55,
+   "bias_pct": 2.55,
+   "ma5": 217.1,
+   "ma10": 213.55,
+   "ma20": 209.03,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "⚡ 10MA勝出 (短打落袋更穩)",
+    "ma": "10MA",
+    "n": 57,
+    "date": 20261224,
+    "win5": 14.0,
+    "ret5": -0.57,
+    "win10": 17.5,
+    "ret10": -0.38,
+    "win20": 14.0,
+    "ret20": -0.66
+   },
+   "industry": "軟體-其他"
+  },
+  {
+   "code": "7799",
+   "name": "禾榮科",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 505.0,
+   "entry_date": 20261214,
+   "current_price": 497.0,
+   "change_pct": -2.36,
+   "ret_pct": -1.58,
+   "max_favor_pct": 3.37,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 493.7,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 493.7,
+   "bias_pct": 0.67,
+   "ma5": 493.7,
+   "ma10": 494.2,
+   "ma20": 468.13,
+   "gate_status": "🟡 逼近防守線 (戒備中)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 32,
+    "date": 20261224,
+    "win5": 40.6,
+    "ret5": 0.56,
+    "win10": 31.3,
+    "ret10": -0.7,
+    "win20": 37.5,
+    "ret20": -0.07
+   },
+   "industry": "傳產-生技"
+  },
+  {
+   "code": "2451",
+   "name": "創見",
+   "sources": [
+    "CHIEF",
+    "F5"
+   ],
+   "source_label": "總參謀長在倉＋F5實盤訊號",
+   "entry_price": 285.5,
+   "entry_date": 20261224,
+   "current_price": 294.0,
+   "change_pct": 0.86,
+   "ret_pct": 2.98,
+   "max_favor_pct": 2.98,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 276.9,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 276.9,
+   "bias_pct": 6.18,
+   "ma5": 276.9,
+   "ma10": 251.25,
+   "ma20": 244.28,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 55,
+    "date": 20261224,
+    "win5": 36.4,
+    "ret5": 1.93,
+    "win10": 34.5,
+    "ret10": 0.68,
+    "win20": 43.6,
+    "ret20": 1.76
+   },
+   "industry": "電子上游-記憶體銷售"
+  },
+  {
+   "code": "6199",
+   "name": "天品",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 183.5,
+   "entry_date": 20261214,
+   "current_price": 188.5,
+   "change_pct": 0.53,
+   "ret_pct": 2.72,
+   "max_favor_pct": 2.72,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 184.35,
+   "defense_type": "10MA 專屬防守線",
+   "defense_ma_name": "10MA",
+   "defense_ma_price": 184.35,
+   "bias_pct": 2.25,
+   "ma5": 185.8,
+   "ma10": 184.35,
+   "ma20": 180.15,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "⚡ 10MA勝出 (短打落袋更穩)",
+    "ma": "10MA",
+    "n": 50,
+    "date": 20261224,
+    "win5": 26.0,
+    "ret5": -1.01,
+    "win10": 30.0,
+    "ret10": -0.74,
+    "win20": 30.0,
+    "ret20": -0.94
+   },
+   "industry": "傳產-其他"
+  },
+  {
+   "code": "8291",
+   "name": "尚茂",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 38.95,
+   "entry_date": 20261223,
+   "current_price": 40.0,
+   "change_pct": 2.7,
+   "ret_pct": 2.7,
+   "max_favor_pct": 2.7,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 36.54,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 36.54,
+   "bias_pct": 9.47,
+   "ma5": 36.54,
+   "ma10": 36.88,
+   "ma20": 38.67,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 27,
+    "date": 20261224,
+    "win5": 25.9,
+    "ret5": 27.26,
+    "win10": 22.2,
+    "ret10": 21.74,
+    "win20": 25.9,
+    "ret20": 5.18
+   },
+   "industry": "電子上游-PCB-材料設備"
+  },
+  {
+   "code": "6752",
+   "name": "叡揚",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 139.5,
+   "entry_date": 20261223,
+   "current_price": 142.5,
+   "change_pct": 2.15,
+   "ret_pct": 2.15,
+   "max_favor_pct": 2.51,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 131.0,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 131.0,
+   "bias_pct": 8.78,
+   "ma5": 131.0,
+   "ma10": 125.95,
+   "ma20": 109.11,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 62,
+    "date": 20261224,
+    "win5": 19.4,
+    "ret5": 0.13,
+    "win10": 22.6,
+    "ret10": 0.08,
+    "win20": 22.6,
+    "ret20": -0.54
+   },
+   "industry": "軟體-系統整合"
+  },
+  {
+   "code": "1414",
+   "name": "東和",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 18.5,
+   "entry_date": 20261222,
+   "current_price": 18.25,
+   "change_pct": -1.08,
+   "ret_pct": -1.35,
+   "max_favor_pct": 2.43,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 17.64,
+   "defense_type": "10MA 專屬防守線",
+   "defense_ma_name": "10MA",
+   "defense_ma_price": 17.64,
+   "bias_pct": 3.46,
+   "ma5": 18.02,
+   "ma10": 17.64,
+   "ma20": 17.37,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "⚡ 10MA勝出 (短打落袋更穩)",
+    "ma": "10MA",
+    "n": 63,
+    "date": 20261224,
+    "win5": 20.6,
+    "ret5": -0.45,
+    "win10": 19.0,
+    "ret10": -0.28,
+    "win20": 20.6,
+    "ret20": -1.05
+   },
+   "industry": "傳產-紡織纖維"
+  },
+  {
+   "code": "7714",
+   "name": "創泓科技",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 272.0,
+   "entry_date": 20261223,
+   "current_price": 271.0,
+   "change_pct": -0.37,
+   "ret_pct": -0.37,
+   "max_favor_pct": 2.21,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 221.6,
+   "defense_type": "10MA 專屬防守線",
+   "defense_ma_name": "10MA",
+   "defense_ma_price": 221.6,
+   "bias_pct": 22.29,
+   "ma5": 236.5,
+   "ma10": 221.6,
+   "ma20": 188.18,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "⚡ 10MA勝出 (短打落袋更穩)",
+    "ma": "10MA",
+    "n": 57,
+    "date": 20261224,
+    "win5": 31.6,
+    "ret5": 0.01,
+    "win10": 28.1,
+    "ret10": 1.06,
+    "win20": 28.1,
+    "ret20": 0.29
+   },
+   "industry": "軟體-其他"
+  },
+  {
+   "code": "2373",
+   "name": "震旦行",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 53.0,
+   "entry_date": 20261223,
+   "current_price": 53.8,
+   "change_pct": 1.51,
+   "ret_pct": 1.51,
+   "max_favor_pct": 1.51,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 52.82,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 52.82,
+   "bias_pct": 1.86,
+   "ma5": 52.82,
+   "ma10": 51.59,
+   "ma20": 51.08,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 71,
+    "date": 20261224,
+    "win5": 12.7,
+    "ret5": -0.53,
+    "win10": 14.1,
+    "ret10": -0.6,
+    "win20": 16.9,
+    "ret20": -0.66
+   },
+   "industry": "電子下游-資訊通路"
+  },
+  {
+   "code": "6579",
+   "name": "研揚",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 169.5,
+   "entry_date": 20261222,
+   "current_price": 165.0,
+   "change_pct": 0.0,
+   "ret_pct": -2.65,
+   "max_favor_pct": 1.47,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 146.03,
+   "defense_type": "20MA 專屬防守線",
+   "defense_ma_name": "20MA",
+   "defense_ma_price": 146.03,
+   "bias_pct": 12.99,
+   "ma5": 162.6,
+   "ma10": 153.5,
+   "ma20": 146.03,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "🔥 20MA勝出 (抱波段利潤最高)",
+    "ma": "20MA",
+    "n": 58,
+    "date": 20261224,
+    "win5": 29.3,
+    "ret5": -0.12,
+    "win10": 20.7,
+    "ret10": -0.27,
+    "win20": 32.8,
+    "ret20": 1.34
+   },
+   "industry": "電子下游-工業電腦"
+  },
+  {
+   "code": "7747",
+   "name": "昕奇雲端",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 137.0,
+   "entry_date": 20261223,
+   "current_price": 132.0,
+   "change_pct": -3.65,
+   "ret_pct": -3.65,
+   "max_favor_pct": 1.46,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 125.0,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 125.0,
+   "bias_pct": 5.6,
+   "ma5": 125.0,
+   "ma10": 123.45,
+   "ma20": 121.08,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 53,
+    "date": 20261224,
+    "win5": 18.9,
+    "ret5": -1.08,
+    "win10": 5.7,
+    "ret10": -1.73,
+    "win20": 11.3,
+    "ret20": -1.64
+   },
+   "industry": "軟體-系統整合"
+  },
+  {
+   "code": "6146",
+   "name": "耕興",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 215.5,
+   "entry_date": 20261222,
+   "current_price": 210.5,
+   "change_pct": 0.24,
+   "ret_pct": -2.32,
+   "max_favor_pct": 1.39,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 204.35,
+   "defense_type": "10MA 專屬防守線",
+   "defense_ma_name": "10MA",
+   "defense_ma_price": 204.35,
+   "bias_pct": 3.01,
+   "ma5": 209.3,
+   "ma10": 204.35,
+   "ma20": 204.53,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "⚡ 10MA勝出 (短打落袋更穩)",
+    "ma": "10MA",
+    "n": 61,
+    "date": 20261224,
+    "win5": 21.3,
+    "ret5": -0.53,
+    "win10": 26.2,
+    "ret10": -0.1,
+    "win20": 29.5,
+    "ret20": -0.72
+   },
+   "industry": "電子上游-IC-其他"
+  },
+  {
+   "code": "6782",
+   "name": "視陽",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 359.0,
+   "entry_date": 20261223,
+   "current_price": 361.0,
+   "change_pct": 0.56,
+   "ret_pct": 0.56,
+   "max_favor_pct": 1.25,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 341.2,
+   "defense_type": "10MA 專屬防守線",
+   "defense_ma_name": "10MA",
+   "defense_ma_price": 341.2,
+   "bias_pct": 5.8,
+   "ma5": 345.8,
+   "ma10": 341.2,
+   "ma20": 329.88,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "⚡ 10MA勝出 (短打落袋更穩)",
+    "ma": "10MA",
+    "n": 54,
+    "date": 20261224,
+    "win5": 29.6,
+    "ret5": 0.41,
+    "win10": 29.6,
+    "ret10": 0.49,
+    "win20": 40.7,
+    "ret20": -0.5
+   },
+   "industry": "傳產-生技"
+  },
+  {
+   "code": "9939",
+   "name": "宏全",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 136.5,
+   "entry_date": 20261223,
+   "current_price": 138.0,
+   "change_pct": 1.1,
+   "ret_pct": 1.1,
+   "max_favor_pct": 1.1,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 132.9,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 132.9,
+   "bias_pct": 3.84,
+   "ma5": 132.9,
+   "ma10": 128.3,
+   "ma20": 124.63,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 52,
+    "date": 20261224,
+    "win5": 23.1,
+    "ret5": -0.15,
+    "win10": 17.3,
+    "ret10": -0.5,
+    "win20": 21.2,
+    "ret20": -0.29
+   },
+   "industry": "傳產-塑膠"
+  },
+  {
+   "code": "2207",
+   "name": "和泰車",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 569.0,
+   "entry_date": 20261222,
+   "current_price": 564.0,
+   "change_pct": 0.0,
+   "ret_pct": -0.88,
+   "max_favor_pct": 1.05,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 561.6,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 561.6,
+   "bias_pct": 0.43,
+   "ma5": 561.6,
+   "ma10": 549.2,
+   "ma20": 537.0,
+   "gate_status": "🟡 逼近防守線 (戒備中)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 55,
+    "date": 20261224,
+    "win5": 25.5,
+    "ret5": -0.79,
+    "win10": 21.8,
+    "ret10": -0.94,
+    "win20": 23.6,
+    "ret20": -1.2
+   },
+   "industry": "傳產-汽車"
+  },
+  {
+   "code": "2540",
+   "name": "愛山林",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 48.8,
+   "entry_date": 20261223,
+   "current_price": 48.25,
+   "change_pct": -1.13,
+   "ret_pct": -1.13,
+   "max_favor_pct": 1.02,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 47.44,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 47.44,
+   "bias_pct": 1.71,
+   "ma5": 47.44,
+   "ma10": 46.48,
+   "ma20": 46.29,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 49,
+    "date": 20261224,
+    "win5": 38.8,
+    "ret5": 0.49,
+    "win10": 28.6,
+    "ret10": -0.35,
+    "win20": 34.7,
+    "ret20": -1.15
+   },
+   "industry": "傳產-營建"
+  },
+  {
+   "code": "3564",
+   "name": "其陽",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 69.9,
+   "entry_date": 20261221,
+   "current_price": 69.2,
+   "change_pct": 5.97,
+   "ret_pct": -1.0,
+   "max_favor_pct": 0.86,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 67.08,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 67.08,
+   "bias_pct": 3.16,
+   "ma5": 67.08,
+   "ma10": 64.41,
+   "ma20": 55.09,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 51,
+    "date": 20261224,
+    "win5": 41.2,
+    "ret5": 0.85,
+    "win10": 33.3,
+    "ret10": 0.4,
+    "win20": 33.3,
+    "ret20": 0.76
+   },
+   "industry": "電子下游-工業電腦"
+  },
+  {
+   "code": "6561",
+   "name": "是方",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 387.0,
+   "entry_date": 20261223,
+   "current_price": 383.5,
+   "change_pct": -0.9,
+   "ret_pct": -0.9,
+   "max_favor_pct": 0.78,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 373.2,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 373.2,
+   "bias_pct": 2.76,
+   "ma5": 373.2,
+   "ma10": 357.7,
+   "ma20": 342.48,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 53,
+    "date": 20261224,
+    "win5": 26.4,
+    "ret5": -0.42,
+    "win10": 22.6,
+    "ret10": -0.64,
+    "win20": 32.1,
+    "ret20": -0.85
+   },
+   "industry": "電子中游-網通"
+  },
+  {
+   "code": "2535",
+   "name": "達欣工",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 92.8,
+   "entry_date": 20261223,
+   "current_price": 93.3,
+   "change_pct": 0.54,
+   "ret_pct": 0.54,
+   "max_favor_pct": 0.54,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 86.54,
+   "defense_type": "10MA 專屬防守線",
+   "defense_ma_name": "10MA",
+   "defense_ma_price": 86.54,
+   "bias_pct": 7.81,
+   "ma5": 88.98,
+   "ma10": 86.54,
+   "ma20": 86.49,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "⚡ 10MA勝出 (短打落袋更穩)",
+    "ma": "10MA",
+    "n": 58,
+    "date": 20261224,
+    "win5": 34.5,
+    "ret5": -0.14,
+    "win10": 32.8,
+    "ret10": 0.34,
+    "win20": 32.8,
+    "ret20": 0.18
+   },
+   "industry": "傳產-營建"
+  },
+  {
+   "code": "6670",
+   "name": "復盛應用",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 294.5,
+   "entry_date": 20261223,
+   "current_price": 292.5,
+   "change_pct": -0.68,
+   "ret_pct": -0.68,
+   "max_favor_pct": 0.34,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 292.2,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 292.2,
+   "bias_pct": 0.1,
+   "ma5": 292.2,
+   "ma10": 285.6,
+   "ma20": 279.55,
+   "gate_status": "🟡 逼近防守線 (戒備中)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 60,
+    "date": 20261224,
+    "win5": 28.3,
+    "ret5": -0.48,
+    "win10": 15.0,
+    "ret10": -1.61,
+    "win20": 25.0,
+    "ret20": -1.38
+   },
+   "industry": "傳產-高爾夫球"
+  },
+  {
+   "code": "5903",
+   "name": "全家",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 189.5,
+   "entry_date": 20261216,
+   "current_price": 190.0,
+   "change_pct": 0.8,
+   "ret_pct": 0.26,
+   "max_favor_pct": 0.26,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 187.8,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 187.8,
+   "bias_pct": 1.17,
+   "ma5": 187.8,
+   "ma10": 188.25,
+   "ma20": 188.8,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 67,
+    "date": 20261224,
+    "win5": 16.4,
+    "ret5": -0.2,
+    "win10": 11.9,
+    "ret10": -0.26,
+    "win20": 13.4,
+    "ret20": -0.37
+   },
+   "industry": "傳產-百貨"
+  },
+  {
+   "code": "2849",
+   "name": "安泰銀",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 19.95,
+   "entry_date": 20261223,
+   "current_price": 20.0,
+   "change_pct": 0.25,
+   "ret_pct": 0.25,
+   "max_favor_pct": 0.25,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 19.76,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 19.76,
+   "bias_pct": 1.21,
+   "ma5": 19.76,
+   "ma10": 18.37,
+   "ma20": 17.06,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 67,
+    "date": 20261224,
+    "win5": 16.4,
+    "ret5": -0.47,
+    "win10": 14.9,
+    "ret10": -0.53,
+    "win20": 14.9,
+    "ret20": -0.88
+   },
+   "industry": "金融-銀行"
+  },
+  {
+   "code": "2939",
+   "name": "永邑-KY",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 32.4,
+   "entry_date": 20261223,
+   "current_price": 32.4,
+   "change_pct": 0.0,
+   "ret_pct": 0.0,
+   "max_favor_pct": 0.15,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 28.46,
+   "defense_type": "10MA 專屬防守線",
+   "defense_ma_name": "10MA",
+   "defense_ma_price": 28.46,
+   "bias_pct": 13.84,
+   "ma5": 31.44,
+   "ma10": 28.46,
+   "ma20": 25.06,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "⚡ 10MA勝出 (短打落袋更穩)",
+    "ma": "10MA",
+    "n": 62,
+    "date": 20261224,
+    "win5": 14.5,
+    "ret5": -1.01,
+    "win10": 16.1,
+    "ret10": -0.76,
+    "win20": 19.4,
+    "ret20": -1.12
+   },
+   "industry": "傳產-百貨"
+  },
+  {
+   "code": "1777",
+   "name": "生泰",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 75.1,
+   "entry_date": 20261223,
+   "current_price": 74.4,
+   "change_pct": -0.93,
+   "ret_pct": -0.93,
+   "max_favor_pct": 0.0,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 73.52,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 73.52,
+   "bias_pct": 1.2,
+   "ma5": 73.52,
+   "ma10": 72.63,
+   "ma20": 72.39,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 55,
+    "date": 20261224,
+    "win5": 23.6,
+    "ret5": -0.26,
+    "win10": 20.0,
+    "ret10": -0.5,
+    "win20": 23.6,
+    "ret20": -0.46
+   },
+   "industry": "傳產-生技"
+  },
+  {
+   "code": "1264",
+   "name": "德麥",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 256.5,
+   "entry_date": 20261223,
+   "current_price": 254.0,
+   "change_pct": -0.97,
+   "ret_pct": -0.97,
+   "max_favor_pct": 0.0,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 253.4,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 253.4,
+   "bias_pct": 0.24,
+   "ma5": 253.4,
+   "ma10": 250.9,
+   "ma20": 248.45,
+   "gate_status": "🟡 逼近防守線 (戒備中)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 57,
+    "date": 20261224,
+    "win5": 17.5,
+    "ret5": -0.51,
+    "win10": 10.5,
+    "ret10": -0.66,
+    "win20": 12.3,
+    "ret20": -0.62
+   },
+   "industry": "傳產-食品"
+  },
+  {
+   "code": "7786",
+   "name": "東方風能",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 109.0,
+   "entry_date": 20261223,
+   "current_price": 104.5,
+   "change_pct": -4.13,
+   "ret_pct": -4.13,
+   "max_favor_pct": 0.0,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 100.9,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 100.9,
+   "bias_pct": 3.57,
+   "ma5": 100.9,
+   "ma10": 93.61,
+   "ma20": 94.43,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 37,
+    "date": 20261224,
+    "win5": 16.2,
+    "ret5": -1.7,
+    "win10": 13.5,
+    "ret10": -2.02,
+    "win20": 10.8,
+    "ret20": -2.27
+   },
+   "industry": "傳產-綠能環保"
+  },
+  {
+   "code": "3050",
+   "name": "鈺德",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 9.97,
+   "entry_date": 20261223,
+   "current_price": 9.36,
+   "change_pct": -6.12,
+   "ret_pct": -6.12,
+   "max_favor_pct": 0.0,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 9.15,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 9.15,
+   "bias_pct": 2.3,
+   "ma5": 9.15,
+   "ma10": 9.01,
+   "ma20": 9.12,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 66,
+    "date": 20261224,
+    "win5": 24.2,
+    "ret5": -0.81,
+    "win10": 19.7,
+    "ret10": -0.82,
+    "win20": 22.7,
+    "ret20": -1.67
+   },
+   "industry": "電子下游-其他"
+  },
+  {
+   "code": "2548",
+   "name": "華固",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 115.0,
+   "entry_date": 20261223,
+   "current_price": 115.0,
+   "change_pct": 0.0,
+   "ret_pct": 0.0,
+   "max_favor_pct": 0.0,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 100.03,
+   "defense_type": "20MA 專屬防守線",
+   "defense_ma_name": "20MA",
+   "defense_ma_price": 100.03,
+   "bias_pct": 14.97,
+   "ma5": 108.0,
+   "ma10": 103.82,
+   "ma20": 100.03,
+   "gate_status": "🟢 安全多頭航行 (遠離防守線)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "🔥 20MA勝出 (抱波段利潤最高)",
+    "ma": "20MA",
+    "n": 54,
+    "date": 20261224,
+    "win5": 29.6,
+    "ret5": -0.19,
+    "win10": 38.9,
+    "ret10": -0.03,
+    "win20": 38.9,
+    "ret20": 0.76
+   },
+   "industry": "傳產-營建"
+  },
+  {
+   "code": "6184",
+   "name": "大豐電",
+   "sources": [
+    "F5"
+   ],
+   "source_label": "F5實盤訊號",
+   "entry_price": 38.8,
+   "entry_date": 20261223,
+   "current_price": 38.8,
+   "change_pct": 0.0,
+   "ret_pct": 0.0,
+   "max_favor_pct": 0.0,
+   "breakeven_armed": false,
+   "trail_stop_price": null,
+   "stop_rule": "",
+   "defense_price": 38.74,
+   "defense_type": "5MA 專屬防守線",
+   "defense_ma_name": "5MA",
+   "defense_ma_price": 38.74,
+   "bias_pct": 0.15,
+   "ma5": 38.74,
+   "ma10": 38.04,
+   "ma20": 36.96,
+   "gate_status": "🟡 逼近防守線 (戒備中)",
+   "level": "",
+   "level_label": "",
+   "levels": [],
+   "alerts": [],
+   "exits3": {
+    "optimal": "🏃 5MA勝出 (極短打快進快出)",
+    "ma": "5MA",
+    "n": 49,
+    "date": 20261224,
+    "win5": 20.4,
+    "ret5": -0.4,
+    "win10": 14.3,
+    "ret10": -0.52,
+    "win20": 20.4,
+    "ret20": -0.44
+   },
+   "industry": "電子中游-通訊設備"
+  }
+ ],
+ "watch_alerts": [
+  {
+   "code": "8932",
+   "name": "智通*",
+   "current_price": 28.85,
+   "defense_price": 43.0,
+   "defense_ma_name": "20MA",
+   "bias_pct": -32.91,
+   "volume": 2461,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 28.85 < 43.00，乖離 -32.91%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  },
+  {
+   "code": "6274",
+   "name": "台燿",
+   "current_price": 497.0,
+   "defense_price": 677.65,
+   "defense_ma_name": "20MA",
+   "bias_pct": -26.66,
+   "volume": 5387,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 497.00 < 677.65，乖離 -26.66%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  },
+  {
+   "code": "8021",
+   "name": "尖點",
+   "current_price": 191.0,
+   "defense_price": 253.3,
+   "defense_ma_name": "20MA",
+   "bias_pct": -24.6,
+   "volume": 2162,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 191.00 < 253.30，乖離 -24.60%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  },
+  {
+   "code": "4958",
+   "name": "臻鼎-KY",
+   "current_price": 254.5,
+   "defense_price": 337.4,
+   "defense_ma_name": "20MA",
+   "bias_pct": -24.57,
+   "volume": 8228,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 254.50 < 337.40，乖離 -24.57%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  },
+  {
+   "code": "2368",
+   "name": "金像電",
+   "current_price": 595.0,
+   "defense_price": 778.55,
+   "defense_ma_name": "20MA",
+   "bias_pct": -23.58,
+   "volume": 5290,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 595.00 < 778.55，乖離 -23.58%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  },
+  {
+   "code": "3665",
+   "name": "貿聯-KY",
+   "current_price": 1145.0,
+   "defense_price": 1478.75,
+   "defense_ma_name": "20MA",
+   "bias_pct": -22.57,
+   "volume": 1138,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 1145.00 < 1478.75，乖離 -22.57%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  },
+  {
+   "code": "3167",
+   "name": "大量",
+   "current_price": 466.5,
+   "defense_price": 597.8,
+   "defense_ma_name": "20MA",
+   "bias_pct": -21.96,
+   "volume": 1944,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 466.50 < 597.80，乖離 -21.96%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  },
+  {
+   "code": "8358",
+   "name": "金居",
+   "current_price": 218.5,
+   "defense_price": 275.32,
+   "defense_ma_name": "20MA",
+   "bias_pct": -20.64,
+   "volume": 3946,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 218.50 < 275.32，乖離 -20.64%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  },
+  {
+   "code": "6672",
+   "name": "騰輝電子-KY",
+   "current_price": 302.5,
+   "defense_price": 380.27,
+   "defense_ma_name": "20MA",
+   "bias_pct": -20.45,
+   "volume": 1719,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 302.50 < 380.27，乖離 -20.45%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  },
+  {
+   "code": "2360",
+   "name": "致茂",
+   "current_price": 870.0,
+   "defense_price": 1090.3,
+   "defense_ma_name": "20MA",
+   "bias_pct": -20.21,
+   "volume": 1056,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 870.00 < 1090.30，乖離 -20.21%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  },
+  {
+   "code": "3037",
+   "name": "欣興",
+   "current_price": 534.0,
+   "defense_price": 665.45,
+   "defense_ma_name": "20MA",
+   "bias_pct": -19.75,
+   "volume": 17182,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 534.00 < 665.45，乖離 -19.75%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  },
+  {
+   "code": "4991",
+   "name": "環宇-KY",
+   "current_price": 203.0,
+   "defense_price": 252.18,
+   "defense_ma_name": "20MA",
+   "bias_pct": -19.5,
+   "volume": 1522,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 203.00 < 252.18，乖離 -19.50%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  },
+  {
+   "code": "3026",
+   "name": "禾伸堂",
+   "current_price": 304.0,
+   "defense_price": 375.35,
+   "defense_ma_name": "20MA",
+   "bias_pct": -19.01,
+   "volume": 3810,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 304.00 < 375.35，乖離 -19.01%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  },
+  {
+   "code": "4927",
+   "name": "泰鼎-KY",
+   "current_price": 32.1,
+   "defense_price": 39.59,
+   "defense_ma_name": "20MA",
+   "bias_pct": -18.92,
+   "volume": 1097,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 32.10 < 39.59，乖離 -18.92%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  },
+  {
+   "code": "2383",
+   "name": "台光電",
+   "current_price": 3145.0,
+   "defense_price": 3854.25,
+   "defense_ma_name": "20MA",
+   "bias_pct": -18.4,
+   "volume": 1718,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 3145.00 < 3854.25，乖離 -18.40%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  },
+  {
+   "code": "3363",
+   "name": "上詮",
+   "current_price": 215.0,
+   "defense_price": 261.52,
+   "defense_ma_name": "20MA",
+   "bias_pct": -17.79,
+   "volume": 1281,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 215.00 < 261.52，乖離 -17.79%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  },
+  {
+   "code": "6187",
+   "name": "萬潤",
+   "current_price": 604.0,
+   "defense_price": 734.45,
+   "defense_ma_name": "20MA",
+   "bias_pct": -17.76,
+   "volume": 1105,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 604.00 < 734.45，乖離 -17.76%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  },
+  {
+   "code": "3081",
+   "name": "聯亞",
+   "current_price": 1280.0,
+   "defense_price": 1553.0,
+   "defense_ma_name": "20MA",
+   "bias_pct": -17.58,
+   "volume": 2890,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 1280.00 < 1553.00，乖離 -17.58%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  },
+  {
+   "code": "6173",
+   "name": "信昌電",
+   "current_price": 128.5,
+   "defense_price": 155.47,
+   "defense_ma_name": "20MA",
+   "bias_pct": -17.35,
+   "volume": 1219,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 128.50 < 155.47，乖離 -17.35%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  },
+  {
+   "code": "8046",
+   "name": "南電",
+   "current_price": 429.5,
+   "defense_price": 517.15,
+   "defense_ma_name": "10MA",
+   "bias_pct": -16.95,
+   "volume": 9792,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 10MA 防守線（現價 429.50 < 517.15，乖離 -16.95%）｜最適：⚡ 10MA勝出 (短打落袋更穩)"
+  },
+  {
+   "code": "3441",
+   "name": "聯一光",
+   "current_price": 125.5,
+   "defense_price": 151.03,
+   "defense_ma_name": "20MA",
+   "bias_pct": -16.9,
+   "volume": 1011,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 125.50 < 151.03，乖離 -16.90%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  },
+  {
+   "code": "3189",
+   "name": "景碩",
+   "current_price": 347.0,
+   "defense_price": 415.2,
+   "defense_ma_name": "10MA",
+   "bias_pct": -16.43,
+   "volume": 13168,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 10MA 防守線（現價 347.00 < 415.20，乖離 -16.43%）｜最適：⚡ 10MA勝出 (短打落袋更穩)"
+  },
+  {
+   "code": "6538",
+   "name": "倉和",
+   "current_price": 160.5,
+   "defense_price": 190.75,
+   "defense_ma_name": "10MA",
+   "bias_pct": -15.86,
+   "volume": 1052,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 10MA 防守線（現價 160.50 < 190.75，乖離 -15.86%）｜最適：⚡ 10MA勝出 (短打落袋更穩)"
+  },
+  {
+   "code": "2455",
+   "name": "全新",
+   "current_price": 262.5,
+   "defense_price": 311.2,
+   "defense_ma_name": "20MA",
+   "bias_pct": -15.65,
+   "volume": 4532,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 262.50 < 311.20，乖離 -15.65%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  },
+  {
+   "code": "2408",
+   "name": "南亞科",
+   "current_price": 268.5,
+   "defense_price": 317.38,
+   "defense_ma_name": "20MA",
+   "bias_pct": -15.4,
+   "volume": 26258,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 268.50 < 317.38，乖離 -15.40%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  },
+  {
+   "code": "6213",
+   "name": "聯茂",
+   "current_price": 391.0,
+   "defense_price": 457.95,
+   "defense_ma_name": "10MA",
+   "bias_pct": -14.62,
+   "volume": 8433,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 10MA 防守線（現價 391.00 < 457.95，乖離 -14.62%）｜最適：⚡ 10MA勝出 (短打落袋更穩)"
+  },
+  {
+   "code": "6209",
+   "name": "今國光",
+   "current_price": 46.4,
+   "defense_price": 54.24,
+   "defense_ma_name": "20MA",
+   "bias_pct": -14.45,
+   "volume": 1128,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 46.40 < 54.24，乖離 -14.45%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  },
+  {
+   "code": "3701",
+   "name": "大眾控",
+   "current_price": 47.3,
+   "defense_price": 54.77,
+   "defense_ma_name": "10MA",
+   "bias_pct": -13.64,
+   "volume": 1453,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 10MA 防守線（現價 47.30 < 54.77，乖離 -13.64%）｜最適：⚡ 10MA勝出 (短打落袋更穩)"
+  },
+  {
+   "code": "2426",
+   "name": "鼎元",
+   "current_price": 53.0,
+   "defense_price": 61.32,
+   "defense_ma_name": "20MA",
+   "bias_pct": -13.57,
+   "volume": 3201,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 53.00 < 61.32，乖離 -13.57%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  },
+  {
+   "code": "8150",
+   "name": "南茂",
+   "current_price": 58.9,
+   "defense_price": 67.99,
+   "defense_ma_name": "20MA",
+   "bias_pct": -13.37,
+   "volume": 2131,
+   "level": "🔴",
+   "label": "跌破專屬防守線",
+   "message": "自選股跌破專屬 20MA 防守線（現價 58.90 < 67.99，乖離 -13.37%）｜最適：🔥 20MA勝出 (抱波段利潤最高)"
+  }
+ ],
+ "note": "監控池＝總參謀長在倉(ACTIVE/HIT_TP1) ∪ F5 實盤未結案(共振+分數) ∪ 自選股。分層保本：浮盈曾≥+5% 保本、≥+10% 鎖利一階(成本+3%)、≥+15% 鎖利二階(成本+8%)；尖峰回撤≥8pp 觸發🟠；破5MA🟡／破10MA🟠／破專屬OptimalExit均線🔴（附三線歷史勝率與期望值）。自選股(非持倉)僅追蹤成交量≥1000張且破專屬防守線者。純風控提示，不自動下單。"
+}

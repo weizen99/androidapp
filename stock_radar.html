@@ -395,6 +395,7 @@ const num = v => (v === null || v === undefined || v === '' || isNaN(v)) ? null 
 const fx = (v, d = 2) => { const n = num(v); return n === null ? '—' : n.toFixed(d); };
 const cls = v => { const n = num(v); return n === null ? 'fl' : (n > 0 ? 'up' : (n < 0 ? 'dn' : 'fl')); };
 const sg = (v, d = 2) => { const n = num(v); if (n === null) return '—'; return (n > 0 ? '+' : '') + n.toFixed(d); };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // 站均為「淨站上」有號數（正=站上多於跌破、負=跌破多於站上），不可直接寫成「站上 -2 條」
 const standTxt = v => {
   const n = num(v);
@@ -563,7 +564,7 @@ async function scan(input) {
 
     // 2) 平行撈 11 個資料源（唯讀）
     const sd = startDateStr(curRange);
-    const [basic, foreign, ma, chips, audit, pk, reso, fin, val, tm, rev, intra, funda, top, peer, hist, momB, gemB, boardH, finb, shark, cal, twse, exd, flags, wbot, chart] = await Promise.all([
+    const [basic, foreign, ma, chips, audit, pk, reso, fin, val, tm, rev, intra, funda, top, peer, hist, momB, gemB, boardH, finb, shark, cal, twse, exd, flags, wbot, ew, chart] = await Promise.all([
       sqlRun('stockchange', `SELECT TOP 1 * FROM dbo.basicinfo WHERE 代號='${code}'`),
       sqlRun('stockchange', `SELECT TOP 1 持股成本,持股比率,連買天,連買張,連買轉賣天,買賣超億元1日,買賣超億元5日,買賣超億元10日,買賣超億元20日,買賣超億元60日,成交價 FROM dbo.Foreigner WHERE 代號='${code}'`),
       sqlRun('stockchangedate', `SELECT TOP 1 * FROM dbo.MasterStockAnalysis WHERE 代號='${code}' ORDER BY 日期 DESC`),
@@ -647,6 +648,9 @@ async function scan(input) {
                        WHEN N'已突破' THEN 2 WHEN N'貼線待突破' THEN 3 WHEN N'蓄勢待破' THEN 4
                        ELSE 5 END,
                      [AI評分] DESC) p ON 1=1`).catch(() => []),
+      // Wave3：出場守門與持倉狀態（總參謀長在倉 / F5 實盤訊號 / 自選股破線）
+      fetch('exit_watch.summary.json?t=' + Date.now())
+        .then(r => r.ok ? r.json() : null).catch(() => null),
       chartData(code, sd).catch(e => ({ status: 'error', message: e.message })),
     ]);
 
@@ -656,7 +660,7 @@ async function scan(input) {
     lastData = { code, basic: basic[0], foreign: foreign[0], ma: ma[0], chips: chips[0],
              audit: audit[0], pk: pk[0], reso: reso[0], fin, val: val[0], tm: tm[0],
              rev: rev[0], funda: funda[0], intra: intra[0], top: top[0], peer, hist, chart,
-             momB: momB[0], gemB: gemB[0], boardH: boardH[0], finb: finb[0], shark, cal, twse, exd, flags, wbot: wbot[0] };
+             momB: momB[0], gemB: gemB[0], boardH: boardH[0], finb: finb[0], shark, cal, twse, exd, flags, wbot: wbot[0], ew };
     render(lastData);
 
     const ms = Math.round(performance.now() - t0);
@@ -1239,6 +1243,65 @@ function wBottomHTML(code, w) {
   </div>`;
 }
 
+/* ============================================================
+   Wave3：出場守門與持倉狀態卡（讀 exit_watch.summary.json）
+   ============================================================ */
+function ewCardHTML(x, ew) {
+  const lv = x.level || '';
+  const col = lv === '🔴' ? '#ef4444' : lv === '🟠' ? '#fb923c' : lv === '🟡' ? '#fbbf24' : '#38bdf8';
+  const lvTxt = lv ? (lv + ' ' + (x.level_label || '')) : '🟢 安全／觀察';
+  const alerts = x.alerts || [];
+  const has = t => alerts.some(a => a.type === t);
+  const steps = [
+    ['保本 +5%', '#fbbf24', has('BREAKEVEN') || (x.max_favor_pct ?? -99) >= 5],
+    ['鎖利一階 +10%', '#fb923c', has('LOCK1')],
+    ['鎖利二階 +15%', '#fb923c', has('LOCK2')],
+    ['破 5MA', '#fbbf24', has('BREAK_5MA')],
+    ['破 10MA', '#fb923c', has('BREAK_10MA')],
+    ['破專屬防守線', '#ef4444', has('BREAK_OPTIMAL')],
+  ];
+  const cell = (k, v, c) => `<div style="background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:10px;padding:8px 10px">
+      <div style="font-size:.62rem;color:var(--dim)">${k}</div>
+      <div style="font-size:.98rem;font-weight:800;margin-top:2px;color:${c || '#e2e8f0'}">${v}</div></div>`;
+  const retC = num(x.ret_pct) > 0 ? 'var(--up)' : (num(x.ret_pct) < 0 ? 'var(--dn)' : '#e2e8f0');
+  const ex = x.exits3 || {};
+  const ma = x.defense_ma_name || '';
+  const exRow = (nm, w, r, opt) => `<tr style="${opt ? 'color:#fcd34d;font-weight:700;background:rgba(251,191,36,.07)' : ''}">
+      <td style="padding:5px 6px">${opt ? '⭐ ' : ''}${nm}</td>
+      <td style="padding:5px 6px;text-align:right">${fx(w, 1)}%</td>
+      <td style="padding:5px 6px;text-align:right;color:${num(r) > 0 ? 'var(--up)' : (num(r) < 0 ? 'var(--dn)' : 'inherit')}">${sg(r)}%</td></tr>`;
+  return `
+  <div class="sec-t"><span class="bar-l" style="background:linear-gradient(180deg,#ef4444,#fb923c)"></span>出場守門 ✕ 持倉狀態<span class="cnt">exit_watch.summary.json · ${esc((ew && ew.updated) || '—')}</span></div>
+  <div class="card" style="--ac:${col};margin-bottom:14px">
+    <h3>🛡️ 出場守門與持倉狀態
+      <span class="tag"><span style="color:${col};font-weight:700">${esc(lvTxt)}</span> · ${esc(x.source_label || '')}</span></h3>
+    <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px">
+      ${cell('進場價', fx(x.entry_price))}
+      ${cell('現價', fx(x.current_price), '#7dd3fc')}
+      ${cell('目前浮盈%', sg(x.ret_pct) + '%', retC)}
+      ${cell('最大浮盈%', sg(x.max_favor_pct) + '%', '#fcd34d')}
+      ${cell('有效防守價', fx(x.defense_price))}
+      ${cell('防守類型', esc(x.defense_type || '—'))}
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
+      ${steps.map(([t, c, on]) => `<span style="font-size:.68rem;padding:2px 9px;border-radius:999px;border:1px solid ${on ? c : 'var(--line)'};color:${on ? c : '#64748b'};background:${on ? 'rgba(255,255,255,.05)' : 'transparent'}">${t}</span>`).join('')}
+    </div>
+    ${alerts.length ? `<div style="margin-top:9px;display:grid;gap:4px">${alerts.map(a => `<div style="font-size:.74rem;line-height:1.5;padding:5px 9px;border-radius:8px;background:rgba(255,255,255,.03);border-left:3px solid ${a.level === '🔴' ? '#ef4444' : a.level === '🟠' ? '#fb923c' : '#fbbf24'}"><b style="color:#e2e8f0;margin-right:4px">${esc(a.level)} ${esc(a.label)}</b>${esc(a.message)}</div>`).join('')}</div>` : ''}
+    <div style="margin-top:10px;border-top:1px dashed var(--line);padding-top:8px">
+      <div style="font-size:.7rem;color:var(--dim);margin-bottom:4px">專屬 3Exits 建議線：<b style="color:#fcd34d">${esc(ex.optimal || '—')}</b>${ex.n ? `（樣本 ${ex.n} 筆）` : ''}</div>
+      <table style="width:100%;border-collapse:collapse;font-size:.72rem">
+        <thead><tr style="color:var(--dim)"><th style="text-align:left;padding:4px 6px;font-weight:500">出場策略</th><th style="text-align:right;padding:4px 6px;font-weight:500">歷史勝率</th><th style="text-align:right;padding:4px 6px;font-weight:500">期望值</th></tr></thead>
+        <tbody>
+          ${exRow('5MA 離場（極短線）', ex.win5, ex.ret5, ma === '5MA')}
+          ${exRow('10MA 離場（強勢防守）', ex.win10, ex.ret10, ma === '10MA')}
+          ${exRow('20MA 離場（波段主升）', ex.win20, ex.ret20, ma === '20MA')}
+        </tbody>
+      </table>
+    </div>
+    <div class="hint" style="margin-top:8px">資料來自 <a href="exit_watch.html" style="color:#7dd3fc">出場守門看板</a>（總參謀長在倉／F5 實盤訊號／自選股）。保本：浮盈曾≥+5% 防守上移至成本；鎖利一階≥+10% 成本+3%；鎖利二階≥+15% 成本+8%；破專屬均線為 🔴 危急。</div>
+  </div>`;
+}
+
 function render(D) {
   const b = D.basic || {}, ma = D.ma || {}, c5 = D.chips || {}, au = D.audit || {};
   const pk = D.pk || {}, rs = D.reso || {}, v = D.val || {}, tm = D.tm || {};
@@ -1254,7 +1317,7 @@ function render(D) {
   const html = [];
 
   /* ---- 身份卡 ---- */
-  const concepts = (ma['具體概念'] || '').split(/[|｜、]/).map(s => s.trim()).filter(Boolean).slice(0, 10);
+  const concepts = (ma['具體概念'] || '').split(/[|｜、]/).map(s => s.trim()).filter(Boolean).slice(0, 16);
 
   // 產業地位：盤中快取（最新）→ StockFundamental → 高價股清單；
   // 產業地位本身只收錄約 28%，缺值時退回「營業焦點」（覆蓋 99.9%），再不行才用高價股清單的核心利基。
@@ -1406,6 +1469,10 @@ function render(D) {
 
   /* ---- 族群相對強弱：同細產業 PK ---- */
   html.push(peerSectionHTML(D));
+
+  /* ---- Wave3：出場守門與持倉狀態（若個股在在倉或 F5 live 訊號池中） ---- */
+  const ewHit = (D.ew && Array.isArray(D.ew.items)) ? D.ew.items.find(x => String(x.code) === String(D.code)) : null;
+  if (ewHit) html.push(ewCardHTML(ewHit, D.ew));
 
   /* ---- 第二排：3-Way PK / 營收 EPS ---- */
   html.push(`<div class="sec-t"><span class="bar-l"></span>歷史戰場 ✕ 基本面<span class="cnt">3-Way 勝率 ✕ 營收 EPS 三率</span></div>`);

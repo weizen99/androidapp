@@ -1,123 +1,130 @@
 {
-  "updated": "2026-12-20 00:03",
+  "updated": "2026-12-24 20:30",
   "counts": {
-    "green": 10,
-    "yellow": 3,
-    "red": 0
+    "green": 13,
+    "yellow": 0,
+    "red": 1
   },
   "items": [
     {
       "file": "ai_chief.summary.json",
       "status": "green",
-      "age_hours": 15.3,
-      "updated": "2026-12-19 08:44",
+      "age_hours": 11.8,
+      "updated": "2026-12-24 08:40",
       "note": ""
     },
     {
       "file": "daily_tech_finance.summary.json",
       "status": "green",
-      "age_hours": 16.1,
-      "updated": "2026-12-19 08:00",
+      "age_hours": 12.5,
+      "updated": "2026-12-24 08:00",
+      "note": ""
+    },
+    {
+      "file": "exit_watch.summary.json",
+      "status": "green",
+      "age_hours": 6.8,
+      "updated": "2026-12-24 13:45",
       "note": ""
     },
     {
       "file": "overnight_playbook.summary.json",
-      "status": "yellow",
-      "age_hours": 39.2,
-      "updated": "2026-12-18 08:52",
+      "status": "green",
+      "age_hours": 11.7,
+      "updated": "2026-12-24 08:50",
       "note": ""
     },
     {
       "file": "pattern_winrate_rank.summary.json",
       "status": "green",
       "age_hours": 0.0,
-      "updated": "2026-12-20 00:03",
+      "updated": "2026-12-24 20:30",
       "note": ""
     },
     {
       "file": "pipeline_health.summary.json",
       "status": "green",
-      "age_hours": 13.7,
-      "updated": "2026-12-19 10:21",
+      "age_hours": 1.9,
+      "updated": "2026-12-24 18:34",
       "note": ""
     },
     {
       "file": "research_radar.summary.json",
       "status": "green",
       "age_hours": 0.0,
-      "updated": "2026-12-20 00:03",
+      "updated": "2026-12-24 20:30",
       "note": ""
     },
     {
       "file": "reversal_pattern_monitor.summary.json",
       "status": "green",
-      "age_hours": 0.1,
-      "updated": "2026-12-19 23:55",
+      "age_hours": 0.3,
+      "updated": "2026-12-24 20:15",
       "note": ""
     },
     {
       "file": "signal_journal.summary.json",
       "status": "green",
-      "age_hours": 23.9,
-      "updated": "2026-12-19 00:08",
+      "age_hours": 20.4,
+      "updated": "2026-12-24 00:08",
       "note": ""
     },
     {
       "file": "task_health.summary.json",
       "status": "green",
       "age_hours": 0.0,
-      "updated": "2026-12-20 00:03",
+      "updated": "2026-12-24 20:30",
       "note": ""
     },
     {
       "file": "tradability.summary.json",
-      "status": "yellow",
-      "age_hours": 48.2,
+      "status": "red",
+      "age_hours": 164.7,
       "updated": "2026-12-17 23:50",
       "note": ""
     },
     {
       "file": "us_overnight.summary.json",
-      "status": "yellow",
-      "age_hours": 40.4,
-      "updated": "2026-12-18 07:40",
+      "status": "green",
+      "age_hours": 12.8,
+      "updated": "2026-12-24 07:40",
       "note": ""
     },
     {
       "file": "us_sentiment.summary.json",
       "status": "green",
-      "age_hours": 27.7,
-      "updated": "2026-12-18 20:20",
+      "age_hours": 0.2,
+      "updated": "2026-12-24 20:20",
       "note": ""
     },
     {
       "file": "w_bottom_gallery.summary.json",
       "status": "green",
       "age_hours": 0.0,
-      "updated": "2026-12-20 00:03",
+      "updated": "2026-12-24 20:29",
       "note": ""
     }
   ],
   "stats": [
     {
       "k": "綠燈",
-      "v": 10,
+      "v": 13,
       "c": "g"
     },
     {
       "k": "黃燈",
-      "v": 3,
+      "v": 0,
       "c": "y"
     },
     {
       "k": "紅燈",
-      "v": 0,
+      "v": 1,
       "c": "r"
     },
     {
       "k": "紅燈檔案",
-      "v": "無",
-      "c": "g"
+      "v": "tradability.summary.json",
+      "c": "r"
     }
   ]
 }

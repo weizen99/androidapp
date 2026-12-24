@@ -11,6 +11,7 @@
   api_zen_chat_search.aspx ── WorkBuddy 對話查詢 API
   資料來源：stockchange.dbo.Zen_ChatLogs（WorkBuddy: main / weizen99）
             + stockchange.dbo.Zen_Pipi_ChatLogs（Muse 皮皮）
+            + stockchange.dbo.Zen_Qwen_ChatLogs（千問辦公 QwenWork）
             （與 AI_Studio_ChatLogs 分開存放）
 
   action=meta    回傳帳號清單、會話清單、總筆數
@@ -27,9 +28,10 @@
     private const int MaxPageSize = 50;
     private const int SnippetLen = 400;
     private const int PreviewLen = 4000;
-    // 皮皮對話庫的 Id 統一加上 1000000 偏移，避免與 WorkBuddy 的 Id 撞號；
-    // action=full 靠這個偏移分辨要查哪一張表
+    // 皮皮對話庫的 Id 統一加上 1000000 偏移、千問對話庫加 2000000 偏移，
+    // 避免三張表的 Id 撞號；action=full 靠偏移分辨要查哪一張表
     private const long PipiIdOffset = 1000000;
+    private const long QwenIdOffset = 2000000;
     private const string AllLogsSql = @"(
                 SELECT Id, SessionId, SessionTitle, Account, MsgIndex, Role, Model,
                        MsgTime, MsgContent, CharCount, ToolCalls, ContextTokens
@@ -38,6 +40,10 @@
                 SELECT Id + 1000000 AS Id, SessionId, SessionTitle, Account, MsgIndex, Role, Model,
                        MsgTime, MsgContent, CharCount, ToolCalls, ContextTokens
                 FROM dbo.Zen_Pipi_ChatLogs
+                UNION ALL
+                SELECT Id + 2000000 AS Id, SessionId, SessionTitle, Account, MsgIndex, Role, Model,
+                       MsgTime, MsgContent, CharCount, ToolCalls, ContextTokens
+                FROM dbo.Zen_Qwen_ChatLogs
             ) AS T";
 
     protected void Page_Load(object sender, EventArgs e)
@@ -115,11 +121,13 @@
             {
                 while (dr.Read())
                 {
+                    string sAcc = dr["Account"] == DBNull.Value ? "" : dr["Account"].ToString();
+                    string sLib = sAcc == "pipi" ? "pipi" : (sAcc == "qwen" ? "qwen" : "workbuddy");
                     sessions.Add(new Dictionary<string, object> {
                         { "id",      dr["SessionId"].ToString() },
                         { "title",   dr["Title"] == DBNull.Value ? "" : dr["Title"].ToString() },
-                        { "account", dr["Account"] == DBNull.Value ? "" : dr["Account"].ToString() },
-                        { "lib",     (dr["Account"] == DBNull.Value ? "" : dr["Account"].ToString()) == "pipi" ? "pipi" : "workbuddy" },
+                        { "account", sAcc },
+                        { "lib",     sLib },
                         { "count",   Convert.ToInt32(dr["Cnt"]) },
                         { "start",   dr["StartTime"] == DBNull.Value ? "" : Convert.ToDateTime(dr["StartTime"]).ToString("yyyy-MM-dd HH:mm") },
                         { "end",     dr["EndTime"] == DBNull.Value ? "" : Convert.ToDateTime(dr["EndTime"]).ToString("yyyy-MM-dd HH:mm") }
@@ -142,9 +150,13 @@
     {
         string kw      = (Request.QueryString["kw"] ?? "").Trim();
         string account = (Request.QueryString["account"] ?? "").Trim();
-        // account=workbuddy → 只查 WorkBuddy 兩個帳號（main / weizen99），不含皮皮
+        string lib     = (Request.QueryString["lib"] ?? "").Trim().ToLower();
+        // lib=workbuddy → 只查 WorkBuddy 兩個帳號（main / weizen99），不含皮皮與千問
+        // lib=pipi / lib=qwen → 直接鎖該帳號
         int wbOnly = 0;
-        if (account.Equals("workbuddy", StringComparison.OrdinalIgnoreCase)) { wbOnly = 1; account = ""; }
+        if (lib == "workbuddy" || account.Equals("workbuddy", StringComparison.OrdinalIgnoreCase)) { wbOnly = 1; account = ""; }
+        else if (lib == "pipi") { account = "pipi"; }
+        else if (lib == "qwen") { account = "qwen"; }
         string session = (Request.QueryString["session"] ?? "").Trim();
         string from    = (Request.QueryString["from"] ?? "").Trim();
         string to      = (Request.QueryString["to"] ?? "").Trim();
@@ -166,7 +178,7 @@
         if (hasTo) dtTo = dtTo.AddDays(1);   // 含當天
 
         string where = @" WHERE 1=1
-            AND (@wbOnly = 0 OR Account <> 'pipi')
+            AND (@wbOnly = 0 OR Account NOT IN ('pipi', 'qwen'))
             AND (@kw = '' OR MsgContent LIKE @kwLike OR SessionTitle LIKE @kwLike)
             AND (@acct = '' OR Account = @acct)
             AND (@sid = '' OR SessionId = @sid)
@@ -251,10 +263,13 @@
             return;
         }
 
-        // id >= PipiIdOffset 代表 Muse 皮皮對話庫（Zen_Pipi_ChatLogs），其餘為 WorkBuddy（Zen_ChatLogs）
-        bool isPipi = id >= PipiIdOffset;
-        long realId = isPipi ? id - PipiIdOffset : id;
-        string srcTable = isPipi ? "dbo.Zen_Pipi_ChatLogs" : "dbo.Zen_ChatLogs";
+        // id >= 2000000 → 千問（Zen_Qwen_ChatLogs）；1000000~1999999 → 皮皮（Zen_Pipi_ChatLogs）；
+        // 其餘 → WorkBuddy（Zen_ChatLogs）
+        bool isQwen = id >= QwenIdOffset;
+        bool isPipi = !isQwen && id >= PipiIdOffset;
+        long realId = isQwen ? id - QwenIdOffset : (isPipi ? id - PipiIdOffset : id);
+        string srcTable = isQwen ? "dbo.Zen_Qwen_ChatLogs"
+                        : (isPipi ? "dbo.Zen_Pipi_ChatLogs" : "dbo.Zen_ChatLogs");
 
         string content = "";
         using (SqlConnection conn = new SqlConnection(ConnStr))
