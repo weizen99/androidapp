@@ -1,5 +1,5 @@
 {
-    "updated":  "2026-12-24 20:30",
+    "updated":  "2026-12-26 00:10",
     "host":  "PC048000110",
     "count":  35,
     "tasks":  [
@@ -9,10 +9,10 @@
                       "swa":  false,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-24 09:15:00",
+                      "lastrun":  "2026-12-25 09:15:00",
                       "result":  "0xC000013A",
                       "resultcode":  3221225786,
-                      "nextrun":  "2026-12-25 09:15:00",
+                      "nextrun":  "2026-12-28 09:15:00",
                       "action":  "C:\\Users\\zen29\\OneDrive\\桌面\\bat\\36類股比率更新.bat"
                   },
                   {
@@ -21,10 +21,10 @@
                       "swa":  false,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-24 19:30:00",
+                      "lastrun":  "2026-12-25 23:30:01",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-24 23:30:00",
+                      "nextrun":  "2026-12-26 19:30:00",
                       "action":  "C:\\Users\\zen29\\OneDrive\\桌面\\bat\\30大核武量化真實波段回測巡航艦.bat"
                   },
                   {
@@ -33,10 +33,10 @@
                       "swa":  false,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-24 14:40:00",
+                      "lastrun":  "2026-12-25 14:40:00",
                       "result":  "0xC000013A",
                       "resultcode":  3221225786,
-                      "nextrun":  "2026-12-25 14:40:00",
+                      "nextrun":  "2026-12-28 14:40:00",
                       "action":  "C:\\test_c\\run_yahoo全部.bat"
                   },
                   {
@@ -45,7 +45,7 @@
                       "swa":  false,
                       "logon":  "Group",
                       "runlevel":  "Highest",
-                      "lastrun":  "2026-12-24 08:53:54",
+                      "lastrun":  "2026-12-25 07:17:45",
                       "result":  "0x0",
                       "resultcode":  0,
                       "nextrun":  "",
@@ -93,10 +93,10 @@
                       "swa":  true,
                       "logon":  "ServiceAccount",
                       "runlevel":  "Highest",
-                      "lastrun":  "2026-12-24 15:14:50",
+                      "lastrun":  "2026-12-25 13:03:42",
                       "result":  "0x8004EE04",
                       "resultcode":  2147806724,
-                      "nextrun":  "2026-12-25 15:56:00",
+                      "nextrun":  "2026-12-26 14:53:34",
                       "action":  "C:\\Program Files\\Microsoft OneDrive\\OneDriveStandaloneUpdater.exe"
                   },
                   {
@@ -105,10 +105,10 @@
                       "swa":  true,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-24 14:16:15",
+                      "lastrun":  "2026-12-25 14:16:15",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-25 14:16:14",
+                      "nextrun":  "2026-12-26 14:16:14",
                       "action":  "C:\\Program Files\\Microsoft OneDrive\\OneDriveStandaloneUpdater.exe"
                   },
                   {
@@ -117,7 +117,7 @@
                       "swa":  true,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-24 09:03:54",
+                      "lastrun":  "2026-12-25 07:27:45",
                       "result":  "0x0",
                       "resultcode":  0,
                       "nextrun":  "",
@@ -129,10 +129,10 @@
                       "swa":  false,
                       "logon":  "Password",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-24 20:15:00",
+                      "lastrun":  "2026-12-25 20:15:00",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-25 20:15:00",
+                      "nextrun":  "2026-12-28 20:15:00",
                       "action":  "C:\\Users\\zen29\\OneDrive\\桌面\\bat\\overnight_us_sentiment_radar.bat"
                   },
                   {
@@ -141,10 +141,10 @@
                       "swa":  false,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-24 14:20:01",
+                      "lastrun":  "2026-12-25 14:20:01",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-25 09:20:00",
+                      "nextrun":  "2026-12-28 09:20:00",
                       "action":  "C:\\Users\\zen29\\OneDrive\\桌面\\bat\\run_yahoo1龍頭.bat"
                   },
                   {
@@ -153,10 +153,10 @@
                       "swa":  false,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-24 14:30:01",
+                      "lastrun":  "2026-12-25 14:30:01",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-25 09:30:00",
+                      "nextrun":  "2026-12-28 09:30:00",
                       "action":  "C:\\Users\\zen29\\OneDrive\\桌面\\bat\\run_yahoo2自選股10至29.bat"
                   },
                   {
@@ -165,10 +165,10 @@
                       "swa":  true,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-14 22:23:57",
+                      "lastrun":  "2026-12-25 20:16:00",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-25 04:53:09",
+                      "nextrun":  "2026-12-26 02:41:11",
                       "action":  "C:\\Windows\\system32\\msfeedssync.exe"
                   },
                   {
@@ -177,7 +177,7 @@
                       "swa":  true,
                       "logon":  "Interactive",
                       "runlevel":  "Highest",
-                      "lastrun":  "2026-12-24 08:53:54",
+                      "lastrun":  "2026-12-25 07:17:45",
                       "result":  "0x80070002",
                       "resultcode":  2147942402,
                       "nextrun":  "",
@@ -189,10 +189,10 @@
                       "swa":  true,
                       "logon":  "Password",
                       "runlevel":  "Highest",
-                      "lastrun":  "2026-12-24 08:00:01",
+                      "lastrun":  "2026-12-25 08:00:01",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-25 08:00:00",
+                      "nextrun":  "2026-12-26 08:00:00",
                       "action":  "C:\\Users\\zen29\\OneDrive\\桌面\\bat\\財經科技日報.bat"
                   },
                   {
@@ -201,10 +201,10 @@
                       "swa":  true,
                       "logon":  "Password",
                       "runlevel":  "Highest",
-                      "lastrun":  "2026-12-24 08:40:01",
+                      "lastrun":  "2026-12-25 08:40:01",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-25 08:40:00",
+                      "nextrun":  "2026-12-26 08:40:00",
                       "action":  "C:\\Users\\zen29\\OneDrive\\桌面\\bat\\總參謀長侯選股票解盤.bat"
                   },
                   {
@@ -213,10 +213,10 @@
                       "swa":  true,
                       "logon":  "Password",
                       "runlevel":  "Highest",
-                      "lastrun":  "2026-12-24 13:45:01",
+                      "lastrun":  "2026-12-25 13:45:01",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-25 13:45:00",
+                      "nextrun":  "2026-12-26 13:45:00",
                       "action":  "C:\\Users\\zen29\\OneDrive\\桌面\\bat\\參謀長虛擬操盤帳本.bat"
                   },
                   {
@@ -225,10 +225,10 @@
                       "swa":  true,
                       "logon":  "Password",
                       "runlevel":  "Highest",
-                      "lastrun":  "2026-12-24 08:30:00",
+                      "lastrun":  "2026-12-25 08:30:00",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-25 08:30:00",
+                      "nextrun":  "2026-12-28 08:30:00",
                       "action":  "C:\\Users\\zen29\\OneDrive\\桌面\\bat\\run_morning_brief.bat"
                   },
                   {
@@ -237,10 +237,10 @@
                       "swa":  true,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-23 23:50:00",
+                      "lastrun":  "2026-12-25 23:50:00",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-24 23:50:00",
+                      "nextrun":  "2026-12-26 23:50:00",
                       "action":  "C:\\Users\\zen29\\OneDrive\\桌面\\bat\\sql_backup_to_nas.bat"
                   },
                   {
@@ -249,10 +249,10 @@
                       "swa":  true,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-24 17:10:01",
-                      "result":  "0x0",
-                      "resultcode":  0,
-                      "nextrun":  "2026-12-25 17:10:00",
+                      "lastrun":  "2026-12-25 17:10:01",
+                      "result":  "0xC000013A",
+                      "resultcode":  3221225786,
+                      "nextrun":  "2026-12-26 17:10:00",
                       "action":  "C:\\Users\\zen29\\OneDrive\\桌面\\bat\\sql_push_laptop.bat"
                   },
                   {
@@ -261,10 +261,10 @@
                       "swa":  true,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-24 00:40:01",
+                      "lastrun":  "2026-12-25 00:40:01",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-25 00:40:00",
+                      "nextrun":  "2026-12-26 00:40:00",
                       "action":  "C:\\Users\\zen29\\OneDrive\\桌面\\bat\\sql_push_nas.bat"
                   },
                   {
@@ -273,10 +273,10 @@
                       "swa":  true,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-24 16:30:00",
+                      "lastrun":  "2026-12-25 16:30:00",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-25 16:30:00",
+                      "nextrun":  "2026-12-28 16:30:00",
                       "action":  "C:\\test_c\\auto_aftermarket_derivatives.bat"
                   },
                   {
@@ -285,10 +285,10 @@
                       "swa":  true,
                       "logon":  "Password",
                       "runlevel":  "Highest",
-                      "lastrun":  "2026-12-24 08:50:00",
+                      "lastrun":  "2026-12-25 08:50:00",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-25 08:50:00",
+                      "nextrun":  "2026-12-28 08:50:00",
                       "action":  "\"C:\\Users\\zen29\\OneDrive\\桌面\\bat\\美股隔夜對映及ADR 沙盤推演.bat\""
                   },
                   {
@@ -297,10 +297,10 @@
                       "swa":  true,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-24 19:40:00",
+                      "lastrun":  "2026-12-25 23:40:01",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-24 23:40:00",
+                      "nextrun":  "2026-12-26 19:40:00",
                       "action":  "C:\\Users\\zen29\\OneDrive\\桌面\\bat\\zenai動能共振榜.bat"
                   },
                   {
@@ -309,10 +309,10 @@
                       "swa":  true,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-24 00:08:01",
+                      "lastrun":  "2026-12-26 00:08:01",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-25 00:08:00",
+                      "nextrun":  "2026-12-27 00:08:00",
                       "action":  "C:\\test_c\\run_f5_daily.bat"
                   },
                   {
@@ -321,10 +321,10 @@
                       "swa":  false,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-24 20:30:00",
+                      "lastrun":  "2026-12-25 20:30:00",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-25 20:30:00",
+                      "nextrun":  "2026-12-28 20:30:00",
                       "action":  "C:\\test_c\\run_lending_daily.bat"
                   },
                   {
@@ -333,10 +333,10 @@
                       "swa":  false,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-23 22:00:00",
+                      "lastrun":  "2026-12-25 22:00:00",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-24 22:00:00",
+                      "nextrun":  "2026-12-28 22:00:00",
                       "action":  "C:\\test_c\\run_lending_daily.bat"
                   },
                   {
@@ -345,7 +345,7 @@
                       "swa":  true,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-14 11:37:46",
+                      "lastrun":  "2026-12-25 07:25:32",
                       "result":  "0x0",
                       "resultcode":  0,
                       "nextrun":  "2026-12-28 07:05:00",
@@ -357,10 +357,10 @@
                       "swa":  true,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-23 23:50:01",
+                      "lastrun":  "2026-12-25 23:50:01",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-24 23:50:00",
+                      "nextrun":  "2026-12-26 23:50:00",
                       "action":  "C:\\test_c\\run_twse_daily.bat"
                   },
                   {
@@ -369,10 +369,10 @@
                       "swa":  true,
                       "logon":  "Password",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-24 07:40:00",
+                      "lastrun":  "2026-12-25 07:40:00",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-25 07:40:00",
+                      "nextrun":  "2026-12-28 07:40:00",
                       "action":  "C:\\test_c\\bat\\run_us_overnight.bat"
                   },
                   {
@@ -381,10 +381,10 @@
                       "swa":  true,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-24 20:15:01",
+                      "lastrun":  "2026-12-25 23:55:01",
                       "result":  "0x41301",
                       "resultcode":  267009,
-                      "nextrun":  "2026-12-24 23:55:00",
+                      "nextrun":  "2026-12-26 20:15:00",
                       "action":  "C:\\test_c\\bat\\run_warroom4_1950.bat"
                   },
                   {
@@ -393,10 +393,10 @@
                       "swa":  true,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-24 16:40:22",
-                      "result":  "0x0",
-                      "resultcode":  0,
-                      "nextrun":  "2026-12-24 22:35:00",
+                      "lastrun":  "2026-12-25 22:39:32",
+                      "result":  "0xC000013A",
+                      "resultcode":  3221225786,
+                      "nextrun":  "2026-12-28 16:35:00",
                       "action":  "C:\\Users\\zen29\\OneDrive\\桌面\\bat\\run_sync_daily_pv分價量表.bat ; C:\\Users\\zen29\\OneDrive\\桌面\\bat\\玩股網etf.bat ; C:\\Users\\zen29\\OneDrive\\桌面\\bat\\玩股網三大法人.bat ; C:\\Users\\zen29\\OneDrive\\桌面\\bat\\戰情二室圖形更新.bat"
                   },
                   {
@@ -405,10 +405,10 @@
                       "swa":  true,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-24 16:40:01",
+                      "lastrun":  "2026-12-25 22:40:02",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-24 22:40:00",
+                      "nextrun":  "2026-12-26 16:40:00",
                       "action":  "C:\\Users\\zen29\\OneDrive\\桌面\\bat\\圖形選股.bat"
                   },
                   {
@@ -417,10 +417,10 @@
                       "swa":  false,
                       "logon":  "Interactive",
                       "runlevel":  "Limited",
-                      "lastrun":  "2026-12-24 02:30:31",
+                      "lastrun":  "2026-12-25 02:30:31",
                       "result":  "0x0",
                       "resultcode":  0,
-                      "nextrun":  "2026-12-25 02:30:30",
+                      "nextrun":  "2026-12-26 02:30:30",
                       "action":  "C:\\Windows\\System32\\shutdown.exe"
                   }
               ]
