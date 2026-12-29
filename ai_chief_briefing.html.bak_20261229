@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="utf-8">
+    <title>Zen AI 總參謀長 · 每日操盤指令單</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body { background-color:#0b1120; color:#e2e8f0; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin:0; padding:20px; }
+        .container { max-width:1100px; margin:0 auto; }
+        .header-card { background:linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border:1px solid #334155; border-left:5px solid #38bdf8; border-radius:12px; padding:20px; margin-bottom:20px; }
+        .content-box { background:#0f172a; border:1px solid #1e293b; border-radius:12px; padding:25px; margin-bottom:20px; line-height:1.7; }
+        table { width:100%; border-collapse:collapse; text-align:left; }
+        th { background:#1e293b; color:#94a3b8; padding:12px 10px; font-size:13px; }
+        td { border-bottom:1px solid #1e293b; font-size:14px; }
+        h1,h2,h3,h4 { color:#f8fafc; margin-top:1.5em; }
+        strong { color:#38bdf8; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-card">
+            <h2 style="margin:0 0 8px 0; color:#38bdf8;">👑 【Zen AI 總參謀長】每日作戰指令手帳</h2>
+            <div style="color:#94a3b8; font-size:13px;">
+                ⏰ 決策時間：2026-12-29 08:41:08 ✕ 🧠 執掌大腦：<span style="color:#a855f7; font-weight:bold;">Gemini 3.6 Flash (主力·最穩) (Key#1)</span> ✕ 策略規格：雙因子量化共振 V17.0（Wave1~3 接軌）
+            </div>
+            <div style="margin-top:6px;color:#fca5a5;">F4 市場閘門：strong_bear｜寬度 22.97%｜建議總倉上限 10%｜共振強檔 587 檔｜CONFLICT_REDUCE</div>
+        </div>
+
+        <div class="content-box">
+            <div id="briefingContent">載入中...</div>
+        </div>
+
+        <div class="content-box">
+            <h3 style="margin:0 0 15px 0;">📊 候選池（Master Top15 ∪ 動能共振榜 Top15，已過 F3 閘門＋空方避雷）</h3>
+            <table>
+                <thead>
+                    <tr><th>標的</th><th>產業</th><th>成交價</th><th>漲跌幅</th><th>專家分</th><th>投信3日</th><th>主力成本</th><th>題材</th><th>升級標籤</th></tr>
+                </thead>
+                <tbody>
+                    
+        <tr>
+            <td style="padding:10px; font-weight:bold;">9939 宏全</td>
+            <td style="padding:10px; color:#94a3b8;">傳產-塑膠</td>
+            <td style="padding:10px; font-weight:bold;">135.50</td>
+            <td style="padding:10px; color:#22c55e; font-weight:bold;">-1.81%</td>
+            <td style="padding:10px; color:#f59e0b; font-weight:bold;">34.76</td>
+            <td style="padding:10px; color:#38bdf8;">716</td>
+            <td style="padding:10px; color:#a855f7;">128.50</td>
+            <td style="padding:10px; color:#64748b; font-size:12px;">飲料包材 | 瓶蓋 | 塑膠容器 | 食</td>
+            <td style="padding:10px; color:#cbd5e1; font-size:11px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">⚡共振Top15(38.8)</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">Master</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">F3 A</span></td>
+        </tr>
+        
+        <tr>
+            <td style="padding:10px; font-weight:bold;">5388 中磊</td>
+            <td style="padding:10px; color:#94a3b8;">電子中游-網通</td>
+            <td style="padding:10px; font-weight:bold;">112.50</td>
+            <td style="padding:10px; color:#ef4444; font-weight:bold;">+2.74%</td>
+            <td style="padding:10px; color:#f59e0b; font-weight:bold;">21.51</td>
+            <td style="padding:10px; color:#38bdf8;">1310</td>
+            <td style="padding:10px; color:#a855f7;">98.20</td>
+            <td style="padding:10px; color:#64748b; font-size:12px;">網通設備 | 寬頻接取設備 | 路由器 </td>
+            <td style="padding:10px; color:#cbd5e1; font-size:11px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">⚡共振Top15(38.24)</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">F3 C</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">LEO 低軌衛星</span></td>
+        </tr>
+        
+        <tr>
+            <td style="padding:10px; font-weight:bold;">2451 創見</td>
+            <td style="padding:10px; color:#94a3b8;">電子上游-記憶體銷售</td>
+            <td style="padding:10px; font-weight:bold;">298.00</td>
+            <td style="padding:10px; color:#ef4444; font-weight:bold;">+0.17%</td>
+            <td style="padding:10px; color:#f59e0b; font-weight:bold;">27.28</td>
+            <td style="padding:10px; color:#38bdf8;">17959</td>
+            <td style="padding:10px; color:#a855f7;">268.79</td>
+            <td style="padding:10px; color:#64748b; font-size:12px;">記憶體模組 | Flash記憶體 | 固</td>
+            <td style="padding:10px; color:#cbd5e1; font-size:11px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">⚡共振Top15(31.0)</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">F3 A</span></td>
+        </tr>
+        
+        <tr>
+            <td style="padding:10px; font-weight:bold;">3036 文曄</td>
+            <td style="padding:10px; color:#94a3b8;">電子上游-IC-通路</td>
+            <td style="padding:10px; font-weight:bold;">224.00</td>
+            <td style="padding:10px; color:#ef4444; font-weight:bold;">+4.43%</td>
+            <td style="padding:10px; color:#f59e0b; font-weight:bold;">21.88</td>
+            <td style="padding:10px; color:#38bdf8;">38311</td>
+            <td style="padding:10px; color:#a855f7;">188.10</td>
+            <td style="padding:10px; color:#64748b; font-size:12px;">IC通路龍頭 | 半導體供應鏈 | 大數</td>
+            <td style="padding:10px; color:#cbd5e1; font-size:11px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">⚡共振Top15(27.46)</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">F3 A</span></td>
+        </tr>
+        
+        <tr>
+            <td style="padding:10px; font-weight:bold;">4105 東洋</td>
+            <td style="padding:10px; color:#94a3b8;">傳產-生技</td>
+            <td style="padding:10px; font-weight:bold;">91.90</td>
+            <td style="padding:10px; color:#22c55e; font-weight:bold;">-0.11%</td>
+            <td style="padding:10px; color:#f59e0b; font-weight:bold;">29.01</td>
+            <td style="padding:10px; color:#38bdf8;">-4</td>
+            <td style="padding:10px; color:#a855f7;">86.30</td>
+            <td style="padding:10px; color:#64748b; font-size:12px;">製藥原材料 | 中藥製劑 | 西藥製劑 </td>
+            <td style="padding:10px; color:#cbd5e1; font-size:11px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">⚡共振Top15(26.2)</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">Master</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">F3 A</span></td>
+        </tr>
+        
+        <tr>
+            <td style="padding:10px; font-weight:bold;">2548 華固</td>
+            <td style="padding:10px; color:#94a3b8;">傳產-營建</td>
+            <td style="padding:10px; font-weight:bold;">110.00</td>
+            <td style="padding:10px; color:#22c55e; font-weight:bold;">-6.38%</td>
+            <td style="padding:10px; color:#f59e0b; font-weight:bold;">29.32</td>
+            <td style="padding:10px; color:#38bdf8;">12146</td>
+            <td style="padding:10px; color:#a855f7;">105.88</td>
+            <td style="padding:10px; color:#64748b; font-size:12px;">住宅開發 | 商辦不動產 | 都更危老 </td>
+            <td style="padding:10px; color:#cbd5e1; font-size:11px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">⚡共振Top15(25.97)</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">Master</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">F3 A</span></td>
+        </tr>
+        
+        <tr>
+            <td style="padding:10px; font-weight:bold;">3706 神達</td>
+            <td style="padding:10px; color:#94a3b8;">電子中游-EMS</td>
+            <td style="padding:10px; font-weight:bold;">69.30</td>
+            <td style="padding:10px; color:#22c55e; font-weight:bold;">-7.72%</td>
+            <td style="padding:10px; color:#f59e0b; font-weight:bold;">18.31</td>
+            <td style="padding:10px; color:#38bdf8;">23407</td>
+            <td style="padding:10px; color:#a855f7;">66.24</td>
+            <td style="padding:10px; color:#64748b; font-size:12px;">伺服器 | 電子代工EMS | 網路通訊</td>
+            <td style="padding:10px; color:#cbd5e1; font-size:11px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">⚡共振Top15(24.93)</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">F3 A</span></td>
+        </tr>
+        
+        <tr>
+            <td style="padding:10px; font-weight:bold;">6922 宸曜</td>
+            <td style="padding:10px; color:#94a3b8;">電子下游-工業電腦</td>
+            <td style="padding:10px; font-weight:bold;">252.50</td>
+            <td style="padding:10px; color:#22c55e; font-weight:bold;">-5.08%</td>
+            <td style="padding:10px; color:#f59e0b; font-weight:bold;">25.78</td>
+            <td style="padding:10px; color:#38bdf8;">287</td>
+            <td style="padding:10px; color:#a855f7;">238.28</td>
+            <td style="padding:10px; color:#64748b; font-size:12px;">工業電腦 | 嵌入式系統 | 車載電腦 </td>
+            <td style="padding:10px; color:#cbd5e1; font-size:11px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">⚡共振Top15(24.82)</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">F3 B</span></td>
+        </tr>
+        
+        <tr>
+            <td style="padding:10px; font-weight:bold;">2379 瑞昱</td>
+            <td style="padding:10px; color:#94a3b8;">電子上游-IC-設計</td>
+            <td style="padding:10px; font-weight:bold;">890.00</td>
+            <td style="padding:10px; color:#ef4444; font-weight:bold;">+7.23%</td>
+            <td style="padding:10px; color:#f59e0b; font-weight:bold;">16.99</td>
+            <td style="padding:10px; color:#38bdf8;">-2638</td>
+            <td style="padding:10px; color:#a855f7;">758.13</td>
+            <td style="padding:10px; color:#64748b; font-size:12px;">IC設計 | 網通晶片 | Wi-Fi晶</td>
+            <td style="padding:10px; color:#cbd5e1; font-size:11px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">⚡共振Top15(24.26)</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">F3 A</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">⚠️空方警示1項</span></td>
+        </tr>
+        
+        <tr>
+            <td style="padding:10px; font-weight:bold;">1795 美時</td>
+            <td style="padding:10px; color:#94a3b8;">傳產-生技</td>
+            <td style="padding:10px; font-weight:bold;">168.00</td>
+            <td style="padding:10px; color:#22c55e; font-weight:bold;">-8.45%</td>
+            <td style="padding:10px; color:#f59e0b; font-weight:bold;">9.59</td>
+            <td style="padding:10px; color:#38bdf8;">2497</td>
+            <td style="padding:10px; color:#a855f7;">145.37</td>
+            <td style="padding:10px; color:#64748b; font-size:12px;">學名藥製藥 | 國際學名藥 | 原料藥 </td>
+            <td style="padding:10px; color:#cbd5e1; font-size:11px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">⚡共振Top15(23.06)</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">F3 B</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">⚠️空方警示1項</span></td>
+        </tr>
+        
+        <tr>
+            <td style="padding:10px; font-weight:bold;">6782 視陽</td>
+            <td style="padding:10px; color:#94a3b8;">傳產-生技</td>
+            <td style="padding:10px; font-weight:bold;">349.50</td>
+            <td style="padding:10px; color:#22c55e; font-weight:bold;">-3.19%</td>
+            <td style="padding:10px; color:#f59e0b; font-weight:bold;">31.02</td>
+            <td style="padding:10px; color:#38bdf8;">600</td>
+            <td style="padding:10px; color:#a855f7;">334.49</td>
+            <td style="padding:10px; color:#64748b; font-size:12px;">隱形眼鏡 | 矽水膠隱形眼鏡 | 醫療器</td>
+            <td style="padding:10px; color:#cbd5e1; font-size:11px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">⚡共振Top15(22.94)</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">Master</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">F3 B</span></td>
+        </tr>
+        
+        <tr>
+            <td style="padding:10px; font-weight:bold;">6446 藥華藥</td>
+            <td style="padding:10px; color:#94a3b8;">傳產-生技</td>
+            <td style="padding:10px; font-weight:bold;">1445.00</td>
+            <td style="padding:10px; color:#ef4444; font-weight:bold;">+0.35%</td>
+            <td style="padding:10px; color:#f59e0b; font-weight:bold;">8.12</td>
+            <td style="padding:10px; color:#38bdf8;">1692</td>
+            <td style="padding:10px; color:#a855f7;">1316.88</td>
+            <td style="padding:10px; color:#64748b; font-size:12px;">新藥研發 | API原料藥製造 | 生物</td>
+            <td style="padding:10px; color:#cbd5e1; font-size:11px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">⚡共振Top15(22.92)</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">F3 A</span></td>
+        </tr>
+        
+        <tr>
+            <td style="padding:10px; font-weight:bold;">6416 瑞祺電通</td>
+            <td style="padding:10px; color:#94a3b8;">電子中游-網通</td>
+            <td style="padding:10px; font-weight:bold;">194.50</td>
+            <td style="padding:10px; color:#ef4444; font-weight:bold;">+9.89%</td>
+            <td style="padding:10px; color:#f59e0b; font-weight:bold;">29.93</td>
+            <td style="padding:10px; color:#38bdf8;">1655</td>
+            <td style="padding:10px; color:#a855f7;">155.09</td>
+            <td style="padding:10px; color:#64748b; font-size:12px;">800G交換器 | 網路通訊設備 | 數</td>
+            <td style="padding:10px; color:#cbd5e1; font-size:11px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">⚡共振Top15(22.62)</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">Master</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">F3 C</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">PQC 後量子密碼/資通訊安全</span></td>
+        </tr>
+        
+        <tr>
+            <td style="padding:10px; font-weight:bold;">3596 智易</td>
+            <td style="padding:10px; color:#94a3b8;">電子中游-網通</td>
+            <td style="padding:10px; font-weight:bold;">214.50</td>
+            <td style="padding:10px; color:#ef4444; font-weight:bold;">+3.13%</td>
+            <td style="padding:10px; color:#f59e0b; font-weight:bold;">13.74</td>
+            <td style="padding:10px; color:#38bdf8;">4977</td>
+            <td style="padding:10px; color:#a855f7;">187.69</td>
+            <td style="padding:10px; color:#64748b; font-size:12px;">寬頻網通設備 | 5G CPE路由器 |</td>
+            <td style="padding:10px; color:#cbd5e1; font-size:11px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">⚡共振Top15(22.62)</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">F3 C</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">LEO 低軌衛星</span></td>
+        </tr>
+        
+        <tr>
+            <td style="padding:10px; font-weight:bold;">3005 神基</td>
+            <td style="padding:10px; color:#94a3b8;">電子下游-筆記型電腦</td>
+            <td style="padding:10px; font-weight:bold;">123.50</td>
+            <td style="padding:10px; color:#ef4444; font-weight:bold;">+0.82%</td>
+            <td style="padding:10px; color:#f59e0b; font-weight:bold;">7.56</td>
+            <td style="padding:10px; color:#38bdf8;">6804</td>
+            <td style="padding:10px; color:#a855f7;">112.84</td>
+            <td style="padding:10px; color:#64748b; font-size:12px;">強固型筆電 | 軍用電腦 | 嵌入式系統</td>
+            <td style="padding:10px; color:#cbd5e1; font-size:11px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">⚡共振Top15(21.28)</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">F3 A</span></td>
+        </tr>
+        
+        <tr>
+            <td style="padding:10px; font-weight:bold;">3564 其陽</td>
+            <td style="padding:10px; color:#94a3b8;">電子下游-工業電腦</td>
+            <td style="padding:10px; font-weight:bold;">64.70</td>
+            <td style="padding:10px; color:#22c55e; font-weight:bold;">-9.89%</td>
+            <td style="padding:10px; color:#f59e0b; font-weight:bold;">34.64</td>
+            <td style="padding:10px; color:#38bdf8;">0</td>
+            <td style="padding:10px; color:#a855f7;">63.23</td>
+            <td style="padding:10px; color:#64748b; font-size:12px;">工業電腦 | 網路設備 | 網路基礎設施</td>
+            <td style="padding:10px; color:#cbd5e1; font-size:11px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">Master</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">F3 B</span></td>
+        </tr>
+        
+        <tr>
+            <td style="padding:10px; font-weight:bold;">2597 潤弘</td>
+            <td style="padding:10px; color:#94a3b8;">傳產-營建</td>
+            <td style="padding:10px; font-weight:bold;">199.00</td>
+            <td style="padding:10px; color:#22c55e; font-weight:bold;">-1.49%</td>
+            <td style="padding:10px; color:#f59e0b; font-weight:bold;">32.91</td>
+            <td style="padding:10px; color:#38bdf8;">1496</td>
+            <td style="padding:10px; color:#a855f7;">195.97</td>
+            <td style="padding:10px; color:#64748b; font-size:12px;">營造工程 | 預鑄建築 | 鋼筋加工 |</td>
+            <td style="padding:10px; color:#cbd5e1; font-size:11px;"><span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">Master</span> <span style="display:inline-block;padding:1px 6px;border-radius:4px;background:#1e293b;border:1px solid #334155;font-size:11px;margin:1px;">F3 B</span></td>
+        </tr>
+        
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script>
+        const rawMarkdown = "全體戰鬥人員注意，我是 Zen AI 總參謀長。當前時空 2026 年 12 月 29 日開盤前夕，針對全球宏觀突發利空與大盤量化數據，下達今日台股作戰指令。\n\n---\n\n### 🎯 一、【大盤多空定調與風控方針】\n\n1. **宏觀環境與 F4 閘門位階評估**：\n   * **市場狀態**：`strong_bear`（極度弱勢熊市）。\n   * **量化指標**：市場寬度僅 **22.97%**，大盤預期平均漲幅 **-0.67%**，下跌家數高達 927 家，20日量能比萎縮至 71.1%。\n   * **仲裁結論**：`CONFLICT_REDUCE`。雖共振強檔高達 587 檔，但整體市場大架構遭強烈空方掩蓋。美軍空襲古巴引發地緣政治防禦避險、聯準會首選核心通脹指標創三年新高並釋出持續升息鷹派訊號，加上 OpenAI 營收放緩與 AI 資料中心面臨環保訴訟，海外風險偏好驟降。\n2. **總持股水位與現金紀律**：\n   * **建議總持股上限**：**10% 避險試單水位**（**現金儲備必須維持 90% 以上**）。\n   * 鐵律宣告：市場處於 `strong_bear` 狀態，僅允許選取 **F3 A級** 且**無空方警示**之標的，以極小資金防禦性低接，絕不盲目拉高部位。\n3. **大盤防守節奏**：\n   * **低接不追高**：歷史壓測 T+1 開盤平均溢價達 +0.94%，開盤市價追高極易直接承擔即時拉回風險。\n   * 全天防守掩體建立在「主力成本線」及「低接支撐區」，未拉回至指定防守區間前，嚴禁出擊。\n\n---\n\n### 🔥 二、【共振狙擊黑馬：量化籌碼 × 宏觀催化劑】\n\n經過 F3 閘門、空方避雷條款與 F4 熊市 A 級嚴選，精選 4 檔具備低 PE 護城河與投信鎖碼之防守型強勢標的：\n\n#### 1. 🎯 【軍工國防與防衛】神基 (3005)\n* **共振理由（Quant + Macro Catalyst）**：\n    * **量化因子**：PE僅 14.8 倍，F3 A級標的，動能共振榜 Top15。近 3 日投信大舉鎖碼 6,804 張，籌碼極度集中。\n    * **宏觀催化**：美軍空襲古巴引發全球避險情緒，美股軍工概念逆勢走強。神基主打強固型軍用電腦與國防工業系統，具備實質地緣政治避險與強大訂單能見度。\n* **實戰戰術規劃**：\n    * 參考主力成本：112.8 元\n    * 進場防守區間（防守低接，不追高）：113.0 元 ~ 116.2 元\n    * 停損點位：109.5 元\n    * 第一波段目標：130.0 元\n    * 第二波段目標：138.0 元\n*(註：現價 123.5 元已高於主力成本+5%，嚴禁追高，必須等待拉回至防守區間低接)*\n\n#### 2. 🎯 【記憶體與工控】創見 (2451)\n* **共振理由（Quant + Macro Catalyst）**：\n    * **量化因子**：PE 僅 4.3 倍，提供強大安全邊際護城河。F3 A級，動能共振榜加權分 31.0，投信 3 日狂買 17,959 張，籌碼結構極佳。\n    * **宏觀催化**：美光（Micron）最新預警 DRAM 供給緊張態勢將持續加劇至 2027 年，記憶體產業週期向上趨勢明確，工控與嵌入式儲存需求強勁。\n* **實戰戰術規劃**：\n    * 參考主力成本：268.8 元\n    * 進場防守區間（防守低接，不追高）：270.0 元 ~ 276.8 元\n    * 停損點位：260.0 元\n    * 第一波段目標：315.0 元\n    * 第二波段目標：335.0 元\n*(註：現價 298.0 元高於主力成本+5%，堅守低接紀律，靜待回測防守區間)*\n\n#### 3. 🎯 【IC通路龍頭】文曄 (3036)\n* **共振理由（Quant + Macro Catalyst）**：\n    * **量化因子**：PE 僅 9.8 倍，F3 A級，每日成交均額高達 24.93 億元，流動性極充裕。投信 3 日買超高達 38,311 張，呈現法人強勢控盤。\n    * **宏觀催化**：輝達（Nvidia）宣布轉型 AI 模型與算力出租模式，先進產能吃緊拉動整體半導體供應鏈，文曄身為 IC 通路龍頭，顯著受益於雲端與工控晶片拉貨潮。\n* **實戰戰術規劃**：\n    * 參考主力成本：188.1 元\n    * 進場防守區間（防守低接，不追高）：189.0 元 ~ 193.7 元\n    * 停損點位：182.0 元\n    * 第一波段目標：235.0 元\n    * 第二波段目標：250.0 元\n*(註：現價 224.0 元高於主力成本+5%，僅限回測至防守區間低接，絕不開盤追高)*\n\n#### 4. 🎯 【AI伺服器與EMS】神達 (3706)\n* **共振理由（Quant + Macro Catalyst）**：\n    * **量化因子**：PE 14.7 倍，F3 A級，投信 3 日大買 23,407 張。短線經歷漲多修正後拉回至主力成本線附近。\n    * **宏觀催化**：AI 資料中心算力與伺服器基礎建設為長期剛性需求，神達在伺服器代工與資料中心佈局完整，籌碼洗淨後具備投信買盤支撐防守力道。\n* **實戰戰術規劃**：\n    * 參考主力成本：66.2 元\n    * 進場防守區間（防守低接，不追高）：66.3 元 ~ 68.2 元\n    * 停損點位：64.2 元\n    * 第一波段目標：73.5 元\n    * 第二波段目標：78.0 元\n*(註：現價 69.3 元稍高於防守區間上緣，嚴格遵照低接買點，不任意追價)*\n\n---\n\n### ⚠️ 三、【今日盤中禁手與特情預警】\n\n1. **嚴禁開盤 15 分鐘急拉追高**：\n   根據大數據壓測，開盤市價追高勝率極低（T+1 溢價 +0.94%），今日受海外鷹派與地緣政治情緒影響，開盤若衝高易遭隔夜衝與短線客獲利了結吐回，**凡高於防守區間上緣一律不許進場**。\n2. **主力成本破位停損紀律**：\n   當前大盤位於 `strong_bear`，任何標的一旦盤中實質跌破「停損點位」（即主力成本線掩體失效），必須執行軍事化減碼停損，絕不抱單凹單。\n3. **空方警示與背離標的絕對禁入**：\n   標註有空方警示之個股（如：2379 瑞昱、1795 美時），即便具備話題性，今日一律嚴禁列入操作買盤，嚴防主力拉高出貨。全員保持定力，以 90% 以上現金屏障保全資金安全！";
+        document.getElementById('briefingContent').innerHTML = marked.parse(rawMarkdown);
+    </script>
+
+        <!-- CHIEF_SCOREBOARD_START -->
+        <div class="content-box" style="margin-top:20px; border-left: 4px solid #38bdf8;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                <h3 style="margin:0; color:#38bdf8;">🏆 總參謀長實戰模擬帳本 (NAV: 141.78)</h3>
+                <span style="font-size:13px; color:#94a3b8;">累積勝率: <b style="color:#f8fafc;">31.2%</b> | 在倉: <b style="color:#f8fafc;">20 檔</b></span>
+            </div>
+            <table>
+                <thead>
+                    <tr><th>標的</th><th>建倉日</th><th>進場價</th><th>現價</th><th>未實現損益</th><th>防守停損</th><th>第一目標</th><th>狀態</th></tr>
+                </thead>
+                <tbody>
+                    
+            <tr>
+                <td style="padding:10px; font-weight:bold;">3706 神達</td>
+                <td style="padding:10px;">20261229</td>
+                <td style="padding:10px;">67.25</td>
+                <td style="padding:10px;">69.60</td>
+                <td style="padding:10px; color:#ef4444; font-weight:bold;">+3.49%</td>
+                <td style="padding:10px; color:#ef4444;">64.20</td>
+                <td style="padding:10px; color:#38bdf8;">73.50</td>
+                <td style="padding:10px;"><span style="background:#38bdf822; color:#38bdf8; padding:2px 8px; border-radius:4px; font-size:12px;">ACTIVE</span></td>
+            </tr>
+            
+            <tr>
+                <td style="padding:10px; font-weight:bold;">3036 文曄</td>
+                <td style="padding:10px;">20261229</td>
+                <td style="padding:10px;">191.35</td>
+                <td style="padding:10px;">217.50</td>
+                <td style="padding:10px; color:#ef4444; font-weight:bold;">+13.67%</td>
+                <td style="padding:10px; color:#ef4444;">182.00</td>
+                <td style="padding:10px; color:#38bdf8;">235.00</td>
+                <td style="padding:10px;"><span style="background:#38bdf822; color:#38bdf8; padding:2px 8px; border-radius:4px; font-size:12px;">ACTIVE</span></td>
+            </tr>
+            
+            <tr>
+                <td style="padding:10px; font-weight:bold;">2451 創見</td>
+                <td style="padding:10px;">20261229</td>
+                <td style="padding:10px;">273.40</td>
+                <td style="padding:10px;">301.50</td>
+                <td style="padding:10px; color:#ef4444; font-weight:bold;">+10.28%</td>
+                <td style="padding:10px; color:#ef4444;">260.00</td>
+                <td style="padding:10px; color:#38bdf8;">315.00</td>
+                <td style="padding:10px;"><span style="background:#38bdf822; color:#38bdf8; padding:2px 8px; border-radius:4px; font-size:12px;">ACTIVE</span></td>
+            </tr>
+            
+            <tr>
+                <td style="padding:10px; font-weight:bold;">3005 神基</td>
+                <td style="padding:10px;">20261229</td>
+                <td style="padding:10px;">114.60</td>
+                <td style="padding:10px;">127.00</td>
+                <td style="padding:10px; color:#ef4444; font-weight:bold;">+10.82%</td>
+                <td style="padding:10px; color:#ef4444;">109.50</td>
+                <td style="padding:10px; color:#38bdf8;">130.00</td>
+                <td style="padding:10px;"><span style="background:#38bdf822; color:#38bdf8; padding:2px 8px; border-radius:4px; font-size:12px;">ACTIVE</span></td>
+            </tr>
+            
+            <tr>
+                <td style="padding:10px; font-weight:bold;">5353 台林</td>
+                <td style="padding:10px;">20261228</td>
+                <td style="padding:10px;">34.15</td>
+                <td style="padding:10px;">37.00</td>
+                <td style="padding:10px; color:#ef4444; font-weight:bold;">+8.35%</td>
+                <td style="padding:10px; color:#ef4444;">34.15</td>
+                <td style="padding:10px; color:#38bdf8;">37.80</td>
+                <td style="padding:10px;"><span style="background:#f59e0b22; color:#f59e0b; padding:2px 8px; border-radius:4px; font-size:12px;">HIT_TP1</span></td>
+            </tr>
+            
+            <tr>
+                <td style="padding:10px; font-weight:bold;">9939 宏全</td>
+                <td style="padding:10px;">20261228</td>
+                <td style="padding:10px;">136.50</td>
+                <td style="padding:10px;">134.00</td>
+                <td style="padding:10px; color:#22c55e; font-weight:bold;">-1.83%</td>
+                <td style="padding:10px; color:#ef4444;">130.00</td>
+                <td style="padding:10px; color:#38bdf8;">147.00</td>
+                <td style="padding:10px;"><span style="background:#38bdf822; color:#38bdf8; padding:2px 8px; border-radius:4px; font-size:12px;">ACTIVE</span></td>
+            </tr>
+            
+            <tr>
+                <td style="padding:10px; font-weight:bold;">6865 偉康科技</td>
+                <td style="padding:10px;">20261228</td>
+                <td style="padding:10px;">71.35</td>
+                <td style="padding:10px;">65.50</td>
+                <td style="padding:10px; color:#22c55e; font-weight:bold;">-7.50%</td>
+                <td style="padding:10px; color:#ef4444;">66.00</td>
+                <td style="padding:10px; color:#38bdf8;">79.50</td>
+                <td style="padding:10px;"><span style="background:#94a3b822; color:#94a3b8; padding:2px 8px; border-radius:4px; font-size:12px;">STOPPED</span></td>
+            </tr>
+            
+            <tr>
+                <td style="padding:10px; font-weight:bold;">6416 瑞祺電通</td>
+                <td style="padding:10px;">20261228</td>
+                <td style="padding:10px;">174.00</td>
+                <td style="padding:10px;">208.50</td>
+                <td style="padding:10px; color:#ef4444; font-weight:bold;">+19.54%</td>
+                <td style="padding:10px; color:#ef4444;">174.00</td>
+                <td style="padding:10px; color:#38bdf8;">192.00</td>
+                <td style="padding:10px;"><span style="background:#94a3b822; color:#94a3b8; padding:2px 8px; border-radius:4px; font-size:12px;">HIT_TP2</span></td>
+            </tr>
+            
+            <tr>
+                <td style="padding:10px; font-weight:bold;">6470 宇智</td>
+                <td style="padding:10px;">20261225</td>
+                <td style="padding:10px;">50.75</td>
+                <td style="padding:10px;">56.70</td>
+                <td style="padding:10px; color:#ef4444; font-weight:bold;">+11.72%</td>
+                <td style="padding:10px; color:#ef4444;">50.75</td>
+                <td style="padding:10px; color:#38bdf8;">58.00</td>
+                <td style="padding:10px;"><span style="background:#f59e0b22; color:#f59e0b; padding:2px 8px; border-radius:4px; font-size:12px;">HIT_TP1</span></td>
+            </tr>
+            
+            <tr>
+                <td style="padding:10px; font-weight:bold;">6782 視陽</td>
+                <td style="padding:10px;">20261225</td>
+                <td style="padding:10px;">350.00</td>
+                <td style="padding:10px;">346.50</td>
+                <td style="padding:10px; color:#22c55e; font-weight:bold;">-1.00%</td>
+                <td style="padding:10px; color:#ef4444;">330.00</td>
+                <td style="padding:10px; color:#38bdf8;">380.00</td>
+                <td style="padding:10px;"><span style="background:#38bdf822; color:#38bdf8; padding:2px 8px; border-radius:4px; font-size:12px;">ACTIVE</span></td>
+            </tr>
+            
+                </tbody>
+            </table>
+        </div>
+        <!-- CHIEF_SCOREBOARD_END -->
+        
+</body>
+</html>

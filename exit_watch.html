@@ -123,7 +123,7 @@ table.wt td.dn{color:var(--dn)}table.wt td.up{color:var(--up)}
 <div class="wrap">
   <div class="hd">
     <h1>🛡️ Zen AI 出場守門與持倉狀態</h1>
-    <div class="sub">分層移動保本（+5% 保本／+10% 鎖利一階／+15% 鎖利二階）✕ 尖峰回撤 ✕ 破 5MA／10MA／專屬 OptimalExit 均線
+    <div class="sub">分層移動保本（+3% 保本@+0.5%／+10% 鎖利一階 +3%／+15% 鎖利二階 +8%）✕ 尖峰回撤 ≥10pp ✕ 破 5MA／10MA／專屬 OptimalExit 均線
       <br>資料來源：<b>Chief_Trade_Journal</b>（總參謀長在倉）＋ <b>Signal_Journal</b>（F5 實盤未結案）＋ <b>View_AllMyWatchlists</b>（自選股）
       ｜ <span id="upd">載入中…</span></div>
     <div class="nav">
@@ -146,7 +146,7 @@ table.wt td.dn{color:var(--dn)}table.wt td.up{color:var(--up)}
     <div class="stat" style="--ac:#fbbf24;--vc:#fde68a">
       <div class="k">觸發保本檔數</div>
       <div class="v" id="st-be">—</div>
-      <div class="s">浮盈曾 ≥ +5% 啟動移動保本</div>
+      <div class="s">浮盈曾 ≥ +3% 啟動移動保本（防守價上移至成本+0.5%）</div>
     </div>
     <div class="stat" style="--ac:#ef4444;--vc:#fca5a5">
       <div class="k">破線警戒檔數</div>
@@ -212,7 +212,7 @@ function itemHTML(x) {
   const lvTxt = lv ? (lv + ' ' + (x.level_label || '')) : '🟢 安全／觀察';
   const levels = x.levels || [];
   const steps = [
-    ['保本 +5%', 'on-y', levels.includes('🟡') || (x.alerts || []).some(a => a.type === 'BREAKEVEN')],
+    ['保本 +3%', 'on-y', levels.includes('🟡') || (x.alerts || []).some(a => a.type === 'BREAKEVEN')],
     ['鎖利一階 +10%', 'on-o', (x.alerts || []).some(a => a.type === 'LOCK1')],
     ['鎖利二階 +15%', 'on-o', (x.alerts || []).some(a => a.type === 'LOCK2')],
     ['破 5MA', 'on-y', (x.alerts || []).some(a => a.type === 'BREAK_5MA')],

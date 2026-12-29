@@ -142,6 +142,8 @@
                             <div class="card-body p-2">
                                 <div class="row g-2" id="f5-kpi"></div>
                                 <div class="mt-2" id="f5-progress"></div>
+                                <!-- Ticket #W-20261229-02 D4：F3 可交易組（A/B/C 級）實盤對照，避免 D 級稀釋 -->
+                                <div class="mt-2" id="f5-abc"></div>
                                 <div class="table-responsive mt-2">
                                     <table class="table table-sm table-dark table-borderless mb-0 align-middle" style="font-size:.76rem; background:transparent;">
                                         <thead>
@@ -677,6 +679,32 @@
       h += kpi('20D 超額', n(px.EX20, '%'), '對比 0050', cls(px.EX20, px.EX20 > 0));
       document.getElementById('f5-kpi').innerHTML = h;
 
+      /* Ticket #W-20261229-02 D4：F3 可交易組（A/B/C 級）live 勝率／均報，與全體實盤、D 級對照 */
+      var abc = d.live_tradable_abc || g.filter(function (x) { return x.name.indexOf('F3可交易組') >= 0; })[0] || {};
+      var dgrp = d.live_f3_d || g.filter(function (x) { return /F3 D 級$/.test(x.name) && x.name.indexOf('共振') === 0; })[0] || {};
+      function abcCell(lbl, a, tone) {
+        var nn = a && a.n ? a.n : 0;
+        var w3 = nn ? n(a.win3, '%') : '—', m3 = nn ? n(a.mean3) : '—';
+        var w5 = nn ? n(a.win5, '%') : '—', m5 = nn ? n(a.mean5) : '—';
+        return '<div class="col-12 col-md-4"><div class="p-2 rounded" style="background:rgba(15,23,42,.7);border:1px solid ' + tone + ';">'
+          + '<div class="fw-bold" style="font-size:.8rem;color:' + tone + ';">' + lbl + '</div>'
+          + '<div class="text-light" style="font-size:.78rem;margin-top:2px;">樣本 <b>' + nn + '</b> 筆</div>'
+          + '<div style="font-size:.75rem;" class="mt-1">3D 勝率 <span class="' + cls(nn ? a.win3 : null, a && a.win3 >= 50) + ' fw-bold">' + w3 + '</span>'
+          + ' ｜ 3D 均報 <span class="' + cls(nn ? a.mean3 : null, a && a.mean3 > 0) + ' fw-bold">' + m3 + '</span></div>'
+          + '<div style="font-size:.75rem;">5D 勝率 <span class="' + cls(nn ? a.win5 : null, a && a.win5 >= 50) + ' fw-bold">' + w5 + '</span>'
+          + ' ｜ 5D 均報 <span class="' + cls(nn ? a.mean5 : null, a && a.mean5 > 0) + ' fw-bold">' + m5 + '</span></div>'
+          + '</div></div>';
+      }
+      var abcHtml = '<div class="p-2 rounded mb-1" style="background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.35);">'
+        + '<div class="fw-bold text-info mb-1" style="font-size:.8rem;"><i class="fa-solid fa-filter me-1"></i>F3 可交易組（A/B/C 級）實盤 vs 全體對照'
+        + '<span class="text-secondary fw-normal ms-1" style="font-size:.68rem;">（A/B/C＝F3 閘門可交易；D 級僅供參考，避免稀釋實盤勝率）</span></div>'
+        + '<div class="row g-2">'
+        + abcCell('F3 可交易組（A/B/C 級）', abc, '#22d3ee')
+        + abcCell('全體實盤（含 D 級）', live, '#94a3b8')
+        + abcCell('F3 D 級（不可交易）', dgrp, '#f87171')
+        + '</div></div>';
+      document.getElementById('f5-abc').innerHTML = abcHtml;
+
       /* 累積進度條：實盤樣本要累積到 30 個交易日 / 700 筆才敢下結論 */
       var pg = d.progress || {};
       if (pg.target_samples) {
@@ -709,9 +737,15 @@
 
       var rows = '';
       g.forEach(function (x) {
-        var dim = x.n5 ? '' : ' style="opacity:.45;"';
-        rows += '<tr' + dim + '>'
-          + '<td class="text-light">' + x.name + '</td>'
+        var isAbc = x.name.indexOf('F3可交易組') >= 0;
+        var rowStyle = x.n5
+          ? (isAbc ? ' style="background:rgba(34,211,238,.08);"' : '')
+          : ' style="opacity:.45;' + (isAbc ? 'background:rgba(34,211,238,.08);' : '') + '"';
+        var nameHtml = isAbc
+          ? '<span class="fw-bold text-info">' + x.name + ' <span class="badge bg-info text-dark" style="font-size:.62rem;">實盤主看這組</span></span>'
+          : x.name;
+        rows += '<tr' + rowStyle + '>'
+          + '<td class="text-light">' + nameHtml + '</td>'
           + '<td class="text-end text-secondary">' + (x.n || 0) + '</td>'
           + '<td class="text-end ' + cls(x.win5, x.win5 >= 50) + '">' + n(x.win5, '%') + '</td>'
           + '<td class="text-end ' + cls(x.mean5, x.mean5 > 0) + '">' + n(x.mean5) + '</td>'

@@ -758,6 +758,10 @@
                     <table id="tblIntradayRadar" class="table table-dark table-hover table-striped"></table>
                 </div>
                 <div class="glass-panel">
+                    <!-- 🔥 22 組概念族群今日輪動強弱條（2026-12-28 P3）：位於「AI 精銳供應鏈 × 衛星量子資安雷達」卡片上方 -->
+                    <div id="sector-rotation-bar" style="margin-bottom:10px; padding-bottom:8px; border-bottom:1px dashed #334155;">
+                        <div style="font-size:.78rem;color:#94a3b8;">⏳ 載入 22 組族群輪動...</div>
+                    </div>
                     <div style="font-weight:bold; color:var(--accent-cyan); margin-bottom:10px;">🌐 2026 AI 精銳供應鏈 × 衛星量子資安雷達</div>
                     <table id="tblWatchlist2829" class="table table-dark table-hover table-striped"></table>
                 </div>
@@ -1632,6 +1636,96 @@ ORDER BY M.專家實戰總分 DESC;`;
                               FROM stockchangedate.dbo.View_AI_Elite_Radar
                               ORDER BY [60M動能(OSC)] DESC, 日線分 DESC;`;
             execQueryToTable(sqlEliteRadar, "stockchangedate", "#tblWatchlist2829");
+            loadSectorRotation();
+        }
+
+        // 🔥 22 組概念族群今日輪動強弱條（2026-12-28 P3）
+        // 直接彙總 View_AI_Elite_Radar（22 組）× 最新日 basicinfo 漲幅 → Top6 強勢 / Bottom3 弱勢；點族群名可篩選下表
+        let _sectorFilter = '';
+        function loadSectorRotation() {
+            const box = document.getElementById('sector-rotation-bar');
+            if (!box) return;
+            _sectorFilter = '';
+            const sqlSector = `SELECT RTRIM(E.分組) AS grp, MAX(RTRIM(E.策略靈魂)) AS theme,
+                                      COUNT(DISTINCT RTRIM(E.代號)) AS n,
+                                      ROUND(AVG(CAST(B.漲幅 AS FLOAT)), 2) AS avg_chg
+                               FROM stockchangedate.dbo.View_AI_Elite_Radar E
+                               LEFT JOIN stockchangedate.dbo.basicinfo B
+                                 ON RTRIM(E.代號) = RTRIM(B.代號)
+                                AND B.日期 = (SELECT MAX(日期) FROM stockchangedate.dbo.basicinfo)
+                               GROUP BY RTRIM(E.分組)
+                               ORDER BY avg_chg DESC;`;
+            $.ajax({
+                type: "POST",
+                url: API_SQL_URL,
+                data: JSON.stringify({ sql: sqlSector, db: "stockchangedate", pwd: "2157" }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                timeout: 120000,
+                success: function (res) {
+                    try {
+                        const cleaned = String(res.d || '').replace(/[\u0000-\u001F\u007F-\u009F]/g, function (ch) {
+                            if (ch === '\n') return '\\n';
+                            if (ch === '\r') return '\\r';
+                            if (ch === '\t') return '\\t';
+                            return '';
+                        });
+                        const rows = JSON.parse(cleaned);
+                        renderSectorRotation(rows || []);
+                    } catch (e) {
+                        box.innerHTML = '<div style="font-size:.75rem;color:#94a3b8;">族群輪動資料解析失敗</div>';
+                    }
+                },
+                error: function () {
+                    box.innerHTML = '<div style="font-size:.75rem;color:#94a3b8;">族群輪動資料載入失敗</div>';
+                }
+            });
+        }
+        function renderSectorRotation(rows) {
+            const box = document.getElementById('sector-rotation-bar');
+            if (!box) return;
+            if (!rows.length) { box.innerHTML = '<div style="font-size:.75rem;color:#94a3b8;">暫無族群資料</div>'; return; }
+            const shortTheme = (t) => { let s = String(t || '').split('✕')[0].split('(')[0].split('（')[0].trim(); return s.length > 14 ? s.slice(0, 14) : s; };
+            const chip = (r) => {
+                const chg = Number(r.avg_chg || 0);
+                const sign = chg > 0 ? '+' : '';
+                const color = chg > 0 ? '#f87171' : (chg < 0 ? '#4ade80' : '#94a3b8');
+                const grp = String(r.grp || '');
+                return `<span class="sector-chip" data-grp="${grp}" onclick="filterEliteByGroup('${grp}', this)" title="${grp} ${shortTheme(r.theme)}｜${r.n} 檔｜均漲 ${sign}${chg.toFixed(2)}%" style="display:inline-flex;align-items:center;gap:4px;padding:2px 7px;margin:2px;border-radius:12px;border:1px solid #334155;background:#0f172a;color:${color};font-size:.72rem;cursor:pointer;white-space:nowrap;"><b style="color:#cbd5e1;font-weight:600;">${shortTheme(r.theme)}</b><span>${sign}${chg.toFixed(2)}%</span></span>`;
+            };
+            const top = rows.slice(0, 6);
+            const bot = rows.slice(-3).reverse();
+            box.innerHTML = `
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <div style="font-size:.8rem;font-weight:bold;color:#fbbf24;">🔥 22 組概念族群今日輪動強弱條</div>
+                <span id="sector-filter-info" style="font-size:.7rem;color:#38bdf8;"></span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:2px;">
+                <span style="font-size:.7rem;color:#f87171;margin-right:2px;">強勢 Top6</span>
+                ${top.map(r => chip(r)).join('')}
+                <span style="font-size:.7rem;color:#4ade80;margin:0 2px 0 6px;">弱勢 Bottom3</span>
+                ${bot.map(r => chip(r)).join('')}
+                <span class="sector-chip" onclick="filterEliteByGroup('', this)" style="display:inline-flex;align-items:center;padding:2px 8px;margin:2px;border-radius:12px;border:1px solid #475569;background:#1e293b;color:#cbd5e1;font-size:.7rem;cursor:pointer;">全部</span>
+              </div>`;
+        }
+        function filterEliteByGroup(grp, el) {
+            if (!$.fn.DataTable.isDataTable('#tblWatchlist2829')) return;
+            const dt = $('#tblWatchlist2829').DataTable();
+            if (!grp || _sectorFilter === grp) {
+                _sectorFilter = '';
+                dt.column(2).search('').draw();
+            } else {
+                _sectorFilter = grp;
+                dt.column(2).search(grp, false, false).draw();
+            }
+            $('#sector-rotation-bar .sector-chip').css({ 'box-shadow': '', 'border-color': '#334155' });
+            const info = document.getElementById('sector-filter-info');
+            if (_sectorFilter) {
+                if (el) $(el).css({ 'box-shadow': '0 0 0 2px #38bdf8', 'border-color': '#38bdf8' });
+                if (info) info.textContent = `已篩選：${_sectorFilter}（再點一次或按「全部」取消）`;
+            } else if (info) {
+                info.textContent = '';
+            }
         }
 
         // 📊 頁籤 4：頁首顯示 Master 實際資料日與 F3 資料日（移除 v3 階段/權重標籤）

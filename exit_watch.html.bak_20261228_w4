@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🛡️ Zen AI 出場守門與持倉狀態</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#080d18;--card:#111c2e;--card2:#0d1727;--line:#243247;--txt:#cbd5e1;--dim:#7f8ea3;
+  --up:#f87171;--dn:#4ade80;--y:#fbbf24;--b:#38bdf8;--p:#c084fc;--o:#fb923c;--red:#ef4444;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(circle at 20% 0%,#132033 0%,#080d18 55%);color:var(--txt);
+  font-family:'Segoe UI','Microsoft JhengHei',sans-serif;padding:14px;min-height:100vh;
+  -webkit-text-size-adjust:100%}
+.wrap{max-width:1180px;margin:0 auto}
+
+.hd{background:linear-gradient(135deg,#16263d,#0a1220);border-radius:16px;padding:16px 18px;
+  border:1px solid var(--line);margin-bottom:12px;box-shadow:0 12px 40px rgba(0,0,0,.6);position:relative;overflow:hidden}
+.hd::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,#ef4444,#fb923c,#fbbf24,#38bdf8)}
+.hd h1{font-size:1.18rem;font-weight:800;margin:0 0 6px;
+  background:linear-gradient(90deg,#fca5a5,#fdba74,#fde68a,#7dd3fc);-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent}
+.hd .sub{font-size:.74rem;color:var(--dim);line-height:1.6}
+.hd .sub b{color:var(--b);font-weight:600}
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.nav a{padding:5px 11px;border-radius:999px;font-size:.7rem;text-decoration:none;color:#9fb0c6;
+  background:rgba(255,255,255,.04);border:1px solid var(--line);transition:.18s}
+.nav a:hover{background:rgba(56,189,248,.14);color:#7dd3fc;border-color:#38bdf8}
+.nav a.cur{background:linear-gradient(135deg,#b91c1c,#ea580c);color:#fff;border-color:transparent}
+
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.stat{background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);
+  border-radius:14px;padding:12px 12px 10px;position:relative;overflow:hidden;box-shadow:0 6px 22px rgba(0,0,0,.35)}
+.stat::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--ac,#38bdf8)}
+.stat .k{font-size:.68rem;color:var(--dim);letter-spacing:.5px}
+.stat .v{font-size:1.55rem;font-weight:800;color:var(--vc,#e2e8f0);line-height:1.25;margin-top:2px}
+.stat .s{font-size:.66rem;color:var(--dim);margin-top:2px}
+.stat .s b{color:#fca5a5}
+@media(max-width:560px){
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .stat{padding:9px 9px 8px}
+  .stat .v{font-size:1.22rem}
+  .stat .k{font-size:.6rem}
+  .stat .s{font-size:.58rem}
+}
+
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.72rem;color:var(--dim);
+  padding:8px 12px;margin-bottom:10px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.meta b{color:var(--b)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{padding:6px 12px;border-radius:999px;font-size:.72rem;cursor:pointer;
+  background:rgba(255,255,255,.04);border:1px solid var(--line);color:#9fb0c6;transition:.15s}
+.chips button.on{background:linear-gradient(135deg,#0ea5e9,#7c3aed);color:#fff;border-color:transparent}
+.chips button .n{opacity:.75;margin-left:4px}
+
+.list{display:grid;gap:10px}
+.item{background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);
+  border-radius:14px;padding:12px 14px;position:relative;overflow:hidden;box-shadow:0 6px 22px rgba(0,0,0,.35)}
+.item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ac,#334155)}
+.item.lv3{--ac:#ef4444}.item.lv2{--ac:#fb923c}.item.lv1{--ac:#fbbf24}.item.lv0{--ac:#334155}
+.it-hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
+.lv{font-size:.68rem;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.lv.l3{background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.45)}
+.lv.l2{background:rgba(251,146,60,.16);color:#fdba74;border:1px solid rgba(251,146,60,.45)}
+.lv.l1{background:rgba(251,191,36,.14);color:#fde68a;border:1px solid rgba(251,191,36,.4)}
+.lv.l0{background:rgba(148,163,184,.12);color:#94a3b8;border:1px solid rgba(148,163,184,.3)}
+.code{font-size:1.05rem;font-weight:800;color:#7dd3fc;letter-spacing:.5px}
+.nm{font-size:.98rem;font-weight:700;color:#e2e8f0}
+.src{font-size:.62rem;color:#a5b4fc;background:rgba(99,102,241,.14);border:1px solid rgba(99,102,241,.3);
+  padding:2px 8px;border-radius:999px;margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media(max-width:860px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cell{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:10px;padding:7px 9px}
+.cell .k{font-size:.6rem;color:var(--dim)}
+.cell .v{font-size:.92rem;font-weight:800;margin-top:1px;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell .v.up{color:var(--up)}.cell .v.dn{color:var(--dn)}.cell .v.y{color:var(--y)}.cell .v.b{color:var(--b)}
+.cell .v.small{font-size:.76rem;font-weight:700}
+
+.ladder{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.step{font-size:.66rem;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:#64748b;background:rgba(255,255,255,.02)}
+.step.on-y{color:#fde68a;border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.12)}
+.step.on-o{color:#fdba74;border-color:rgba(251,146,60,.5);background:rgba(251,146,60,.12)}
+.step.on-r{color:#fca5a5;border-color:rgba(239,68,68,.55);background:rgba(239,68,68,.14)}
+
+.alerts{margin-top:9px;display:grid;gap:4px}
+.al{font-size:.72rem;line-height:1.5;color:#cbd5e1;padding:5px 9px;border-radius:8px;background:rgba(255,255,255,.03);
+  border-left:3px solid var(--alc,#475569)}
+.al.r{border-left-color:#ef4444}.al.o{border-left-color:#fb923c}.al.y{border-left-color:#fbbf24}
+.al b{color:#e2e8f0;margin-right:4px}
+
+.ex3{margin-top:9px;border-top:1px dashed var(--line);padding-top:8px}
+.ex3 .t{font-size:.68rem;color:var(--dim);margin-bottom:5px}
+.ex3 .t b{color:#fcd34d}
+.ex3 table{width:100%;border-collapse:collapse;font-size:.68rem}
+.ex3 th,.ex3 td{padding:4px 6px;text-align:center;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap}
+.ex3 th{color:var(--dim);font-weight:500}
+.ex3 tr.opt td{color:#fde68a;font-weight:700;background:rgba(251,191,36,.06)}
+.ex3 td.up{color:var(--up)}.ex3 td.dn{color:var(--dn)}
+
+.sec-t{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font-size:.86rem;font-weight:700;color:#e2e8f0}
+.sec-t .bar-l{width:4px;height:15px;border-radius:2px;background:linear-gradient(180deg,#38bdf8,#7c3aed)}
+.sec-t .cnt{font-size:.66rem;font-weight:400;color:var(--dim);padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.05)}
+
+.tblwrap{background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:14px;overflow:auto}
+table.wt{width:100%;border-collapse:collapse;font-size:.72rem;min-width:560px}
+table.wt th{background:#1e293b;color:var(--dim);padding:8px 8px;font-size:.66rem;text-align:left;white-space:nowrap;position:sticky;top:0}
+table.wt td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap}
+table.wt td.num{text-align:right}
+table.wt td.dn{color:var(--dn)}table.wt td.up{color:var(--up)}
+
+.empty{text-align:center;padding:26px 10px;color:var(--dim);font-size:.8rem}
+.note{font-size:.66rem;color:#64748b;line-height:1.7;margin:16px 0 8px;padding:10px 12px;border-radius:10px;
+  background:rgba(255,255,255,.02);border:1px solid var(--line)}
+.err{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);color:#fca5a5;padding:10px 12px;border-radius:10px;font-size:.78rem;margin-bottom:10px;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <h1>🛡️ Zen AI 出場守門與持倉狀態</h1>
+    <div class="sub">分層移動保本（+5% 保本／+10% 鎖利一階／+15% 鎖利二階）✕ 尖峰回撤 ✕ 破 5MA／10MA／專屬 OptimalExit 均線
+      <br>資料來源：<b>Chief_Trade_Journal</b>（總參謀長在倉）＋ <b>Signal_Journal</b>（F5 實盤未結案）＋ <b>View_AllMyWatchlists</b>（自選股）
+      ｜ <span id="upd">載入中…</span></div>
+    <div class="nav">
+      <a href="warroom_cockpit.html">🏠 戰情室</a>
+      <a href="stock_radar.html">🎯 單股雷達</a>
+      <a href="quant_resonance_board.html">🌌 三榜雷達</a>
+      <a href="ai_chief_briefing.html">👑 總參謀長戰報</a>
+      <a class="cur" href="exit_watch.html">🛡️ 出場守門</a>
+    </div>
+  </div>
+
+  <div id="err" class="err"></div>
+
+  <div class="stats">
+    <div class="stat" style="--ac:#38bdf8;--vc:#7dd3fc">
+      <div class="k">持倉監控檔數</div>
+      <div class="v" id="st-pos">—</div>
+      <div class="s" id="st-pos-s">總參謀長在倉 ＋ F5 實盤訊號</div>
+    </div>
+    <div class="stat" style="--ac:#fbbf24;--vc:#fde68a">
+      <div class="k">觸發保本檔數</div>
+      <div class="v" id="st-be">—</div>
+      <div class="s">浮盈曾 ≥ +5% 啟動移動保本</div>
+    </div>
+    <div class="stat" style="--ac:#ef4444;--vc:#fca5a5">
+      <div class="k">破線警戒檔數</div>
+      <div class="v" id="st-warn">—</div>
+      <div class="s" id="st-warn-s">—</div>
+    </div>
+  </div>
+
+  <div class="meta" id="meta"></div>
+
+  <div class="chips" id="chips"></div>
+  <div class="list" id="list"><div class="empty">⏳ 載入中…</div></div>
+
+  <div class="sec-t"><span class="bar-l"></span>自選股高量破線（非持倉）<span class="cnt" id="wa-cnt">—</span></div>
+  <div class="tblwrap"><table class="wt" id="wa-tbl">
+    <thead><tr><th>代號</th><th>名稱</th><th class="num">現價</th><th class="num">專屬防守線</th><th>防守均線</th><th class="num">乖離%</th><th class="num">成交量(張)</th><th>最適離場</th></tr></thead>
+    <tbody id="wa-body"><tr><td colspan="8" class="empty">載入中…</td></tr></tbody>
+  </table></div>
+
+  <div class="note" id="note"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const num = v => (v === null || v === undefined || v === '' || isNaN(v)) ? null : Number(v);
+const fx = (v, d = 2) => { const n = num(v); return n === null ? '—' : n.toFixed(d); };
+const sg = (v, d = 2) => { const n = num(v); if (n === null) return '—'; return (n > 0 ? '+' : '') + n.toFixed(d); };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const LVCLS = { '🔴': 'l3', '🟠': 'l2', '🟡': 'l1', '': 'l0' };
+const LVNUM = { '🔴': 3, '🟠': 2, '🟡': 1, '': 0 };
+
+let DATA = null, FILTER = 'all';
+
+function renderStats(s) {
+  $('st-pos').textContent = s.positions ?? '—';
+  $('st-be').textContent = s.breakeven ?? '—';
+  $('st-warn').textContent = s.warn ?? '—';
+  $('st-warn-s').innerHTML = `🔴 危急 <b>${s.critical ?? 0}</b> 檔｜🟠/🟡 其他 ${Math.max(0, (s.warn ?? 0) - (s.critical ?? 0))} 檔`;
+  $('meta').innerHTML =
+    `<span>交易基準日 <b>${esc(s.__date || '')}</b></span>` +
+    `<span>模式 <b>${esc(s.__mode || '')}</b></span>` +
+    `<span>自選股監控 <b>${DATA.stats.watchlist ?? '—'}</b> 檔</span>` +
+    `<span>自選股高量破線 <b>${DATA.stats.watch_alerts ?? '—'}</b> 檔</span>` +
+    `<span>當日 Chief_Exit_Alert <b>${DATA.stats.alerts_today ?? '—'}</b> 筆</span>` +
+    `<span>更新 <b>${esc(DATA.updated || '')}</b></span>`;
+  $('upd').textContent = '更新 ' + (DATA.updated || '—');
+}
+
+function renderChips() {
+  const items = (DATA && DATA.items) || [];
+  const cnt = { all: items.length, '🔴': 0, '🟠': 0, '🟡': 0, safe: 0 };
+  items.forEach(x => { const lv = x.level || ''; if (lv === '🔴') cnt['🔴']++; else if (lv === '🟠') cnt['🟠']++; else if (lv === '🟡') cnt['🟡']++; else cnt.safe++; });
+  const defs = [['all', '全部'], ['🔴', '🔴 危急'], ['🟠', '🟠 警戒'], ['🟡', '🟡 注意'], ['safe', '🟢 安全／觀察']];
+  $('chips').innerHTML = defs.map(([k, t]) => `<button data-f="${k}" class="${FILTER === k ? 'on' : ''}">${t}<span class="n">${cnt[k] ?? 0}</span></button>`).join('');
+  $('chips').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    FILTER = b.dataset.f; renderChips(); renderList();
+  };
+}
+
+function itemHTML(x) {
+  const lv = x.level || '';
+  const lvTxt = lv ? (lv + ' ' + (x.level_label || '')) : '🟢 安全／觀察';
+  const levels = x.levels || [];
+  const steps = [
+    ['保本 +5%', 'on-y', levels.includes('🟡') || (x.alerts || []).some(a => a.type === 'BREAKEVEN')],
+    ['鎖利一階 +10%', 'on-o', (x.alerts || []).some(a => a.type === 'LOCK1')],
+    ['鎖利二階 +15%', 'on-o', (x.alerts || []).some(a => a.type === 'LOCK2')],
+    ['破 5MA', 'on-y', (x.alerts || []).some(a => a.type === 'BREAK_5MA')],
+    ['破 10MA', 'on-o', (x.alerts || []).some(a => a.type === 'BREAK_10MA')],
+    ['破專屬防守線', 'on-r', (x.alerts || []).some(a => a.type === 'BREAK_OPTIMAL')],
+  ];
+  const ex = x.exits3 || {};
+  const ma = x.defense_ma_name || '20MA';
+  const row = (name, w, r, isOpt) => `<tr class="${isOpt ? 'opt' : ''}"><td>${isOpt ? '⭐ ' : ''}${name}</td><td>${fx(w, 1)}%</td><td class="${num(r) > 0 ? 'up' : (num(r) < 0 ? 'dn' : '')}">${sg(r)}%</td></tr>`;
+  return `
+  <div class="item lv${LVNUM[lv]}">
+    <div class="it-hd">
+      <span class="lv l${LVNUM[lv]}">${esc(lvTxt)}</span>
+      <span class="code">${esc(x.code)}</span>
+      <span class="nm">${esc(x.name)}</span>
+      <span class="src">${esc(x.source_label || '')}</span>
+    </div>
+    <div class="grid">
+      <div class="cell"><div class="k">進場價</div><div class="v">${fx(x.entry_price)}</div></div>
+      <div class="cell"><div class="k">現價</div><div class="v b">${fx(x.current_price)}</div></div>
+      <div class="cell"><div class="k">目前浮盈%</div><div class="v ${num(x.ret_pct) > 0 ? 'up' : (num(x.ret_pct) < 0 ? 'dn' : '')}">${sg(x.ret_pct)}%</div></div>
+      <div class="cell"><div class="k">最大浮盈%</div><div class="v y">${sg(x.max_favor_pct)}%</div></div>
+      <div class="cell"><div class="k">有效防守價</div><div class="v">${fx(x.defense_price)}</div></div>
+      <div class="cell"><div class="k">防守類型</div><div class="v small">${esc(x.defense_type || '—')}</div></div>
+    </div>
+    <div class="ladder">${steps.map(([t, c, on]) => `<span class="step ${on ? c : ''}">${t}</span>`).join('')}</div>
+    ${(x.alerts && x.alerts.length) ? `<div class="alerts">${x.alerts.map(a => `<div class="al ${a.level === '🔴' ? 'r' : a.level === '🟠' ? 'o' : 'y'}"><b>${esc(a.level)} ${esc(a.label)}</b>${esc(a.message)}</div>`).join('')}</div>` : ''}
+    <div class="ex3">
+      <div class="t">專屬 3Exits 建議線：<b>${esc(ex.optimal || '—')}</b>${ex.n ? `（樣本 ${ex.n} 筆・更新 ${esc(ex.date || '')}）` : ''}</div>
+      <table>
+        <thead><tr><th>出場策略</th><th>歷史勝率</th><th>期望值</th></tr></thead>
+        <tbody>
+          ${row('5MA 離場（極短線）', ex.win5, ex.ret5, ma === '5MA')}
+          ${row('10MA 離場（強勢防守）', ex.win10, ex.ret10, ma === '10MA')}
+          ${row('20MA 離場（波段主升）', ex.win20, ex.ret20, ma === '20MA')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function renderList() {
+  const items = (DATA && DATA.items) || [];
+  let arr = items;
+  if (FILTER === 'safe') arr = items.filter(x => !x.level);
+  else if (FILTER !== 'all') arr = items.filter(x => x.level === FILTER);
+  if (!arr.length) { $('list').innerHTML = '<div class="empty">目前沒有符合條件的標的 🎉</div>'; return; }
+  $('list').innerHTML = arr.map(itemHTML).join('');
+}
+
+function renderWatch(arr) {
+  $('wa-cnt').textContent = `${arr.length} 檔（僅列乖離最深前 30）`;
+  if (!arr.length) { $('wa-body').innerHTML = '<tr><td colspan="8" class="empty">目前沒有自選股跌破專屬防守線</td></tr>'; return; }
+  $('wa-body').innerHTML = arr.map(x => `<tr>
+    <td style="color:#7dd3fc;font-weight:700">${esc(x.code)}</td>
+    <td>${esc(x.name)}</td>
+    <td class="num">${fx(x.current_price)}</td>
+    <td class="num">${fx(x.defense_price)}</td>
+    <td>${esc(x.defense_ma_name || '')}</td>
+    <td class="num dn">${sg(x.bias_pct)}%</td>
+    <td class="num">${x.volume ?? '—'}</td>
+    <td style="white-space:normal;color:#94a3b8">${esc(x.label || '')}</td>
+  </tr>`).join('');
+}
+
+async function load() {
+  try {
+    const r = await fetch('exit_watch.summary.json?t=' + Date.now());
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    DATA = await r.json();
+    DATA.stats = DATA.stats || {};
+    DATA.stats.__date = DATA.trade_date || '';
+    DATA.stats.__mode = DATA.mode || '';
+    renderStats(DATA.stats);
+    renderChips();
+    renderList();
+    renderWatch(DATA.watch_alerts || []);
+    $('note').textContent = DATA.note || '';
+  } catch (e) {
+    $('err').style.display = 'block';
+    $('err').textContent = '❌ 讀取 exit_watch.summary.json 失敗：' + e.message;
+    $('list').innerHTML = '<div class="empty">無法載入出場守門摘要</div>';
+    $('wa-body').innerHTML = '<tr><td colspan="8" class="empty">—</td></tr>';
+  }
+}
+load();
+</script>
+</body>
+</html>
