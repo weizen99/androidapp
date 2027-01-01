@@ -9,13 +9,13 @@
     <hr style="border: 1px solid #334155;">
     <pre style="font-family: Consolas, monospace; white-space: pre-wrap; word-break: break-all; line-height: 1.5;"># Zen 三庫交接摘要
 
-更新時間：2027-01-01 17:45:59（自動產生，來源 stockchange.dbo.v_Zen_AllChatLogs）
+更新時間：2027-01-01 17:52:49（自動產生，來源 stockchange.dbo.v_Zen_AllChatLogs）
 線上版：https://weizen99.github.io/androidapp/memory/myword_37.html
 
 ## 一、總覽
 - WorkBuddy（workbuddy）：25 會話 / 2199 則 / 最後 2027-01-01 17:26
 - 皮皮 Muse（pipi）：1 會話 / 114 則 / 最後 2026-12-23 00:00
-- 千問 QwenWork（qwen）：1 會話 / 71 則 / 最後 2026-12-30 23:14
+- 千問 QwenWork（qwen）：1 會話 / 73 則 / 最後 2027-01-01 17:47
 
 ## 二、各庫最新進度
 
@@ -90,28 +90,15 @@
 
 ### 千問 QwenWork（qwen）
 
-#### 1. 询问模型信息（qwen｜71 則｜最後 12-30 23:14）
+#### 1. 询问模型信息（qwen｜73 則｜最後 01-01 17:47）
 - 開頭提問：你好,你的模型?
 - 最後進度（MODEL｜deepseek-flash）：
-  V1.3 已完成並通過驗收，要點如下：
-  
-  ## 接手檢查（先講實際情況）
-  - 備份：`C:\test_c\quick_chat_ingest.py.bak_broken_20261230`（24,815 bytes，同原檔）。
-  - 備份前實際檢查：`py_compile` **exit 0**、AST 正常（648 行）；**沒有重複 parser、也沒有重複 `--title`**，只有 `parse_antigravity_jsonl` 1 個。判斷 Antigravity 第二次重寫已寫完，檔案並不殘缺。
-  - 但仍依規格**全文重整為 V1.3**（811 行），並修好實測缺陷：本機 Python 原本缺 `bs4`（HTML 模式會爆，已安裝 4.15.0）；空 transcript 會令 `latest` 0 筆；純圖片 USER 被丟；失敗仍 exit 0。
-  
-  ## 真實日誌欄位（實際測試 4 場，非猜測）
-  - 欄位：`type`、`step_index`、`source`、`status`、`created_at`（UTC Z），選配 `content`、`thinking`、`tool_calls`（字串化 list）、`media`（`[{mime_type, uri}]`）等。
-  - 場次：`cb607ac3`（最新，87 行）、`23d0c2e2`（空場，只有 SYSTEM_MESSAGE）、`5a2d486e`、`8b4b3c7e`；都有 `transcript_full.jsonl` 和 `transcript.jsonl`。
-  - `USER_INPUT` 包裝：`＜USER_REQUEST＞`、`＜ADDITIONAL_METADATA＞`、`＜USER_SETTINGS_CHANGE＞`；`PLANNER_RESPONSE` 只有 content 的佔少數，其餘只有 `thinking` 或 `tool_calls`。
-  
-  ## V1.3 結構
-  | 功能 | 指令 | 重點 |
-  |---|---|---|
-  | [1] 剪貼簿 | `--clip [--title]` | PowerShell UTF-8 剪貼簿（V1.2 原邏輯保留） |
-  | [2] 最新檔 | `--latest` | Downloads／Google AI Studio
+  "=== bat ==="; Get-Content -LiteralPath "C:\test_c\bat\一鍵交接摘要.bat" -Encoding UTF8; "=== _handover listing ==="; Get-ChildItem -LiteralPath "C:\test_c\_handover" -File | Sort-Object LastWriteTime -Descending | Select-Object -First 30 Name, Length, LastWriteTime | Format-Table -AutoSize; "=== find make_handoff ==="; Get-ChildItem -Path "C:\test_c","C:\dos" -Recurse -Depth 3 -Filter "make_handoff.py" -ErrorAction SilentlyContinue | Select-Object FullName, Length, LastWriteTime | Format-Table -AutoSize
+  C:\test_c\_handover\make_handoff.py
+  C:\test_c\bat\一鍵交接摘要.bat
+  "=== drives ==="; Get-PSDrive -PSProvider FileSystem | Select-Object Name, Root, Used, Free | Format-Table -AutoSize; "=== GoogleDrive processes ==="; Get-Process | Where-Object { $_.ProcessName -match 'GoogleDrive|googledrivefs|rclone' } | Select-Object Id, ProcessName | Format-Table -AutoSize; "=== candidate sync paths ==="; $cands = @("G:\","G:\我的雲端硬碟","G:\My Drive","$env:USERPROFILE\Google Drive","$env:USERPROFILE\Google 雲端硬碟",
   …（已截斷，請依 FullId 查全文）
-- 全文 FullId=2000071（api_zen_chat_search.aspx?action=full 帶 id=2000071）
+- 全文 FullId=2000073（api_zen_chat_search.aspx?action=full 帶 id=2000073）
 - 會話頁：https://zen2965.duckdns.org:8888/androidapp/zen_chat_search.html?lib=qwen
 
 ## 三、查詢入口
