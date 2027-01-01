@@ -1,0 +1,130 @@
+{
+  "updated": "2026-12-29 20:32",
+  "counts": {
+    "green": 14,
+    "yellow": 0,
+    "red": 0
+  },
+  "items": [
+    {
+      "file": "ai_chief.summary.json",
+      "status": "green",
+      "age_hours": 11.9,
+      "updated": "2026-12-29 08:41",
+      "note": ""
+    },
+    {
+      "file": "daily_tech_finance.summary.json",
+      "status": "green",
+      "age_hours": 12.5,
+      "updated": "2026-12-29 08:00",
+      "note": ""
+    },
+    {
+      "file": "exit_watch.summary.json",
+      "status": "green",
+      "age_hours": 6.8,
+      "updated": "2026-12-29 13:45",
+      "note": ""
+    },
+    {
+      "file": "overnight_playbook.summary.json",
+      "status": "green",
+      "age_hours": 11.7,
+      "updated": "2026-12-29 08:50",
+      "note": ""
+    },
+    {
+      "file": "pattern_winrate_rank.summary.json",
+      "status": "green",
+      "age_hours": 0.0,
+      "updated": "2026-12-29 20:32",
+      "note": ""
+    },
+    {
+      "file": "pipeline_health.summary.json",
+      "status": "green",
+      "age_hours": 2.7,
+      "updated": "2026-12-29 17:51",
+      "note": ""
+    },
+    {
+      "file": "research_radar.summary.json",
+      "status": "green",
+      "age_hours": 0.0,
+      "updated": "2026-12-29 20:32",
+      "note": ""
+    },
+    {
+      "file": "reversal_pattern_monitor.summary.json",
+      "status": "green",
+      "age_hours": 0.3,
+      "updated": "2026-12-29 20:15",
+      "note": ""
+    },
+    {
+      "file": "signal_journal.summary.json",
+      "status": "green",
+      "age_hours": 20.4,
+      "updated": "2026-12-29 00:08",
+      "note": ""
+    },
+    {
+      "file": "task_health.summary.json",
+      "status": "green",
+      "age_hours": 0.0,
+      "updated": "2026-12-29 20:32",
+      "note": ""
+    },
+    {
+      "file": "tradability.summary.json",
+      "status": "green",
+      "age_hours": 20.5,
+      "updated": "2026-12-29 00:03",
+      "note": ""
+    },
+    {
+      "file": "us_overnight.summary.json",
+      "status": "green",
+      "age_hours": 12.9,
+      "updated": "2026-12-29 07:40",
+      "note": ""
+    },
+    {
+      "file": "us_sentiment.summary.json",
+      "status": "green",
+      "age_hours": 0.2,
+      "updated": "2026-12-29 20:22",
+      "note": ""
+    },
+    {
+      "file": "w_bottom_gallery.summary.json",
+      "status": "green",
+      "age_hours": 0.0,
+      "updated": "2026-12-29 20:32",
+      "note": ""
+    }
+  ],
+  "stats": [
+    {
+      "k": "綠燈",
+      "v": 14,
+      "c": "g"
+    },
+    {
+      "k": "黃燈",
+      "v": 0,
+      "c": "y"
+    },
+    {
+      "k": "紅燈",
+      "v": 0,
+      "c": "r"
+    },
+    {
+      "k": "紅燈檔案",
+      "v": "無",
+      "c": "g"
+    }
+  ]
+}

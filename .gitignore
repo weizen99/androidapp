@@ -1,0 +1,16 @@
+# 忽略 Visual Studio 暫存垃圾
+.vs/
+*.vsidx
+*.suo
+
+# 忽略超過 50MB 的超大歷史檔案 (防 GitHub 拒收)
+5.html
+6.html
+
+# 忽略照片快取
+photos/*.jpg
+
+# 圖表是每日重新產生的衍生物（W底／型態截圖，一天數百張、約 50MB）
+# 用目錄層級忽略，才涵蓋得到 charts/w_bottom/{日期}/ 這種子資料夾
+charts/
+zen_secrets.py
