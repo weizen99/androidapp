@@ -9,11 +9,11 @@
     <hr style="border: 1px solid #334155;">
     <pre style="font-family: Consolas, monospace; white-space: pre-wrap; word-break: break-all; line-height: 1.5;"># Zen 三庫交接摘要
 
-更新時間：2027-01-01 16:40:29（自動產生，來源 stockchange.dbo.v_Zen_AllChatLogs）
+更新時間：2027-01-01 16:54:54（自動產生，來源 stockchange.dbo.v_Zen_AllChatLogs）
 線上版：https://weizen99.github.io/androidapp/memory/myword_37.html
 
 ## 一、總覽
-- WorkBuddy（workbuddy）：25 會話 / 2194 則 / 最後 2027-01-01 16:33
+- WorkBuddy（workbuddy）：25 會話 / 2196 則 / 最後 2027-01-01 16:46
 - 皮皮 Muse（pipi）：1 會話 / 114 則 / 最後 2026-12-23 00:00
 - 千問 QwenWork（qwen）：1 會話 / 71 則 / 最後 2026-12-30 23:14
 
@@ -21,24 +21,66 @@
 
 ### WorkBuddy（workbuddy）
 
-#### 1. 用 Gemini 匯入兩個 gemini-slim 分支（weizen99｜6 則｜最後 01-01 16:33）
+#### 1. 用 Gemini 匯入兩個 gemini-slim 分支（weizen99｜8 則｜最後 01-01 16:46）
 - 開頭提問：先讀最新對話庫，然後用 Chrome 幫我用 Gemini 的 Import code 匯入這兩個分支（分兩個 Gemini 對話）： https://github.com/weizen99/zen-ai-trading-desk/tree/gemini-slim https://github.com/weizen99…
-- 最後進度（USER｜deepseek-v4.1-flash）：
-  📋 派工單：戰情看板「大榜漏抓 2345 智邦」與「目標價異常」排查 任務目標 追查 2345 智邦 未進入「大榜（多策略融合榜）」的具體原因（是硬性條件被濾除、缺資料，還是權重/排序被其他策略壓過）。 定位 warroom_cockpit.html（或對應前端/後端資料檔）中「大榜」、「左表：個股 3-Way 離場勝率與期望值基因庫」、「右表：半年報 EPS 暴增 × FactSet 法人目標價空間」的資料來源與計算邏輯。 查出右表前幾筆（如 4183、4133、1240）出現 FactSet目標價 疑似抓成股票代號或異常值、導致「潛在空間%」爆衝的原因。 指定查核對象與關鍵字 標的代號：2345（智邦），以及右表異常樣本：4183、4133、1240。 畫面與模組關鍵字：warroom_cockpit.html、大榜、3-Way、期望值、半年報 EPS、FactSet、潛在空間。 相關腳本參考：backtest_quant_…
-- 全文 FullId=4040（api_zen_chat_search.aspx?action=full 帶 id=4040）
+- 最後進度（MODEL｜deepseek-v4.1-flash）：
+  排查完成，三份報告已寫成一份檔案：`outputs\排查報告_大榜漏抓2345_目標價異常_20270101.md`。核心結論如下。
+  
+  ## 一、2345 智邦：被看板預設篩選條件排除，並非沒有算到
+  
+  `ResonanceMultiFactor_Snapshot`（快照日 20270101）中，2345 有一筆資料：現價 1875、漲幅 +9.97%、總量 5,348 張。
+  
+  | 維度 | 值 | 狀態 |
+  |---|---|---|
+  | HitCount | **2** | 只達到 2 維共振 |
+  | DimA 雙動能 | **1** | 🟢 雙動能同時為正（不是「剛由負翻正」=2） |
+  | DimB OBV | 2 | 🌟 巨量金星 |
+  | DimC 價格 | 0 | ⛅ 均線整理中（1705 已站上 ma5 1632） |
+  | DimD 彩虹金叉 | **-8** | 小於 12 不計分（OBV金叉 -4、總量 -2、外資 -2） |
+  
+  - DimA 為什麼是 1 不是 2：法人動能棒 +84.0、分數動能棒 +21.26 都為正，但 12/30 分數動能棒已是 +2.14（非負），不符合「T1＞0 且 T2≤0」的由負翻正判準。
+  - 被排除原因：`warroom_cockpit.html` L641、L649 的預設值是 `HitCount ≥ 3` 且 `DimA = 2`，L1452 的 WHERE 條件同時濾掉 2345，與前端排序無關。
+  - 名次試算：預設條件下 2345 不符合，未入選（該組合共 34 檔）；Hit≥3 且全部動能，第 233 名；Hit≥2 且動能=2，不符合；Hit≥2 且動能=1，第 370 名；Hit≥2 且全部動能，第 643 名，但因 DimD 為負被壓到末段，且超過 `TOP 240`，仍看不到。
+  - 其他榜：實戰總分榜（radar-tab，無 TOP 限制）可看到 2345，11.56 分排 264 / 1942，標籤「★追高8~18%」；F3 可交易性 12/31 由前一日 A 級 94 分掉到 C 級 59 分（當日急拉造成穩定分 0）。左表 3-Way 有 2345（54 次交易，20MA 期望值 2.64%，排 221/1995）。右表 2345 正常（目標價 3500、潛在空間 86.7%，排第 14）。
+  …（已截斷，請依 FullId 查全文）
+- 全文 FullId=4042（api_zen_chat_search.aspx?action=full 帶 id=4042）
 - 會話頁：https://zen2965.duckdns.org:8888/androidapp/zen_chat_search.html?lib=workbuddy
 
 #### 2. 读取 WorkBuddy 最新对话库（weizen99｜22 則｜最後 01-01 15:37）
 - 開頭提問：请先读取 WorkBuddy 的最新对话库。
 - 最後進度（MODEL｜deepseek-v4.1-flash）：
-  好，這樣安排沒有問題。你更新對話庫後，我已經把交接內容整理到 `outputs\交接_20270101_Gemini匯入.md`。 **流程** 1. 你先更新對話庫：`python C:\test_c\_handover\import_workbuddy_chats.py`（可加 `--dry-run` 先查看統計）。 2. 重開 WorkBuddy App，開一個新對話。 3. 在新對話中直接輸入： ＞ 先讀最新對話庫，然後用 Chrome 幫我用 Gemini 的 Import code 匯入這兩個分支（分兩個 Gemini 對話）： ＞ https://github.com/weizen99/zen-ai-trading-desk/tree/gemini-slim ＞ https://github.com/weizen99/androidapp/tree/gemini-slim 4. 新對話裡我會先執行 `zen_cha…
+  好，這樣安排沒有問題。你更新對話庫後，我已經把交接內容整理到 `outputs\交接_20270101_Gemini匯入.md`。
+  
+  **流程**
+  1. 你先更新對話庫：`python C:\test_c\_handover\import_workbuddy_chats.py`（可加 `--dry-run` 先查看統計）。
+  2. 重開 WorkBuddy App，開一個新對話。
+  3. 在新對話中直接輸入：
+     ＞ 先讀最新對話庫，然後用 Chrome 幫我用 Gemini 的 Import code 匯入這兩個分支（分兩個 Gemini 對話）：
+     ＞ https://github.com/weizen99/zen-ai-trading-desk/tree/gemini-slim
+     ＞ https://github.com/weizen99/androidapp/tree/gemini-slim
+  4. 新對話裡我會先執行 `zen_chat_query.py --progress` 確認讀到最新進度，再用 `mcp__browser__*` 接手你的 Chrome；如果工具仍未載入，我會立刻告訴你。
+  
+  **目前狀態**：兩個 `gemini-slim` 分支已推上 GitHub 並驗證（959 檔 / 9.06 MB；216 檔 / 10.57 MB），`main` 未動；匯入步驟與注意事項都寫在交接檔裡。
 - 全文 FullId=4034（api_zen_chat_search.aspx?action=full 帶 id=4034）
 - 會話頁：https://zen2965.duckdns.org:8888/androidapp/zen_chat_search.html?lib=workbuddy
 
 #### 3. 查看影片链接与拍摄进度（main｜258 則｜最後 01-01 14:16）
 - 開頭提問：最新進度:查看影片链接与拍摄进度,剛列出修改細項 準備好就說一下
 - 最後進度（MODEL｜deepseek-v4.1-flash-sg）：
-  已把最後收尾工作全部做完，並重新啟動兩個機器人，讓新程式碼生效。以下是目前的最終狀態： ## 本輪完成 1. **重啟兩個機器人（新程式碼已生效）** - `zen_ai_bot1.py` 對應的 PID 為 26172，已於 14:15:55 啟動，日誌顯示「Flagship V5.6 啟動！5 組 Gemini 神鑰、NVIDIA H100 已就緒」，沒有錯誤。 - `line_ai_bot1.py` 對應的 PID 為 28796，已於 14:15:55 啟動，port 5000 正在 LISTENING。 - 中途發現：舊機器人是用 hermes venv 的 python 啟動的（`...\hermes\hermes-agent\venv\Scripts\pythonw.exe`，基底是 uv python 3.11）；如果改用 explorer 執行 .bat，會解析到另一個缺少 `telebot` 的 python…
+  已把最後收尾工作全部做完，並重新啟動兩個機器人，讓新程式碼生效。以下是目前的最終狀態：
+  
+  ## 本輪完成
+  1. **重啟兩個機器人（新程式碼已生效）**
+     - `zen_ai_bot1.py` 對應的 PID 為 26172，已於 14:15:55 啟動，日誌顯示「Flagship V5.6 啟動！5 組 Gemini 神鑰、NVIDIA H100 已就緒」，沒有錯誤。
+     - `line_ai_bot1.py` 對應的 PID 為 28796，已於 14:15:55 啟動，port 5000 正在 LISTENING。
+     - 中途發現：舊機器人是用 hermes venv 的 python 啟動的（`...\hermes\hermes-agent\venv\Scripts\pythonw.exe`，基底是 uv python 3.11）；如果改用 explorer 執行 .bat，會解析到另一個缺少 `telebot` 的 python，導致程式立刻結束。因此我改以 pythonw 直接啟動這兩個腳本，這是正確做法。
+  2. **記憶日誌已追加**：`...\2026-12-17-17-30-53\.workbuddy-ai\memory\2027-01-01.md` 已補上「LocModel 接手 Ollama：35B／95B Strata 模型常駐（14:15 完成）」完整段落，包含設定、API、排程、備份與待辦。
+  
+  ## 目前狀態
+  - **本地常駐 API**：`http://127.0.0.1:18080/v1` 回傳 200，模型 `qwen4-35b-a3b-custom-qwen4-35b-a3b-compact`，狀態 `loaded`，context 65536。
+  - **Ollama 已退役**：11434 埠沒有監聽、程序已停、開機捷徑已移到 `C:\test_c\_backup\startup_20270101\Ollama.lnk`。
+  - **開機常駐鏈**：登錄 `HKCU\...\Run\LocModel = "C:\LocModel\LocModel.exe" --autostart`（啟動後最小化到工作列）與排程 `Zen_LocModel_Strata_Autostart`（登入後 45 秒執行 `C:\test_c\b
+  …（已截斷，請依 FullId 查全文）
 - 全文 FullId=4025（api_zen_chat_search.aspx?action=full 帶 id=4025）
 - 會話頁：https://zen2965.duckdns.org:8888/androidapp/zen_chat_search.html?lib=workbuddy
 
@@ -56,14 +98,31 @@
 #### 1. 询问模型信息（qwen｜71 則｜最後 12-30 23:14）
 - 開頭提問：你好,你的模型?
 - 最後進度（MODEL｜deepseek-flash）：
-  V1.3 已完成並通過驗收，要點如下： ## 接手檢查（先講實際情況） - 備份：`C:\test_c\quick_chat_ingest.py.bak_broken_20261230`（24,815 bytes，同原檔）。 - 備份前實際檢查：`py_compile` **exit 0**、AST 正常（648 行）；**沒有重複 parser、也沒有重複 `--title`**，只有 `parse_antigravity_jsonl` 1 個。判斷 Antigravity 第二次重寫已寫完，檔案並不殘缺。 - 但仍依規格**全文重整為 V1.3**（811 行），並修好實測缺陷：本機 Python 原本缺 `bs4`（HTML 模式會爆，已安裝 4.15.0）；空 transcript 會令 `latest` 0 筆；純圖片 USER 被丟；失敗仍 exit 0。 ## 真實日誌欄位（實際測試 4 場，非猜測） - 欄位：`…
+  V1.3 已完成並通過驗收，要點如下：
+  
+  ## 接手檢查（先講實際情況）
+  - 備份：`C:\test_c\quick_chat_ingest.py.bak_broken_20261230`（24,815 bytes，同原檔）。
+  - 備份前實際檢查：`py_compile` **exit 0**、AST 正常（648 行）；**沒有重複 parser、也沒有重複 `--title`**，只有 `parse_antigravity_jsonl` 1 個。判斷 Antigravity 第二次重寫已寫完，檔案並不殘缺。
+  - 但仍依規格**全文重整為 V1.3**（811 行），並修好實測缺陷：本機 Python 原本缺 `bs4`（HTML 模式會爆，已安裝 4.15.0）；空 transcript 會令 `latest` 0 筆；純圖片 USER 被丟；失敗仍 exit 0。
+  
+  ## 真實日誌欄位（實際測試 4 場，非猜測）
+  - 欄位：`type`、`step_index`、`source`、`status`、`created_at`（UTC Z），選配 `content`、`thinking`、`tool_calls`（字串化 list）、`media`（`[{mime_type, uri}]`）等。
+  - 場次：`cb607ac3`（最新，87 行）、`23d0c2e2`（空場，只有 SYSTEM_MESSAGE）、`5a2d486e`、`8b4b3c7e`；都有 `transcript_full.jsonl` 和 `transcript.jsonl`。
+  - `USER_INPUT` 包裝：`＜USER_REQUEST＞`、`＜ADDITIONAL_METADATA＞`、`＜USER_SETTINGS_CHANGE＞`；`PLANNER_RESPONSE` 只有 content 的佔少數，其餘只有 `thinking` 或 `tool_calls`。
+  
+  ## V1.3 結構
+  | 功能 | 指令 | 重點 |
+  |---|---|---|
+  | [1] 剪貼簿 | `--clip [--title]` | PowerShell UTF-8 剪貼簿（V1.2 原邏輯保留） |
+  | [2] 最新檔 | `--latest` | Downloads／Google AI Studio
+  …（已截斷，請依 FullId 查全文）
 - 全文 FullId=2000071（api_zen_chat_search.aspx?action=full 帶 id=2000071）
 - 會話頁：https://zen2965.duckdns.org:8888/androidapp/zen_chat_search.html?lib=qwen
 
 ## 三、查詢入口
-- 千問對話庫：https://zen2965.duckdns.org:8888/androidapp/zen_chat_search.html?lib=qwen
-- WorkBuddy 對話庫：https://zen2965.duckdns.org:8888/androidapp/zen_chat_search.html?lib=workbuddy
-- 皮皮對話庫：https://zen2965.duckdns.org:8888/androidapp/zen_chat_search.html?lib=pipi
+- WorkBuddy對話庫：https://zen2965.duckdns.org:8888/androidapp/zen_chat_search.html?lib=workbuddy
+- 皮皮 Muse對話庫：https://zen2965.duckdns.org:8888/androidapp/zen_chat_search.html?lib=pipi
+- 千問 QwenWork對話庫：https://zen2965.duckdns.org:8888/androidapp/zen_chat_search.html?lib=qwen
 - 三庫混合：https://zen2965.duckdns.org:8888/androidapp/zen_chat_search.html
 - 純文字版（給不能開連結的 AI，如 Muse 皮皮）：https://weizen99.github.io/androidapp/memory/myword_38.html（同內容、無網址）
 - SQL 檢視：stockchange.dbo.v_Zen_AllChatLogs（Lib 欄分辨來源，ORDER BY MsgTime DESC）
@@ -71,8 +130,9 @@
 - SQL 範例：C:\test_c\_handover\zen_all_chatlogs.sql
 
 ## 四、同步方式
-- 千問辦公聊完：C:\test_c\bat\千問對話庫_一鍵更新.bat（匯入 Zen_Qwen_ChatLogs）
-- WorkBuddy 同步：python C:\test_c\_handover\import_workbuddy_chats.py --upsert
+- WorkBuddy 同步指令：python C:\test_c\_handover\import_workbuddy_chats.py --upsert
+- 皮皮 Muse 同步狀態依最新匯出與總覽活動時間為準。
+- 千問辦公聊完需執行 C:\test_c\bat\千問對話庫_一鍵更新.bat 才會進庫。
 - 本摘要更新：C:\test_c\bat\一鍵交接摘要.bat（重產摘要 → myword id=37 → 推 GitHub）
 
 （本摘要由 make_handoff.py 自動產生，請勿手動編輯，重跑 bat 會覆蓋）</pre>
