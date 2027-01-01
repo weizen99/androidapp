@@ -229,6 +229,7 @@ function itemHTML(x) {
       <span class="code">${esc(x.code)}</span>
       <span class="nm">${esc(x.name)}</span>
       <span class="src">${esc(x.source_label || '')}</span>
+      ${x.ace_hit ? `<span class="lv" style="background:#4c1d95;color:#f5d0fe;border:1px solid #a855f7">💎 王牌群 ${esc(x.ace_label || '')}</span>` : ''}
     </div>
     <div class="grid">
       <div class="cell"><div class="k">進場價</div><div class="v">${fx(x.entry_price)}</div></div>
@@ -240,6 +241,7 @@ function itemHTML(x) {
     </div>
     <div class="ladder">${steps.map(([t, c, on]) => `<span class="step ${on ? c : ''}">${t}</span>`).join('')}</div>
     ${(x.alerts && x.alerts.length) ? `<div class="alerts">${x.alerts.map(a => `<div class="al ${a.level === '🔴' ? 'r' : a.level === '🟠' ? 'o' : 'y'}"><b>${esc(a.level)} ${esc(a.label)}</b>${esc(a.message)}</div>`).join('')}</div>` : ''}
+    ${x.ace_hit ? `<div class="al" style="margin-top:8px;background:rgba(76,29,149,.35);border:1px solid #a855f7;color:#e9d5ff"><b>${esc(x.ace_tip || '💎 王牌波段模式：建議依純階梯（-5%停損 / +3%保本@+0.5% / DD10）抱波段，勿因盤中破 5MA/10MA 輕易洗出')}</b></div>` : ''}
     <div class="ex3">
       <div class="t">專屬 3Exits 建議線：<b>${esc(ex.optimal || '—')}</b>${ex.n ? `（樣本 ${ex.n} 筆・更新 ${esc(ex.date || '')}）` : ''}</div>
       <table>

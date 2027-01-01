@@ -639,23 +639,27 @@
                     <label>
                         共振維度:
                         <select id="selHitCount" class="custom-select" onchange="searchMultiResonance()">
-                            <option value="3" selected>≥ 3 維共振 (精選黑馬)</option>
+                            <option value="3">≥ 3 維共振 (精選黑馬)</option>
                             <option value="4">4 維全共振 (頂級黑馬)</option>
-                            <option value="2">≥ 2 維共振</option>
+                            <option value="2" selected>≥ 2 維共振 (含轉折伏兵)</option>
                         </select>
                     </label>
                     <label>
                         雙動能狀態:
                         <select id="selMomentumMode" class="custom-select" onchange="searchMultiResonance()">
-                            <option value="2" selected>⚡ 剛由負翻正起漲</option>
+                            <option value="2">⚡ 剛由負翻正起漲</option>
                             <option value="1">🔥 連續正動能擴張</option>
-                            <option value="0">全部狀態</option>
+                            <option value="0" selected>全部狀態 (含雙動能已為正)</option>
                         </select>
                     </label>
                     <button class="btn-action" onclick="searchMultiResonance()">🔄 刷新快照</button>
                 </div>
             </div>
             <div class="glass-panel">
+                <div style="font-size:.78rem; color:#94a3b8; margin-bottom:6px;">
+                    💡 預設改為「≥ 2 維 ＋ 全部動能狀態」並依「共振維度 → 當日漲幅 → 總量」排序（不再用可為負值的彩虹金叉分壓抑已走強標的）；
+                    要快速查單一關注股（例：2345 智邦）請到「💎 股性基因與財報估值」頁籤的「⭐ 實戰關注／自選股快速查看」，或直接用下方表格搜尋框。
+                </div>
                 <table id="tblMultiResonance" class="table table-dark table-hover table-striped"></table>
             </div>
         </div>
@@ -793,6 +797,20 @@
         <!-- 頁籤 6: 股性基因與財報估值 (3-Way 離場勝率) -->
         <!-- ========================================== -->
         <div class="tab-pane fade" id="tab-dna" role="tabpanel">
+            <!-- ⭐ 2027-01-01 新增：實戰關注／自選股快速查看區（真實資料源：Chief_Trade_Journal 在倉 ACTIVE/HIT_TP1 ∪ 自訂代號） -->
+            <div class="glass-panel" style="margin-bottom:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                    <div style="font-weight:bold; color:var(--accent-gold);">⭐ 實戰關注／自選股快速查看
+                        <span style="font-weight:400; font-size:.78em; color:#94a3b8;">（在倉股 ∪ 自訂代號：共振維度／3-Way 期望值／目標價空間／防守價＋保本／359 空方地雷）</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <input type="text" id="wl-custom-codes" class="custom-select" placeholder="自訂代號，逗號分隔（例：2345,3131）" style="min-width:240px; padding:5px 8px;">
+                        <button class="btn-action" style="padding:5px 12px;" onclick="loadWatchlistQuick()">🔄 更新</button>
+                    </div>
+                </div>
+                <div id="wl-quick-meta" style="font-size:.75rem; color:#94a3b8; margin-bottom:6px;"></div>
+                <table id="tblWatchQuick" class="table table-dark table-hover table-striped"></table>
+            </div>
             <div class="stats-grid" style="grid-template-columns: 1fr 1fr; margin-bottom:12px;">
                 <div class="glass-panel">
                     <div style="font-weight:bold; color:var(--accent-purple); margin-bottom:10px;">💎 個股 3-Way 離場勝率與期望值基因庫</div>
@@ -988,7 +1006,7 @@
                 if (targetTab === '#tab-surge') loadTopSurgeBacktest();
                 if (targetTab === '#tab-strong') loadTurningStrong();
                 if (targetTab === '#tab-radar') loadIntradayRadar();
-                if (targetTab === '#tab-dna') loadDNAndFundamentals();
+                if (targetTab === '#tab-dna') { loadDNAndFundamentals(); loadWatchlistQuick(); }
                 if (targetTab === '#tab-macro') loadMacroCalendar();
 
                 if (targetTab === '#tab-charts') {
@@ -1446,17 +1464,18 @@
         }
 
         // 🎯 頁籤 1: 全市場多維共振
+        // 2027-01-01：TOP 240→300、排序第二鍵由 DimD_RainbowScore（可為負，會壓抑已走強標的）改為盤中漲幅
         function searchMultiResonance() {
-            const hitCount = $("#selHitCount").val() || 3;
-            const momentumMode = $("#selMomentumMode").val() || 2;
-            const sql = `SELECT TOP 240
+            const hitCount = $("#selHitCount").val() || 2;
+            const momentumMode = $("#selMomentumMode").val() || 0;
+            const sql = `SELECT TOP 300
                                       [代號], [名稱], [盤中成交價] AS [盤中價], [盤中漲幅] AS [漲幅%], [盤中總量] AS [總量],
                                       [HitCount] AS [共振維度數], [ResonanceTag] AS [共振等級],
                                       [DimA_Status] AS [雙動能狀態], [DimB_Status] AS [OBV星號狀態], [DimC_Status] AS [價格星號狀態], [DimD_Status] AS [彩虹金叉狀態]
                                   FROM stockchangedate.dbo.ResonanceMultiFactor_Snapshot
                                   WHERE [HitCount] >= ${hitCount}
                                     AND (${momentumMode} = 0 OR [DimA_DualMomentum] = ${momentumMode})
-                                  ORDER BY [HitCount] DESC, [DimD_RainbowScore] DESC, [盤中總量] DESC;`;
+                                  ORDER BY [HitCount] DESC, [盤中漲幅] DESC, [盤中總量] DESC;`;
 
             // 先載入閘門快照再渲染，確保黑馬池排序與徽章正確（fail-closed）
             const run = () => execQueryToTable(sql, "stockchangedate", "#tblMultiResonance");
@@ -1751,6 +1770,136 @@ ORDER BY M.專家實戰總分 DESC;`;
             });
         }
 
+        // ⭐ 2027-01-01 新增：實戰關注／自選股快速查看（真實資料源：Chief_Trade_Journal 在倉 ACTIVE/HIT_TP1 ∪ 自訂代號）
+        const WL_LS_KEY = 'zen_watch_custom_codes';
+        const WL_DEFAULT_CODES = ['2345'];
+
+        function getWatchCustomCodes() {
+            try {
+                const raw = localStorage.getItem(WL_LS_KEY);
+                if (raw) {
+                    const arr = JSON.parse(raw);
+                    if (Array.isArray(arr)) {
+                        return arr.map(s => String(s).trim().toUpperCase()).filter(s => /^[0-9A-Z]{4,6}$/.test(s));
+                    }
+                }
+            } catch (e) { }
+            return WL_DEFAULT_CODES.slice();
+        }
+
+        function loadWatchlistQuick() {
+            const input = document.getElementById('wl-custom-codes');
+            let custom;
+            if (input && input.value.trim()) {
+                custom = input.value.split(/[,，\s]+/).map(s => s.trim().toUpperCase()).filter(s => /^[0-9A-Z]{4,6}$/.test(s));
+                try { localStorage.setItem(WL_LS_KEY, JSON.stringify(custom)); } catch (e) { }
+            } else {
+                custom = getWatchCustomCodes();
+                if (input) input.value = custom.join(',');
+            }
+            const customRows = custom.map(c => `SELECT '${c}' AS 代號, N'自訂' AS 來源`).join(' UNION ALL ');
+            const wlCte = `SELECT DISTINCT RTRIM(StockCode) AS 代號, N'在倉' AS 來源
+                           FROM stockchangedate.dbo.Chief_Trade_Journal WHERE Status IN ('ACTIVE','HIT_TP1')`
+                + (customRows ? ` UNION ${customRows}` : '');
+
+            const sqlWl = `WITH WL AS (${wlCte}),
+M AS (SELECT 代號, 名稱, 盤中現價, 盤中漲幅, 一週庫存比率, 七週庫存比率, ROW_NUMBER() OVER (PARTITION BY 代號 ORDER BY 日期 DESC) rn FROM stockchangedate.dbo.MasterStockAnalysis WHERE 盤中現價 > 0),
+FS AS (SELECT 代號, 毛利率, 毛利率上季, ROW_NUMBER() OVER (PARTITION BY LTRIM(RTRIM(代號)) ORDER BY 日期 DESC) rn FROM stockchangedate.dbo.financesum),
+F AS (SELECT 代號, 預估目標價, ROW_NUMBER() OVER (PARTITION BY RTRIM(代號) ORDER BY 新聞日期 DESC) rn FROM stockchangedate.dbo.FactSetEstimates WHERE 預估目標價 > 0),
+REV AS (SELECT 代號, 最新公告營收年增, ROW_NUMBER() OVER (PARTITION BY 代號 ORDER BY 交易日期 DESC) rn FROM stockchangedate.dbo.View_Realtime_Revenue),
+EPS AS (SELECT 代號, EPS累計, ROW_NUMBER() OVER (PARTITION BY 代號 ORDER BY 日期 DESC) rn FROM stockchangedate.dbo.financesum)
+SELECT WL.代號, WL.來源, ISNULL(M.名稱, N'—') AS 名稱, ISNULL(M.盤中現價, 0) AS 現價, ISNULL(M.盤中漲幅, 0) AS [漲幅%],
+ ISNULL(R.HitCount, -1) AS [共振維度], ISNULL(R.DimA_Status, N'—') AS [雙動能], ISNULL(R.DimB_Status, N'—') AS [OBV星號], ISNULL(R.DimC_Status, N'—') AS [價格星號], ISNULL(R.DimD_Status, N'—') AS [彩虹金叉],
+ ISNULL(E.Return_5MA, 0) AS [5MA期望%], ISNULL(E.Return_10MA, 0) AS [10MA期望%], ISNULL(E.Return_20MA, 0) AS [20MA期望%], ISNULL(E.OptimalExit, N'—') AS [最適離場],
+ F.預估目標價 AS [FactSet目標價],
+ CASE WHEN ISNULL(M.盤中現價, 0) > 0 AND F.預估目標價 > 0 THEN ROUND((F.預估目標價 - M.盤中現價) / M.盤中現價 * 100, 1) END AS [潛在空間%],
+ ISNULL(EPS.EPS累計, 0) AS [半年報EPS], ISNULL(REV.最新公告營收年增, 0) AS [營收年增%],
+ W.[專屬防守均線價] AS [防守價], W.[距防守線乖離%] AS [距防守%], ISNULL(W.[守門人狀態], N'—') AS [守門狀態],
+ CASE WHEN ISNULL(M.一週庫存比率,0) > 0 AND ISNULL(M.七週庫存比率,0) > 0 AND M.七週庫存比率 / NULLIF(M.一週庫存比率, 0) >= 1.05 AND ISNULL(FS.毛利率, 0) < ISNULL(FS.毛利率上季, 0)
+      THEN N'⚠️ 踩中 359 地雷' ELSE N'✅ 無' END AS [359地雷]
+FROM WL
+LEFT JOIN M ON M.rn = 1 AND RTRIM(M.代號) = WL.代號
+LEFT JOIN stockchangedate.dbo.ResonanceMultiFactor_Snapshot R ON RTRIM(R.代號) = WL.代號
+LEFT JOIN stockchangedate.dbo.StockPersonality_3Exits E ON RTRIM(E.代號) = WL.代號
+LEFT JOIN F ON F.rn = 1 AND RTRIM(F.代號) = WL.代號
+LEFT JOIN REV ON REV.rn = 1 AND RTRIM(REV.代號) = WL.代號
+LEFT JOIN EPS ON EPS.rn = 1 AND RTRIM(EPS.代號) = WL.代號
+LEFT JOIN FS ON FS.rn = 1 AND LTRIM(RTRIM(FS.代號)) = WL.代號
+LEFT JOIN stockchangedate.dbo.View_Exit_Watch_Live W ON RTRIM(W.代號) = WL.代號
+ORDER BY CASE WHEN ISNULL(R.HitCount, 0) >= 2 THEN 0 ELSE 1 END, WL.來源 DESC, ISNULL(R.HitCount, 0) DESC, ISNULL(M.盤中漲幅, 0) DESC;`;
+
+            // 防守價／保本狀態：優先讀 V19.1 exit_watch.summary.json（失敗時仍顯示 DB 的 View_Exit_Watch_Live）
+            const exitPromise = fetch('exit_watch.summary.json?_=' + Date.now(), { cache: 'no-store' })
+                .then(r => (r.ok ? r.json() : null)).catch(() => null);
+            const sqlPromise = $.ajax({
+                type: "POST",
+                url: API_SQL_URL,
+                data: JSON.stringify({ sql: sqlWl, db: "stockchangedate", pwd: "2157" }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                timeout: 300000
+            });
+
+            Promise.all([sqlPromise, exitPromise]).then(function (arr) {
+                const res = arr[0], exitData = arr[1];
+                try {
+                    const dataStr = res.d;
+                    if (!dataStr || dataStr.startsWith("錯誤：")) {
+                        $('#tblWatchQuick').html(`<tbody><tr><td class="text-danger p-3">❌ SQL 錯誤: ${dataStr || '無回應'}</td></tr></tbody>`);
+                        return;
+                    }
+                    const cleaned = dataStr.replace(/[\u0000-\u001F\u007F-\u009F]/g, function (ch) {
+                        if (ch === '\n') return '\\n';
+                        if (ch === '\r') return '\\r';
+                        if (ch === '\t') return '\\t';
+                        return '';
+                    });
+                    const rows = JSON.parse(cleaned);
+                    if (!rows || !rows.length) {
+                        $('#tblWatchQuick').html('<tbody><tr><td class="text-warning p-3">✅ 目前無在倉股或自訂代號</td></tr></tbody>');
+                        return;
+                    }
+
+                    const exitMap = {};
+                    if (exitData) {
+                        (exitData.items || []).forEach(function (it) { exitMap[String(it.code || '').trim()] = it; });
+                        (exitData.watch_alerts || []).forEach(function (it) {
+                            const c = String(it.code || '').trim();
+                            if (!exitMap[c]) exitMap[c] = it;
+                        });
+                    }
+                    rows.forEach(function (r) {
+                        const code = String(r['代號'] || '').trim();
+                        const ex = exitMap[code];
+                        r['保本狀態'] = ex ? (ex.breakeven_armed ? '🔒 已鎖保本' : '未鎖保本') + (ex.stop_rule ? '｜' + ex.stop_rule : '') : '—（未在持倉監控）';
+                        r['防守等級'] = ex ? ((ex.level || '') + ' ' + (ex.level_label || '') + (ex.bias_pct != null ? '｜乖離 ' + ex.bias_pct + '%' : '')).trim() : '—';
+                    });
+
+                    const mkt = exitData && exitData.market_profile ? exitData.market_profile : null;
+                    const metaEl = document.getElementById('wl-quick-meta');
+                    if (metaEl) {
+                        metaEl.textContent = `在倉 ${rows.filter(x => x['來源'] === '在倉').length} 檔 ＋ 自訂 ${rows.filter(x => x['來源'] === '自訂').length} 檔` +
+                            (exitData ? `｜防守摘要更新 ${exitData.updated || ''}（${exitData.mode || ''}${mkt ? ' / ' + (mkt.mode || '') : ''}）` : '｜防守摘要未載入（僅顯示 View_Exit_Watch_Live）') +
+                            '｜資料源：Chief_Trade_Journal 在倉 ∪ 自訂代號';
+                    }
+                    // 欄位重排：把最關鍵的「共振維度／3-Way 20MA／目標價空間／防守價／保本／359 地雷」放前面，細節欄位放後面
+                    const wlOrder = ['代號', '來源', '名稱', '現價', '漲幅%', '共振維度', '雙動能', '20MA期望%',
+                        'FactSet目標價', '潛在空間%', '防守價', '守門狀態', '359地雷', '保本狀態', '防守等級',
+                        '最適離場', '5MA期望%', '10MA期望%', '距防守%', 'OBV星號', '價格星號', '彩虹金叉', '半年報EPS', '營收年增%'];
+                    const ordered = rows.map(function (r) {
+                        const o = {};
+                        wlOrder.forEach(function (k) { if (k in r) o[k] = r[k]; });
+                        return o;
+                    });
+                    renderDataTable(ordered, '#tblWatchQuick');
+                } catch (e) {
+                    $('#tblWatchQuick').html(`<tbody><tr><td class="text-danger p-3">❌ 實戰關注表渲染失敗: ${e.message}</td></tr></tbody>`);
+                }
+            }).catch(function () {
+                $('#tblWatchQuick').html('<tbody><tr><td class="text-danger p-3">❌ 連線 DataService2.aspx 失敗！</td></tr></tbody>');
+            });
+        }
+
         // 💎 頁籤 6: 股性基因與 3-Way 離場勝率
         function loadDNAndFundamentals() {
             const sql3Exits = `SELECT
@@ -1784,6 +1933,11 @@ ORDER BY M.專家實戰總分 DESC;`;
                                       FROM stockchangedate.dbo.financesum
                                   ) FN ON RTRIM(F.代號) = RTRIM(FN.代號) AND FN.rn = 1
                                   WHERE F.預估目標價 > 0
+                                    AND ISNULL(M.盤中現價, 0) > 0
+                                    -- 【2027-01-01 防呆】目標價/現價合理倍數 0.4~5.0 倍（實測正常股最高 8210 勤誠 4.08 倍、
+                                    -- 2327 國巨 3.82 倍、3131 弘塑 3.67 倍；異常錯列為 23~333 倍，故上限取 5.0 不誤殺正常股）
+                                    AND F.預估目標價 <= M.盤中現價 * 5.0
+                                    AND F.預估目標價 >= M.盤中現價 * 0.4
                                   ORDER BY ROUND(((F.預估目標價 - ISNULL(M.盤中現價, F.舊EPS中位數)) / NULLIF(ISNULL(M.盤中現價, F.舊EPS中位數), 0)) * 100, 1) DESC;`;
             execQueryToTable(sqlGems, "stockchangedate", "#tblFundamentalGems");
         }
