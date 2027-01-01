@@ -9,7 +9,7 @@
     <hr style="border: 1px solid #334155;">
     <pre style="font-family: Consolas, monospace; white-space: pre-wrap; word-break: break-all; line-height: 1.5;"># Zen 三庫交接摘要
 
-更新時間：2027-01-01 17:52:49（自動產生，來源 stockchange.dbo.v_Zen_AllChatLogs）
+更新時間：2027-01-01 18:15:48（自動產生，來源 stockchange.dbo.v_Zen_AllChatLogs）
 線上版：https://weizen99.github.io/androidapp/memory/myword_37.html
 
 ## 一、總覽
@@ -93,10 +93,24 @@
 #### 1. 询问模型信息（qwen｜73 則｜最後 01-01 17:47）
 - 開頭提問：你好,你的模型?
 - 最後進度（MODEL｜deepseek-flash）：
-  "=== bat ==="; Get-Content -LiteralPath "C:\test_c\bat\一鍵交接摘要.bat" -Encoding UTF8; "=== _handover listing ==="; Get-ChildItem -LiteralPath "C:\test_c\_handover" -File | Sort-Object LastWriteTime -Descending | Select-Object -First 30 Name, Length, LastWriteTime | Format-Table -AutoSize; "=== find make_handoff ==="; Get-ChildItem -Path "C:\test_c","C:\dos" -Recurse -Depth 3 -Filter "make_handoff.py" -ErrorAction SilentlyContinue | Select-Object FullName, Length, LastWriteTime | Format-Table -AutoSize
-  C:\test_c\_handover\make_handoff.py
-  C:\test_c\bat\一鍵交接摘要.bat
-  "=== drives ==="; Get-PSDrive -PSProvider FileSystem | Select-Object Name, Root, Used, Free | Format-Table -AutoSize; "=== GoogleDrive processes ==="; Get-Process | Where-Object { $_.ProcessName -match 'GoogleDrive|googledrivefs|rclone' } | Select-Object Id, ProcessName | Format-Table -AutoSize; "=== candidate sync paths ==="; $cands = @("G:\","G:\我的雲端硬碟","G:\My Drive","$env:USERPROFILE\Google Drive","$env:USERPROFILE\Google 雲端硬碟",
+  Ticket #Q-20270101-01 已完成並實跑驗收通過，報告與產物已交付（見檔案卡）。
+  
+  ## 步驟一 盤點結果
+  | 項目 | 實測 |
+  |---|---|
+  | 現行流程 | `一鍵交接摘要.bat` [1][2] 匯入 WorkBuddy／千問 → [3] `make_handoff --id 37` → myword2 id=37 → [4] `--id 38 --plain` → [5] `sync_myword_history.py 37 38` → `memory/myword_37/38.html` → git push GitHub Pages |
+  | Google Drive 掛載／同步夾 | ❌ 無 G:、無「我的雲端硬碟／My Drive」資料夾（全 C: 深度 3 掃過） |
+  | Google Drive 電腦版 | ⚠️ **已安裝** v135.0.1.0、已登入帳號 1015…8387，今日 12:50 曾執行；**目前無程序、未掛載** |
+  | rclone／OAuth 憑證／Google API 套件 | ❌ 全部沒有（credentials.json／token.json／rclone.conf／googleapiclient 均查無） |
+  | DB 連線 | `localhost` 與 `pc048000110` 皆通（同一台） |
+  
+  → 判定 **情況 B**：先輸出至 `C:\test_c\_handover\google_drive_share\`。
+  
+  ## 步驟二／三 修改清單
+  | 檔案 | 狀態 |
+  |---|---|
+  | `C:\test_c\_handover\make_handoff.py.bak_20270101` | 備份（12,920 bytes，SHA 與改前一致） |
+  | `C:\test_c\_handover\make_handoff.py` | 已升級（31,166 bytes，compile OK）：myword2 成功後自動輸出兩顆固定檔名共享檔；新增去敏感 9 條規則、Drive 同步根自動偵測（`＜同步根＞\ZenAI_共用交接庫\`，支援 `ZEN_SHARE_HANDOFF_DIR` 覆寫）、原子覆寫、`--skip-share`；原 myword2／GitHub 流程未動 |
   …（已截斷，請依 FullId 查全文）
 - 全文 FullId=2000073（api_zen_chat_search.aspx?action=full 帶 id=2000073）
 - 會話頁：https://zen2965.duckdns.org:8888/androidapp/zen_chat_search.html?lib=qwen
