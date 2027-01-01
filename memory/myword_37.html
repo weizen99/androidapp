@@ -9,11 +9,11 @@
     <hr style="border: 1px solid #334155;">
     <pre style="font-family: Consolas, monospace; white-space: pre-wrap; word-break: break-all; line-height: 1.5;"># Zen 三庫交接摘要
 
-更新時間：2027-01-01 16:54:54（自動產生，來源 stockchange.dbo.v_Zen_AllChatLogs）
+更新時間：2027-01-01 17:45:59（自動產生，來源 stockchange.dbo.v_Zen_AllChatLogs）
 線上版：https://weizen99.github.io/androidapp/memory/myword_37.html
 
 ## 一、總覽
-- WorkBuddy（workbuddy）：25 會話 / 2196 則 / 最後 2027-01-01 16:46
+- WorkBuddy（workbuddy）：25 會話 / 2199 則 / 最後 2027-01-01 17:26
 - 皮皮 Muse（pipi）：1 會話 / 114 則 / 最後 2026-12-23 00:00
 - 千問 QwenWork（qwen）：1 會話 / 71 則 / 最後 2026-12-30 23:14
 
@@ -21,29 +21,24 @@
 
 ### WorkBuddy（workbuddy）
 
-#### 1. 用 Gemini 匯入兩個 gemini-slim 分支（weizen99｜8 則｜最後 01-01 16:46）
+#### 1. 用 Gemini 匯入兩個 gemini-slim 分支（weizen99｜11 則｜最後 01-01 17:26）
 - 開頭提問：先讀最新對話庫，然後用 Chrome 幫我用 Gemini 的 Import code 匯入這兩個分支（分兩個 Gemini 對話）： https://github.com/weizen99/zen-ai-trading-desk/tree/gemini-slim https://github.com/weizen99…
-- 最後進度（MODEL｜deepseek-v4.1-flash）：
-  排查完成，三份報告已寫成一份檔案：`outputs\排查報告_大榜漏抓2345_目標價異常_20270101.md`。核心結論如下。
+- 最後進度（MODEL｜deepseek-v4.1-flash-sg）：
+  全部完成。報告檔：`outputs\修正完成報告_目標價止血與大榜實戰追蹤_20270101.md`；備份在 `outputs\backup_20270101\`，內含 `facset.py.bak`、`warroom_cockpit.html.bak`、`auto_push_resonance.py.bak`、`FactSetEstimates_bad_rows_backup.json`。
   
-  ## 一、2345 智邦：被看板預設篩選條件排除，並非沒有算到
+  ## Phase 1：右表目標價異常止血
   
-  `ResonanceMultiFactor_Snapshot`（快照日 20270101）中，2345 有一筆資料：現價 1875、漲幅 +9.97%、總量 5,348 張。
+  **`C:\test_c\facset.py`**
+  - 新增 `extract_lead_code()`：只接受標題主角股號格式 `公司名(＜mark＞3131＜/mark＞-TW)` 或 `(3131-TW)`；「目標價為＜mark＞4183＜/mark＞.5元」不在括號內也不接 `-TW`，回傳 None。
+  - 過濾條件由 `code in title_lower` 改為 `lead_code == code`。
+  - 新增 `get_db_price()` 與寫入前數值防呆：目標價需 ＞0、≤100000，且與現價倍數為 **0.4～5.0 倍**，不合格就印「略過」而不寫入；例外由 `except: pass` 改為印告警。
+  - 倍數上限用 5.0 而非 3.0：實測正常股 8210 勤誠 4.08 倍、2327 國巨 3.82 倍、3131 弘塑 3.67 倍，用 3.0 會誤殺 3 檔正常股；錯列則為 23.7～333 倍。
   
-  | 維度 | 值 | 狀態 |
-  |---|---|---|
-  | HitCount | **2** | 只達到 2 維共振 |
-  | DimA 雙動能 | **1** | 🟢 雙動能同時為正（不是「剛由負翻正」=2） |
-  | DimB OBV | 2 | 🌟 巨量金星 |
-  | DimC 價格 | 0 | ⛅ 均線整理中（1705 已站上 ma5 1632） |
-  | DimD 彩虹金叉 | **-8** | 小於 12 不計分（OBV金叉 -4、總量 -2、外資 -2） |
+  **DB 清理**：備份後刪除 4183、4133、1240、3050 共 4 筆，`FactSetEstimates` 48→44 筆，錯列 0 筆；3131、2327、2345 的正確列原本就存在且完好。重跑這三檔沒有新增寫入：鉅亨 keyword API 只回最新 5 則，7 月的 FactSet 速報已不在其中（唯讀掃 12 檔確認，目前最新 5 則完全沒有 FactSet 新聞）。Mock 驗證兩個防呆情境都 0 寫入。
   
-  - DimA 為什麼是 1 不是 2：法人動能棒 +84.0、分數動能棒 +21.26 都為正，但 12/30 分數動能棒已是 +2.14（非負），不符合「T1＞0 且 T2≤0」的由負翻正判準。
-  - 被排除原因：`warroom_cockpit.html` L641、L649 的預設值是 `HitCount ≥ 3` 且 `DimA = 2`，L1452 的 WHERE 條件同時濾掉 2345，與前端排序無關。
-  - 名次試算：預設條件下 2345 不符合，未入選（該組合共 34 檔）；Hit≥3 且全部動能，第 233 名；Hit≥2 且動能=2，不符合；Hit≥2 且動能=1，第 370 名；Hit≥2 且全部動能，第 643 名，但因 DimD 為負被壓到末段，且超過 `TOP 240`，仍看不到。
-  - 其他榜：實戰總分榜（radar-tab，無 TOP 限制）可看到 2345，11.56 分排 264 / 1942，標籤「★追高8~18%」；F3 可交易性 12/31 由前一日 A 級 94 分掉到 C 級 59 分（當日急拉造成穩定分 0）。左表 3-Way 有 2345（54 次交易，20MA 期望值 2.64%，排 221/1995）。右表 2345 正常（目標價 3500、潛在空間 86.7%，排第 14）。
+  **`sqlGems`**（`warroom_cockpit.html` 的 `loadDNAndFundamentals`）新增 `ISNULL(M.盤中現價,0)＞0 AND 預估目標價 ＜= 現價*5.0 AND ＞= 現價*0.4`；沒有寫死「排除目標價等於代號
   …（已截斷，請依 FullId 查全文）
-- 全文 FullId=4042（api_zen_chat_search.aspx?action=full 帶 id=4042）
+- 全文 FullId=4045（api_zen_chat_search.aspx?action=full 帶 id=4045）
 - 會話頁：https://zen2965.duckdns.org:8888/androidapp/zen_chat_search.html?lib=workbuddy
 
 #### 2. 读取 WorkBuddy 最新对话库（weizen99｜22 則｜最後 01-01 15:37）
