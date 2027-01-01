@@ -8,31 +8,31 @@
     <h2 style="color: #38bdf8;">📌 myword2 打包內容 - ID 38</h2>
     <hr style="border: 1px solid #334155;">
     <pre style="font-family: Consolas, monospace; white-space: pre-wrap; word-break: break-all; line-height: 1.5;">Zen 三庫交接摘要（文字版）
-更新時間：2026-12-29 20:01:45
+更新時間：2027-01-01 16:40:29
 用途：給無法開啟連結的 AI（Muse 皮皮）直接閱讀，純文字、不含網址
 
 【一、三庫總覽】
-WorkBuddy：23 個會話、2115 則訊息，最後活動 2026-12-29 16:05
+WorkBuddy：25 個會話、2194 則訊息，最後活動 2027-01-01 16:33
 皮皮 Muse：1 個會話、114 則訊息，最後活動 2026-12-23 00:00
-千問 QwenWork：1 個會話、18 則訊息，最後活動 2026-12-28 16:50
+千問 QwenWork：1 個會話、71 則訊息，最後活動 2026-12-30 23:14
 
 【二、各庫最新進度】
 
 ── WorkBuddy ──
-1. 查看影片链接与拍摄进度（main，207 則，最後 12-29 16:05）
+1. 用 Gemini 匯入兩個 gemini-slim 分支（weizen99，6 則，最後 01-01 16:33）
+   開頭提問：先讀最新對話庫，然後用 Chrome 幫我用 Gemini 的 Import code 匯入這兩個分支（分兩個 Gemini 對話）： (網址略) (網址略) 新對話裡我會先執行 zen_chat_query.py --progress 確認讀到最新進度，再用 mcp__browser__* 接手你的 Chrome；如…
+   最後進度（USER）：
+   📋 派工單：戰情看板「大榜漏抓 2345 智邦」與「目標價異常」排查 任務目標 追查 2345 智邦 未進入「大榜（多策略融合榜）」的具體原因（是硬性條件被濾除、缺資料，還是權重/排序被其他策略壓過）。 定位 warroom_cockpit.html（或對應前端/後端資料檔）中「大榜」、「左表：個股 3-Way 離場勝率與期望值基因庫」、「右表：半年報 EPS 暴增 × FactSet 法人目標價空間」的資料來源與計算邏輯。 查出右表前幾筆（如 4183、4133、1240）出現 FactSet目標價 疑似抓成股票代號或異常值、導致「潛在空間%」爆衝的原因。 指定查核對象與關鍵字 標的代號：2345（智邦），以及右表異常樣本：4183、4133、1240。 畫面與模組關鍵字：warroom_cockpit.html、大榜、3-Way、期望值、半年報 EPS、FactSet、潛在空間。 相關腳本參考：backtest_quant_…
+
+2. 读取 WorkBuddy 最新对话库（weizen99，22 則，最後 01-01 15:37）
+   開頭提問：请先读取 WorkBuddy 的最新对话库。
+   最後進度（MODEL）：
+   好，這樣安排沒有問題。你更新對話庫後，我已經把交接內容整理到 outputs\交接_20270101_Gemini匯入.md。 流程 1. 你先更新對話庫：python C:\test_c\_handover\import_workbuddy_chats.py（可加 --dry-run 先查看統計）。 2. 重開 WorkBuddy App，開一個新對話。 3. 在新對話中直接輸入： ＞ 先讀最新對話庫，然後用 Chrome 幫我用 Gemini 的 Import code 匯入這兩個分支（分兩個 Gemini 對話）： ＞ (網址略) ＞ (網址略) 4. 新對話裡我會先執行 zen_chat_query.py --progress 確認讀到最新進度，再用 mcp__browser__* 接手你的 Chrome；如果工具仍未載入，我會立刻告訴你。 目前狀態：兩個 gemini-slim 分支已推上 GitHub 並驗證（959…
+
+3. 查看影片链接与拍摄进度（main，258 則，最後 01-01 14:16）
    開頭提問：最新進度:查看影片链接与拍摄进度,剛列出修改細項 準備好就說一下
    最後進度（MODEL）：
-   這是先前那個舊背景任務（第一次啟動時因 SyntaxError 立即失敗）的延遲完成通知，不需要處理；它的日誌檔已被後來成功的抓取覆蓋。目前狀態不變：資料庫 20,002 筆、分頁版 HTML 已產生並驗證通過。
-
-2. 每週日 10:00 提醒插 E/K 碟做輔助備份（main，1 則，最後 12-28 08:56）
-   開頭提問：
-   最後進度（MODEL）：
-   📀 每週日提醒：輔助 SQL 備份（2026-12-28） 位置 是否掛載 .bak 數量 總容量 備註 中繼站 C:\SQL_Backups ✅ 存在 46 個 28.66 GB 保留 3 天；最舊 12/23、最新 12/26 E 碟 E:\SQL_Backups ❌ 未掛載 0 — 保留 7 天，放整個系統備份 K 碟 K:\SQL_Backups ❌ 未掛載 0 — 保留 14 天，放 AI 模型 請你做的事（插上碟後）： 1. 插上 E 碟 與 K 碟（只插一台也可以，另一台會自動跳過）。 2. 雙擊這支批次檔：C:\Users\zen29\OneDrive\桌面\bat\SQL備份_推E_K_手動.bat（已確認檔案存在） - 它會先印出「有沒有偵測到 E:/K:」，再逐台把 C:\SQL_Backups 的檔案推過去。 - 沒插的碟會自動跳過並回傳 exit 0，不是失敗。 背景說明： - NAS（\\weizen…
-
-3. 用小號申請並搭建模擬器環境（main，32 則，最後 12-25 18:37）
-   開頭提問：(網址略) 我想用小號來申請看看,但要先建模擬器等環境
-   最後進度（MODEL）：
-   可以。不過要使用 Save ＆ Run All（Commit） 這種批次執行，不能只把互動 Session 開著。兩者差別如下： 方式 關掉電腦或瀏覽器後 時限 互動 Session（你現在這個） 視窗關掉後約 60 分鐘沒有操作就會自動關閉 最長 12 小時 Save Version → Save ＆ Run All (Commit) 在 Kaggle 伺服器上照跑，關機完全不影響 GPU 最長 12 小時 怎麼做 1. 先把 notebook 整理成「從上到下能一次跑完」：不要依賴前面手動執行過的變數，也不要使用 input()、widget 這類需要互動的東西。 2. 確認 Session options 裡 Accelerator = GPU T4 x2、Internet = On 都設好（Commit 會沿用這個設定）。 3. 點右上角 Save Version（你截圖裡那顆黑色按鈕）→ 選 Save ＆ Run Al…
+   已把最後收尾工作全部做完，並重新啟動兩個機器人，讓新程式碼生效。以下是目前的最終狀態： 本輪完成 1. 重啟兩個機器人（新程式碼已生效） - zen_ai_bot1.py 對應的 PID 為 26172，已於 14:15:55 啟動，日誌顯示「Flagship V5.6 啟動！5 組 Gemini 神鑰、NVIDIA H100 已就緒」，沒有錯誤。 - line_ai_bot1.py 對應的 PID 為 28796，已於 14:15:55 啟動，port 5000 正在 LISTENING。 - 中途發現：舊機器人是用 hermes venv 的 python 啟動的（...\hermes\hermes-agent\venv\Scripts\pythonw.exe，基底是 uv python 3.11）；如果改用 explorer 執行 .bat，會解析到另一個缺少 telebot 的 python，導致程式立刻結束。因此我改以…
 
 
 ── 皮皮 Muse ──
@@ -43,10 +43,10 @@ WorkBuddy：23 個會話、2115 則訊息，最後活動 2026-12-29 16:05
 
 
 ── 千問 QwenWork ──
-1. 询问模型信息（qwen，18 則，最後 12-28 16:50）
+1. 询问模型信息（qwen，71 則，最後 12-30 23:14）
    開頭提問：你好,你的模型?
    最後進度（MODEL）：
-   Objective - 執行兩項【100% 純唯讀、READ UNCOMMITTED、不改任何正式資料表／檢視／線上程式碼】調研，並各自產出一份報告： 1. outputs\StrongBear戰術暨四大題材體檢_20261228.md：strong_bear（2026-12-28 寬度 22.97%、總倉 10%）下，126 條 LONG（63 可回測）戰術在弱勢期間的 5/10/20D 勝率、超額、最大回撤，做 Top 10 空頭精銳／暴雷；並盤點四大新題材 81 欄（自選股 31 PQC／32 QKD／33 LEO／34 資安）今日漲幅、F3 通過、共振榜、空方警戒、3684 榮昌是否可回補。 2. outputs\IIS與系統日誌體檢_20261228.md：掃描 IIS/HTTPERR/_logs/JobHeartbeat，追查 08:26 ERR_CONNECTION_REFUSED 根因，彙整近 7 日排程成功率與…
+   V1.3 已完成並通過驗收，要點如下： 接手檢查（先講實際情況） - 備份：C:\test_c\quick_chat_ingest.py.bak_broken_20261230（24,815 bytes，同原檔）。 - 備份前實際檢查：py_compile exit 0、AST 正常（648 行）；沒有重複 parser、也沒有重複 --title，只有 parse_antigravity_jsonl 1 個。判斷 Antigravity 第二次重寫已寫完，檔案並不殘缺。 - 但仍依規格全文重整為 V1.3（811 行），並修好實測缺陷：本機 Python 原本缺 bs4（HTML 模式會爆，已安裝 4.15.0）；空 transcript 會令 latest 0 筆；純圖片 USER 被丟；失敗仍 exit 0。 真實日誌欄位（實際測試 4 場，非猜測） - 欄位：type、step_index、source、status、c…
 
 【三、目前交接重點】
 1. 千問辦公已接入 Zen 統一對話庫，千問聊完要用桌面 bat 一鍵更新才會進庫。
