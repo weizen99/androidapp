@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>台股迷你 K 線組件原型 - Lightweight Charts</title>
+  <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-color: #070d17;
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      padding: 16px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background-color: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+    header {
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #f8fafc;
+      margin-bottom: 6px;
+    }
+    .info-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.875rem;
+      color: #94a3b8;
+    }
+    .info-item strong {
+      color: #e2e8f0;
+    }
+    .cost-val {
+      color: #38bdf8;
+      font-weight: 600;
+    }
+    .stop-val {
+      color: #f59e0b;
+      font-weight: 600;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-top: 8px;
+      margin-bottom: 10px;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dot {
+      width: 10px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+    #chart-container {
+      width: 100%;
+      height: 360px;
+      touch-action: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>台股迷你 K 線組件原型（30 日 K + 均線 + 防守線）</h1>
+      <div class="info-bar">
+        <span class="info-item">進場成本價 (Cost)：<span id="cost-display" class="cost-val">--</span></span>
+        <span class="info-item">+3% 保本防守價 (TrailStop)：<span id="stop-display" class="stop-val">--</span></span>
+      </div>
+      <div class="legend">
+        <span class="legend-item"><span class="dot" style="background:#eab308;"></span>5MA</span>
+        <span class="legend-item"><span class="dot" style="background:#f97316;"></span>10MA</span>
+        <span class="legend-item"><span class="dot" style="background:#3b82f6;"></span>20MA</span>
+        <span class="legend-item"><span class="dot" style="background:#ef4444;"></span>紅漲</span>
+        <span class="legend-item"><span class="dot" style="background:#22c55e;"></span>綠跌</span>
+      </div>
+    </header>
+    <div id="chart-container"></div>
+  </div>
+
+  <script>
+    (function () {
+      const container = document.getElementById('chart-container');
+
+      const chart = LightweightCharts.createChart(container, {
+        width: container.clientWidth,
+        height: container.clientHeight,
+        layout: {
+          background: { type: 'solid', color: '#0f172a' },
+          textColor: '#cbd5e1',
+        },
+        grid: {
+          vertLines: { color: 'rgba(148, 163, 184, 0.1)' },
+          horzLines: { color: 'rgba(148, 163, 184, 0.1)' },
+        },
+        crosshair: {
+          mode: LightweightCharts.CrosshairMode.Normal,
+        },
+        rightPriceScale: {
+          borderColor: 'rgba(148, 163, 184, 0.2)',
+        },
+        timeScale: {
+          borderColor: 'rgba(148, 163, 184, 0.2)',
+          timeVisible: false,
+        },
+        handleScroll: {
+          mouseWheel: true,
+          pressedMouseMove: true,
+          horzTouchDrag: true,
+          vertTouchDrag: true,
+        },
+        handleScale: {
+          axisPressedMouseMove: true,
+          mouseWheel: true,
+          pinch: true,
+        },
+      });
+
+      // 30 根 Mock 台股日 K 線（紅漲綠跌）
+      const candleData = [
+        { time: '2026-11-18', open: 100.0, high: 102.0, low: 99.0, close: 101.5 },
+        { time: '2026-11-19', open: 101.5, high: 103.0, low: 100.5, close: 102.5 },
+        { time: '2026-11-20', open: 102.5, high: 103.5, low: 101.0, close: 101.2 },
+        { time: '2026-11-23', open: 101.2, high: 102.8, low: 100.0, close: 102.2 },
+        { time: '2026-11-24', open: 102.2, high: 104.5, low: 101.8, close: 104.0 },
+        { time: '2026-11-25', open: 104.0, high: 105.0, low: 102.5, close: 103.0 },
+        { time: '2026-11-26', open: 103.0, high: 104.2, low: 102.0, close: 103.8 },
+        { time: '2026-11-27', open: 103.8, high: 106.0, low: 103.2, close: 105.5 },
+        { time: '2026-11-30', open: 105.5, high: 107.0, low: 104.5, close: 106.2 },
+        { time: '2026-12-01', open: 106.2, high: 106.8, low: 104.0, close: 104.5 },
+        { time: '2026-12-02', open: 104.5, high: 105.5, low: 103.5, close: 105.0 },
+        { time: '2026-12-03', open: 105.0, high: 107.5, low: 104.8, close: 107.0 },
+        { time: '2026-12-04', open: 107.0, high: 108.5, low: 106.0, close: 108.0 },
+        { time: '2026-12-07', open: 108.0, high: 109.0, low: 106.5, close: 107.2 },
+        { time: '2026-12-08', open: 107.2, high: 108.8, low: 106.8, close: 108.5 },
+        { time: '2026-12-09', open: 108.5, high: 110.5, low: 108.0, close: 110.0 },
+        { time: '2026-12-10', open: 110.0, high: 111.0, low: 108.5, close: 109.0 },
+        { time: '2026-12-11', open: 109.0, high: 110.2, low: 107.5, close: 108.0 },
+        { time: '2026-12-14', open: 108.0, high: 109.5, low: 107.0, close: 109.2 },
+        { time: '2026-12-15', open: 109.2, high: 111.5, low: 109.0, close: 111.0 },
+        { time: '2026-12-16', open: 111.0, high: 112.5, low: 110.2, close: 112.0 },
+        { time: '2026-12-17', open: 112.0, high: 113.0, low: 110.5, close: 111.2 },
+        { time: '2026-12-18', open: 111.2, high: 112.8, low: 110.8, close: 112.5 },
+        { time: '2026-12-21', open: 112.5, high: 114.0, low: 111.8, close: 113.5 },
+        { time: '2026-12-22', open: 113.5, high: 114.5, low: 112.0, close: 112.4 },
+        { time: '2026-12-23', open: 112.4, high: 113.8, low: 111.5, close: 113.2 },
+        { time: '2026-12-24', open: 113.2, high: 115.0, low: 112.8, close: 114.8 },
+        { time: '2026-12-28', open: 114.8, high: 116.2, low: 114.0, close: 115.5 },
+        { time: '2026-12-29', open: 115.5, high: 116.0, low: 113.5, close: 114.2 },
+        { time: '2026-12-30', open: 114.2, high: 116.5, low: 114.0, close: 116.0 },
+      ];
+
+      const candlestickSeries = chart.addCandlestickSeries({
+        upColor: '#ef4444',
+        downColor: '#22c55e',
+        borderUpColor: '#ef4444',
+        borderDownColor: '#22c55e',
+        wickUpColor: '#ef4444',
+        wickDownColor: '#22c55e',
+      });
+      candlestickSeries.setData(candleData);
+
+      function calcMA(data, period) {
+        const result = [];
+        for (let i = period - 1; i < data.length; i++) {
+          let sum = 0;
+          for (let j = 0; j < period; j++) {
+            sum += data[i - j].close;
+          }
+          result.push({
+            time: data[i].time,
+            value: Number((sum / period).toFixed(2)),
+          });
+        }
+        return result;
+      }
+
+      const ma5Series = chart.addLineSeries({
+        color: '#eab308',
+        lineWidth: 2,
+        priceLineVisible: false,
+        lastValueVisible: false,
+      });
+      ma5Series.setData(calcMA(candleData, 5));
+
+      const ma10Series = chart.addLineSeries({
+        color: '#f97316',
+        lineWidth: 2,
+        priceLineVisible: false,
+        lastValueVisible: false,
+      });
+      ma10Series.setData(calcMA(candleData, 10));
+
+      const ma20Series = chart.addLineSeries({
+        color: '#3b82f6',
+        lineWidth: 2,
+        priceLineVisible: false,
+        lastValueVisible: false,
+      });
+      ma20Series.setData(calcMA(candleData, 20));
+
+      const costPrice = 108.0;
+      const trailStopPrice = Number((costPrice * 1.03).toFixed(2));
+
+      document.getElementById('cost-display').textContent = costPrice.toFixed(2);
+      document.getElementById('stop-display').textContent = trailStopPrice.toFixed(2);
+
+      candlestickSeries.createPriceLine({
+        price: costPrice,
+        color: '#38bdf8',
+        lineWidth: 2,
+        lineStyle: LightweightCharts.LineStyle.Dashed,
+        axisLabelVisible: true,
+        title: '進場成本線 (Cost)',
+      });
+
+      candlestickSeries.createPriceLine({
+        price: trailStopPrice,
+        color: '#f59e0b',
+        lineWidth: 2,
+        lineStyle: LightweightCharts.LineStyle.Solid,
+        axisLabelVisible: true,
+        title: '+3% 保本防守線 (TrailStop)',
+      });
+
+      chart.timeScale().fitContent();
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const resizeObserver = new ResizeObserver((entries) => {
+          for (const entry of entries) {
+            const { width, height } = entry.contentRect;
+            if (width > 0 && height > 0) {
+              chart.applyOptions({ width, height });
+            }
+          }
+        });
+        resizeObserver.observe(container);
+      } else {
+        window.addEventListener('resize', () => {
+          chart.applyOptions({
+            width: container.clientWidth,
+            height: container.clientHeight,
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
