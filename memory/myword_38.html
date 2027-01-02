@@ -7,27 +7,29 @@
 <body style="background-color: #0f172a; color: #f8fafc; padding: 20px;">
     <h2 style="color: #38bdf8;">📌 myword2 打包內容 - ID 38</h2>
     <hr style="border: 1px solid #334155;">
-    <pre style="font-family: Consolas, monospace; white-space: pre-wrap; word-break: break-all; line-height: 1.5;">Zen 三庫交接摘要（文字版）
-更新時間：2027-01-02 18:23:24
+    <pre style="font-family: Consolas, monospace; white-space: pre-wrap; word-break: break-all; line-height: 1.5;">Zen 五庫交接摘要（文字版）
+更新時間：2027-01-02 18:37:06
 用途：給無法開啟連結的 AI（Muse 皮皮）直接閱讀，純文字、不含網址
 
-【一、三庫總覽】
-WorkBuddy：25 個會話、2236 則訊息，最後活動 2027-01-02 17:58
+【一、五庫總覽】
+WorkBuddy：25 個會話、2239 則訊息，最後活動 2027-01-02 18:35
 皮皮 Muse：1 個會話、114 則訊息，最後活動 2026-12-23 00:00
 千問 QwenWork：1 個會話、114 則訊息，最後活動 2027-01-02 18:07
+Antigravity：5 個會話、84 則訊息，最後活動 2027-01-02 18:30
+DSH：2 個會話、24 則訊息，最後活動 2026-12-31 12:27
 
 【二、各庫最新進度】
 
 ── WorkBuddy ──
-1. 查看影片链接与拍摄进度（main，295 則，最後 01-02 17:58）
+1. 用 Gemini 匯入兩個 gemini-slim 分支（weizen99，14 則，最後 01-02 18:35）
+   開頭提問：先讀最新對話庫，然後用 Chrome 幫我用 Gemini 的 Import code 匯入這兩個分支（分兩個 Gemini 對話）： (網址略) (網址略) 新對話裡我會先執行 zen_chat_query.py --progress 確認讀到最新進度，再用 mcp__browser__* 接手你的 Chrome；如…
+   最後進度（MODEL）：
+   接下來我會把新版 view 定義寫入 _work/v_Zen_AllChatLogs_new.sql，新增 Antigravity 與 DSH 兩個分支並加寬 Lib 欄位，之後再套用到資料庫。
+
+2. 查看影片链接与拍摄进度（main，295 則，最後 01-02 17:58）
    開頭提問：最新進度:查看影片链接与拍摄进度,剛列出修改細項 準備好就說一下
    最後進度（MODEL）：
    第二波開始。先備份所有會動到的檔案與 view 定義。
-
-2. 用 Gemini 匯入兩個 gemini-slim 分支（weizen99，11 則，最後 01-01 17:26）
-   開頭提問：先讀最新對話庫，然後用 Chrome 幫我用 Gemini 的 Import code 匯入這兩個分支（分兩個 Gemini 對話）： (網址略) (網址略) 新對話裡我會先執行 zen_chat_query.py --progress 確認讀到最新進度，再用 mcp__browser__* 接手你的 Chrome；如…
-   最後進度（MODEL）：
-   全部完成。報告檔：outputs\修正完成報告_目標價止血與大榜實戰追蹤_20270101.md；備份在 outputs\backup_20270101\，內含 facset.py.bak、warroom_cockpit.html.bak、auto_push_resonance.py.bak、FactSetEstimates_bad_rows_backup.json。 Phase 1：右表目標價異常止血 C:\test_c\facset.py - 新增 extract_lead_code()：只接受標題主角股號格式 公司名(＜mark＞3131＜/mark＞-TW) 或 (3131-TW)；「目標價為＜mark＞4183＜/mark＞.5元」不在括號內也不接 -TW，回傳 None。 - 過濾條件由 code in title_lower 改為 lead_code == code。 - 新增 get_db_price() 與寫入前數值防呆：目標價需 ＞0、≤100000，且與現價倍數為…
 
 3. 读取 WorkBuddy 最新对话库（weizen99，22 則，最後 01-01 15:37）
    開頭提問：请先读取 WorkBuddy 的最新对话库。
@@ -48,15 +50,43 @@ WorkBuddy：25 個會話、2236 則訊息，最後活動 2027-01-02 17:58
    最後進度（MODEL）：
    第二、三波已完成（#Q-20270102-02、#Q-20270102-03）；報告存放於 C:\test_c\_reports\，並已輸出副本到 outputs 及呈現。全程唯讀，未改動、移動或刪除任何檔案、資料庫或排程。 第二波：#Q-20270102-02 五庫架構與文件對齊清單 報告：C:\test_c\_reports\方向二_五庫架構與文件對齊清單_20270102.md - 五庫 Schema 與筆數（stockchange）：Zen_ChatLogs 2,199（25 sessions／2 帳號）、Zen_Pipi_ChatLogs 114、Zen_Qwen_ChatLogs 106、AI_Studio_ChatLogs 11,605（44 個 FileName）、zen_dsharness_ChatLogs 24（2 sessions）。 - View 現況與缺口：v_Zen_AllChatLogs 目前 2,419 列，只 UNION workbuddy（Zen_Ch…
 
+
+── Antigravity ──
+1. Antigravity_69f8955c_@[ZenAI_共用交接庫](https_drive.google.com_drive_f（antigravity，2 則，最後 01-02 18:30）
+   開頭提問：@ZenAI_共用交接庫
+   最後進度（USER）：
+   go on
+
+2. Antigravity_cb607ac3_👑【Zen AI 股票戰情室 Pro V19.1】封頂大圓滿跨週期記憶傳承與戰略交接憲章（antigravity，37 則，最後 01-02 18:28）
+   開頭提問：(網址略)
+   最後進度（USER）：
+   go on
+
+
+── DSH ──
+1. 測試任務：100% 純唯讀代碼與路由體檢 — 嚴禁修改任何檔案或執行寫入（dsh，21 則，最後 12-31 12:27）
+   開頭提問：【測試任務：100% 純唯讀代碼與路由體檢 — 嚴禁修改任何檔案或執行寫入】 請呼叫你的檔案讀取工具，依序閱讀以下幾個檔案，完成一份精簡銳利的體檢報告： 1. C:\test_c\wiki\（快速掃描目錄與最新憲章，掌握 V19.1 基線） 2. C:\test_c\smart_llm_router.py 3. C:\…
+   最後進度（MODEL）：
+   dsh-context 已經安裝好了，不用重複安裝。 - 版本：0.102.0（npm 最新版） - Profile：desktop - Host 狀態：include:dsh-context 已載入、enabled: true、fiberPhase: active - Client 狀態：已註冊兩個分頁 - context（Context／上下文） - fleet 兩者都是 active: true - 安裝位置：C:\Users\zen29\.dsh\profiles\desktop\node_modules\dsh-context 我呼叫安裝時，plugin_manager 回報 already-installed，所以沒有覆寫或重裝；它已在 12:24:31 左右安裝完成並生效。 現在可以直接在目前對話上方點 Context／上下文 分頁，或在輸入框打 /context 開啟上下文儀表板。
+
+2. 準備好了嗎,先讀取資訊（dsh，3 則，最後 12-27 10:05）
+   開頭提問：準備好了嗎,先讀取資訊
+   最後進度（USER）：
+   寫一份武俠小說,約1000字
+
 【三、目前交接重點】
-1. WorkBuddy目前共 25 個會話、2236 則訊息，最後活動時間為 2027-01-02 17:58。
+1. WorkBuddy目前共 25 個會話、2239 則訊息，最後活動時間為 2027-01-02 18:35。
    同步說明：WorkBuddy 同步指令：python C:\test_c\_handover\import_workbuddy_chats.py --upsert
 2. 皮皮 Muse目前共 1 個會話、114 則訊息，最後活動時間為 2026-12-23 00:00。
    同步說明：皮皮 Muse 同步狀態依最新匯出與總覽活動時間為準。
 3. 千問 QwenWork目前共 1 個會話、114 則訊息，最後活動時間為 2027-01-02 18:07。
    同步說明：千問辦公聊完需執行 C:\test_c\bat\千問對話庫_一鍵更新.bat 才會進庫。
-4. 三庫可用同一條時間軸查詢（依訊息時間排序），互相看得到最新進度。
-5. 本文字版與網頁版摘要內容相同，網頁版多了可點擊的查詢連結。
+4. Antigravity目前共 5 個會話、84 則訊息，最後活動時間為 2027-01-02 18:30。
+   同步說明：Antigravity 同步指令：python C:\test_c\quick_chat_ingest.py --antigravity all
+5. DSH目前共 2 個會話、24 則訊息，最後活動時間為 2026-12-31 12:27。
+   同步說明：DSH 同步指令：python C:\test_c\export_dsh_chat_to_sql.py --all
+6. 五庫可用同一條時間軸查詢（依訊息時間排序），互相看得到最新進度。
+7. 本文字版與網頁版摘要內容相同，網頁版多了可點擊的查詢連結。
 
 【四、Muse 回報格式（純文字）】
 請用以下四行回報進度，使用者會貼回 Zen 對話庫：
