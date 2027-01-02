@@ -9,19 +9,26 @@
     <hr style="border: 1px solid #334155;">
     <pre style="font-family: Consolas, monospace; white-space: pre-wrap; word-break: break-all; line-height: 1.5;"># Zen 三庫交接摘要
 
-更新時間：2027-01-02 10:39:05（自動產生，來源 stockchange.dbo.v_Zen_AllChatLogs）
+更新時間：2027-01-02 18:23:23（自動產生，來源 stockchange.dbo.v_Zen_AllChatLogs）
 線上版：https://weizen99.github.io/androidapp/memory/myword_37.html
 
 ## 一、總覽
-- WorkBuddy（workbuddy）：25 會話 / 2199 則 / 最後 2027-01-01 17:26
+- WorkBuddy（workbuddy）：25 會話 / 2236 則 / 最後 2027-01-02 17:58
 - 皮皮 Muse（pipi）：1 會話 / 114 則 / 最後 2026-12-23 00:00
-- 千問 QwenWork（qwen）：1 會話 / 106 則 / 最後 2027-01-01 23:13
+- 千問 QwenWork（qwen）：1 會話 / 114 則 / 最後 2027-01-02 18:07
 
 ## 二、各庫最新進度
 
 ### WorkBuddy（workbuddy）
 
-#### 1. 用 Gemini 匯入兩個 gemini-slim 分支（weizen99｜11 則｜最後 01-01 17:26）
+#### 1. 查看影片链接与拍摄进度（main｜295 則｜最後 01-02 17:58）
+- 開頭提問：最新進度:查看影片链接与拍摄进度,剛列出修改細項 準備好就說一下
+- 最後進度（MODEL｜deepseek-v4.1-flash）：
+  第二波開始。先備份所有會動到的檔案與 view 定義。
+- 全文 FullId=4082（api_zen_chat_search.aspx?action=full 帶 id=4082）
+- 會話頁：https://zen2965.duckdns.org:8888/androidapp/zen_chat_search.html?lib=workbuddy
+
+#### 2. 用 Gemini 匯入兩個 gemini-slim 分支（weizen99｜11 則｜最後 01-01 17:26）
 - 開頭提問：先讀最新對話庫，然後用 Chrome 幫我用 Gemini 的 Import code 匯入這兩個分支（分兩個 Gemini 對話）： https://github.com/weizen99/zen-ai-trading-desk/tree/gemini-slim https://github.com/weizen99…
 - 最後進度（MODEL｜deepseek-v4.1-flash-sg）：
   全部完成。報告檔：`outputs\修正完成報告_目標價止血與大榜實戰追蹤_20270101.md`；備份在 `outputs\backup_20270101\`，內含 `facset.py.bak`、`warroom_cockpit.html.bak`、`auto_push_resonance.py.bak`、`FactSetEstimates_bad_rows_backup.json`。
@@ -41,7 +48,7 @@
 - 全文 FullId=4045（api_zen_chat_search.aspx?action=full 帶 id=4045）
 - 會話頁：https://zen2965.duckdns.org:8888/androidapp/zen_chat_search.html?lib=workbuddy
 
-#### 2. 读取 WorkBuddy 最新对话库（weizen99｜22 則｜最後 01-01 15:37）
+#### 3. 读取 WorkBuddy 最新对话库（weizen99｜22 則｜最後 01-01 15:37）
 - 開頭提問：请先读取 WorkBuddy 的最新对话库。
 - 最後進度（MODEL｜deepseek-v4.1-flash）：
   好，這樣安排沒有問題。你更新對話庫後，我已經把交接內容整理到 `outputs\交接_20270101_Gemini匯入.md`。
@@ -59,26 +66,6 @@
 - 全文 FullId=4034（api_zen_chat_search.aspx?action=full 帶 id=4034）
 - 會話頁：https://zen2965.duckdns.org:8888/androidapp/zen_chat_search.html?lib=workbuddy
 
-#### 3. 查看影片链接与拍摄进度（main｜258 則｜最後 01-01 14:16）
-- 開頭提問：最新進度:查看影片链接与拍摄进度,剛列出修改細項 準備好就說一下
-- 最後進度（MODEL｜deepseek-v4.1-flash-sg）：
-  已把最後收尾工作全部做完，並重新啟動兩個機器人，讓新程式碼生效。以下是目前的最終狀態：
-  
-  ## 本輪完成
-  1. **重啟兩個機器人（新程式碼已生效）**
-     - `zen_ai_bot1.py` 對應的 PID 為 26172，已於 14:15:55 啟動，日誌顯示「Flagship V5.6 啟動！5 組 Gemini 神鑰、NVIDIA H100 已就緒」，沒有錯誤。
-     - `line_ai_bot1.py` 對應的 PID 為 28796，已於 14:15:55 啟動，port 5000 正在 LISTENING。
-     - 中途發現：舊機器人是用 hermes venv 的 python 啟動的（`...\hermes\hermes-agent\venv\Scripts\pythonw.exe`，基底是 uv python 3.11）；如果改用 explorer 執行 .bat，會解析到另一個缺少 `telebot` 的 python，導致程式立刻結束。因此我改以 pythonw 直接啟動這兩個腳本，這是正確做法。
-  2. **記憶日誌已追加**：`...\2026-12-17-17-30-53\.workbuddy-ai\memory\2027-01-01.md` 已補上「LocModel 接手 Ollama：35B／95B Strata 模型常駐（14:15 完成）」完整段落，包含設定、API、排程、備份與待辦。
-  
-  ## 目前狀態
-  - **本地常駐 API**：`http://127.0.0.1:18080/v1` 回傳 200，模型 `qwen4-35b-a3b-custom-qwen4-35b-a3b-compact`，狀態 `loaded`，context 65536。
-  - **Ollama 已退役**：11434 埠沒有監聽、程序已停、開機捷徑已移到 `C:\test_c\_backup\startup_20270101\Ollama.lnk`。
-  - **開機常駐鏈**：登錄 `HKCU\...\Run\LocModel = "C:\LocModel\LocModel.exe" --autostart`（啟動後最小化到工作列）與排程 `Zen_LocModel_Strata_Autostart`（登入後 45 秒執行 `C:\test_c\b
-  …（已截斷，請依 FullId 查全文）
-- 全文 FullId=4025（api_zen_chat_search.aspx?action=full 帶 id=4025）
-- 會話頁：https://zen2965.duckdns.org:8888/androidapp/zen_chat_search.html?lib=workbuddy
-
 ### 皮皮 Muse（pipi）
 
 #### 1. 皮皮主聊天室（pipi｜114 則｜最後 12-23 00:00）
@@ -90,35 +77,21 @@
 
 ### 千問 QwenWork（qwen）
 
-#### 1. 询问模型信息（qwen｜106 則｜最後 01-01 23:13）
+#### 1. 询问模型信息（qwen｜114 則｜最後 01-02 18:07）
 - 開頭提問：你好,你的模型?
 - 最後進度（MODEL｜deepseek-flash）：
-  **`模型試跑.bat`** 已建立並放在桌面與 `C:\test_c`；它像 zen_hub 一樣是編號選單，已彙總全部實測可用的模型，並整合 Freefall 語音。
+  第二、三波已完成（#Q-20270102-02、#Q-20270102-03）；報告存放於 `C:\test_c\_reports\`，並已輸出副本到 outputs 及呈現。全程唯讀，未改動、移動或刪除任何檔案、資料庫或排程。
   
-  ## 檔案
-  | 檔案 | 路徑 |
-  |---|---|
-  | 主選單 bat | `C:\test_c\模型試跑.bat`（桌面有同名副本） |
-  | 測試引擎 | `C:\test_c\ModelTry\model_try.py` |
-  | Freefall 語音（沿用） | `C:\test_c\FreefallVoice\voice_cmd.py`、`Freefall執行.bat` |
+  ## 第二波：#Q-20270102-02 五庫架構與文件對齊清單
+  報告：`C:\test_c\_reports\方向二_五庫架構與文件對齊清單_20270102.md`
   
-  ## 選單內容
-  | 編號 | 模型 | 接入 |
-  |---|---|---|
-  | **1** | Pirten → **gpt-6.3-astra** | OpenCode |
-  | **2** | Zro → **deepseek-v4.1-flash**（首選，免費且最快） | OpenCode |
-  | **3** | Zro → deepseek-v4-flash-0731 | OpenCode |
-  | **4** | Zro → auto | OpenCode |
-  | **5** | Pirten → gemini-4-neon-high（限 OpenCode；有時繁忙） | OpenCode |
-  | **6** | Pirten → **gpt-6.3-astra** | Codex CLI |
-  | **7** | opencode-zen-free/deepseek-v4.1-flash-free（需開 Magpie；埠 3425） | Magpie 本機 |
-  | **8** | Google Gemini → gemini-3.5-flash-lite（快） | Harness 已設定供應商（直呼 API） |
-  | **9** | Google Gemini → gemini-3.5-flash（思考型） | 同上 |
-  | **10** | Google Gemini → gemini-3.6-flash（思考型、較慢） | 同上 |
-  | **11** | NVIDIA → z-ai/glm-5.3-flash（思考型） | 同上 |
-  | **12** | hollowapi_gpt → gpt-6
+  - **五庫 Schema 與筆數（`stockchange`）**：`Zen_ChatLogs` 2,199（25 sessions／2 帳號）、`Zen_Pipi_ChatLogs` 114、`Zen_Qwen_ChatLogs` 106、`AI_Studio_ChatLogs` **11,605**（44 個 FileName）、`zen_dsharness_ChatLogs` **24**（2 sessions）。
+  - **View 現況與缺口**：`v_Zen_AllChatLogs` 目前 2,419 列，**只 UNION workbuddy（Zen_ChatLogs）、pipi、qwen 三張表**；尚未納入 AI Studio、Antigravity 與 DSH。報告內附可直接使用的 17 欄映射表與 `ALTER VIEW` 草案：
+    - `AI_Studio` → Lib 設為 `aistudio`、Id 偏移 +3,000,000、SessionId 用 `FileName`（最長 43，≤64）；`MsgTime` 由 nvarchar 轉成 datetime2（`TRY_CONVERT`，3,187 列 NULL 保留）；Role 用 `UPPER()`（修正 3 列小寫 assistant）；另補 `CharCount=LEN(MsgContent)`、`ToolCalls=0`、`Model/Account/ContextTokens=NULL`。
+    - `DSH` → Lib 設為 `dsh`、Id 偏移 +4,000,000、SessionId/Role/Model 直接轉為 nvarchar；`MsgTime/ImportedAt` 已是 datetime2。
+    - 三張來源表與 view 的 Collation 同為 `C
   …（已截斷，請依 FullId 查全文）
-- 全文 FullId=2000106（api_zen_chat_search.aspx?action=full 帶 id=2000106）
+- 全文 FullId=2000114（api_zen_chat_search.aspx?action=full 帶 id=2000114）
 - 會話頁：https://zen2965.duckdns.org:8888/androidapp/zen_chat_search.html?lib=qwen
 
 ## 三、查詢入口

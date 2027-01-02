@@ -8,31 +8,31 @@
     <h2 style="color: #38bdf8;">📌 myword2 打包內容 - ID 38</h2>
     <hr style="border: 1px solid #334155;">
     <pre style="font-family: Consolas, monospace; white-space: pre-wrap; word-break: break-all; line-height: 1.5;">Zen 三庫交接摘要（文字版）
-更新時間：2027-01-02 10:39:08
+更新時間：2027-01-02 18:23:24
 用途：給無法開啟連結的 AI（Muse 皮皮）直接閱讀，純文字、不含網址
 
 【一、三庫總覽】
-WorkBuddy：25 個會話、2199 則訊息，最後活動 2027-01-01 17:26
+WorkBuddy：25 個會話、2236 則訊息，最後活動 2027-01-02 17:58
 皮皮 Muse：1 個會話、114 則訊息，最後活動 2026-12-23 00:00
-千問 QwenWork：1 個會話、106 則訊息，最後活動 2027-01-01 23:13
+千問 QwenWork：1 個會話、114 則訊息，最後活動 2027-01-02 18:07
 
 【二、各庫最新進度】
 
 ── WorkBuddy ──
-1. 用 Gemini 匯入兩個 gemini-slim 分支（weizen99，11 則，最後 01-01 17:26）
+1. 查看影片链接与拍摄进度（main，295 則，最後 01-02 17:58）
+   開頭提問：最新進度:查看影片链接与拍摄进度,剛列出修改細項 準備好就說一下
+   最後進度（MODEL）：
+   第二波開始。先備份所有會動到的檔案與 view 定義。
+
+2. 用 Gemini 匯入兩個 gemini-slim 分支（weizen99，11 則，最後 01-01 17:26）
    開頭提問：先讀最新對話庫，然後用 Chrome 幫我用 Gemini 的 Import code 匯入這兩個分支（分兩個 Gemini 對話）： (網址略) (網址略) 新對話裡我會先執行 zen_chat_query.py --progress 確認讀到最新進度，再用 mcp__browser__* 接手你的 Chrome；如…
    最後進度（MODEL）：
    全部完成。報告檔：outputs\修正完成報告_目標價止血與大榜實戰追蹤_20270101.md；備份在 outputs\backup_20270101\，內含 facset.py.bak、warroom_cockpit.html.bak、auto_push_resonance.py.bak、FactSetEstimates_bad_rows_backup.json。 Phase 1：右表目標價異常止血 C:\test_c\facset.py - 新增 extract_lead_code()：只接受標題主角股號格式 公司名(＜mark＞3131＜/mark＞-TW) 或 (3131-TW)；「目標價為＜mark＞4183＜/mark＞.5元」不在括號內也不接 -TW，回傳 None。 - 過濾條件由 code in title_lower 改為 lead_code == code。 - 新增 get_db_price() 與寫入前數值防呆：目標價需 ＞0、≤100000，且與現價倍數為…
 
-2. 读取 WorkBuddy 最新对话库（weizen99，22 則，最後 01-01 15:37）
+3. 读取 WorkBuddy 最新对话库（weizen99，22 則，最後 01-01 15:37）
    開頭提問：请先读取 WorkBuddy 的最新对话库。
    最後進度（MODEL）：
    好，這樣安排沒有問題。你更新對話庫後，我已經把交接內容整理到 outputs\交接_20270101_Gemini匯入.md。 流程 1. 你先更新對話庫：python C:\test_c\_handover\import_workbuddy_chats.py（可加 --dry-run 先查看統計）。 2. 重開 WorkBuddy App，開一個新對話。 3. 在新對話中直接輸入： ＞ 先讀最新對話庫，然後用 Chrome 幫我用 Gemini 的 Import code 匯入這兩個分支（分兩個 Gemini 對話）： ＞ (網址略) ＞ (網址略) 4. 新對話裡我會先執行 zen_chat_query.py --progress 確認讀到最新進度，再用 mcp__browser__* 接手你的 Chrome；如果工具仍未載入，我會立刻告訴你。 目前狀態：兩個 gemini-slim 分支已推上 GitHub 並驗證（959 檔 / 9.06 MB；216 檔 / 10.57 MB）…
-
-3. 查看影片链接与拍摄进度（main，258 則，最後 01-01 14:16）
-   開頭提問：最新進度:查看影片链接与拍摄进度,剛列出修改細項 準備好就說一下
-   最後進度（MODEL）：
-   已把最後收尾工作全部做完，並重新啟動兩個機器人，讓新程式碼生效。以下是目前的最終狀態： 本輪完成 1. 重啟兩個機器人（新程式碼已生效） - zen_ai_bot1.py 對應的 PID 為 26172，已於 14:15:55 啟動，日誌顯示「Flagship V5.6 啟動！5 組 Gemini 神鑰、NVIDIA H100 已就緒」，沒有錯誤。 - line_ai_bot1.py 對應的 PID 為 28796，已於 14:15:55 啟動，port 5000 正在 LISTENING。 - 中途發現：舊機器人是用 hermes venv 的 python 啟動的（...\hermes\hermes-agent\venv\Scripts\pythonw.exe，基底是 uv python 3.11）；如果改用 explorer 執行 .bat，會解析到另一個缺少 telebot 的 python，導致程式立刻結束。因此我改以 pythonw 直接啟動這兩個腳本，這是正確做法。 2.…
 
 
 ── 皮皮 Muse ──
@@ -43,17 +43,17 @@ WorkBuddy：25 個會話、2199 則訊息，最後活動 2027-01-01 17:26
 
 
 ── 千問 QwenWork ──
-1. 询问模型信息（qwen，106 則，最後 01-01 23:13）
+1. 询问模型信息（qwen，114 則，最後 01-02 18:07）
    開頭提問：你好,你的模型?
    最後進度（MODEL）：
-   模型試跑.bat 已建立並放在桌面與 C:\test_c；它像 zen_hub 一樣是編號選單，已彙總全部實測可用的模型，並整合 Freefall 語音。 檔案 檔案 路徑 主選單 bat C:\test_c\模型試跑.bat（桌面有同名副本） 測試引擎 C:\test_c\ModelTry\model_try.py Freefall 語音（沿用） C:\test_c\FreefallVoice\voice_cmd.py、Freefall執行.bat 選單內容 編號 模型 接入 1 Pirten → gpt-6.3-astra OpenCode 2 Zro → deepseek-v4.1-flash（首選，免費且最快） OpenCode 3 Zro → deepseek-v4-flash-0731 OpenCode 4 Zro → auto OpenCode 5 Pirten → gemini-4-neon-high（限 OpenCode；有時繁忙） OpenCode 6 Pirten…
+   第二、三波已完成（#Q-20270102-02、#Q-20270102-03）；報告存放於 C:\test_c\_reports\，並已輸出副本到 outputs 及呈現。全程唯讀，未改動、移動或刪除任何檔案、資料庫或排程。 第二波：#Q-20270102-02 五庫架構與文件對齊清單 報告：C:\test_c\_reports\方向二_五庫架構與文件對齊清單_20270102.md - 五庫 Schema 與筆數（stockchange）：Zen_ChatLogs 2,199（25 sessions／2 帳號）、Zen_Pipi_ChatLogs 114、Zen_Qwen_ChatLogs 106、AI_Studio_ChatLogs 11,605（44 個 FileName）、zen_dsharness_ChatLogs 24（2 sessions）。 - View 現況與缺口：v_Zen_AllChatLogs 目前 2,419 列，只 UNION workbuddy（Zen_Ch…
 
 【三、目前交接重點】
-1. WorkBuddy目前共 25 個會話、2199 則訊息，最後活動時間為 2027-01-01 17:26。
+1. WorkBuddy目前共 25 個會話、2236 則訊息，最後活動時間為 2027-01-02 17:58。
    同步說明：WorkBuddy 同步指令：python C:\test_c\_handover\import_workbuddy_chats.py --upsert
 2. 皮皮 Muse目前共 1 個會話、114 則訊息，最後活動時間為 2026-12-23 00:00。
    同步說明：皮皮 Muse 同步狀態依最新匯出與總覽活動時間為準。
-3. 千問 QwenWork目前共 1 個會話、106 則訊息，最後活動時間為 2027-01-01 23:13。
+3. 千問 QwenWork目前共 1 個會話、114 則訊息，最後活動時間為 2027-01-02 18:07。
    同步說明：千問辦公聊完需執行 C:\test_c\bat\千問對話庫_一鍵更新.bat 才會進庫。
 4. 三庫可用同一條時間軸查詢（依訊息時間排序），互相看得到最新進度。
 5. 本文字版與網頁版摘要內容相同，網頁版多了可點擊的查詢連結。
